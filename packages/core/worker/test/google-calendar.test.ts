@@ -209,8 +209,10 @@ describe('calendar listRange', () => {
   });
 
   it('fails the whole range when the family calendar fails', async () => {
-    stubGoogle((s) => (calOf(s.url) === 'primary' ? json({}, 500) : json({ items: [] })));
+    const g = stubGoogle((s) => (calOf(s.url) === 'primary' ? json({}, 500) : json({ items: [] })));
     const err = await provider(withCalendars).listRange('2026-10-12', '2026-10-12').catch((e: unknown) => e);
+    // The range fails as soon as the family calendar does: let the member reads finish, or they land in the next test's stub.
+    await vi.waitFor(() => expect(g.api().length).toBeGreaterThanOrEqual(3));
     expect(err).toBeInstanceOf(GoogleApiError);
     expect((err as Error).message).toBe('google calendar 500');
   });
