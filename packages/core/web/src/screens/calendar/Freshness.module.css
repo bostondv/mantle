@@ -1,0 +1,7 @@
+/* a member's calendar that did not load: a strip under the person filter, dismissed with x */
+.warn { display: flex; align-items: center; gap: 8px; flex: none; padding: 8px 6px 8px 14px; border-radius: 12px; background: var(--warn-soft); color: var(--warn-tx); font-size: var(--fs-14); font-weight: 600; }
+.warn > div { flex: 1; min-width: 0; }
+.warn p { margin: 0; line-height: 1.4; }
+
+/* "Updated 12 min ago": shown only when the data is over 10 minutes old (the frame stays on for hours) */
+.updated { flex: none; margin: 0; font-size: var(--fs-13); font-weight: 600; color: var(--mute); }

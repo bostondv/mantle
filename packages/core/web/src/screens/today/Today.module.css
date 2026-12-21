@@ -1,0 +1,177 @@
+/* The Today screen on the mantle system: the render (design/brand/home-revised.html) at 1280x800 and 390x844. Columns follow the
+   viewport (Today.tsx useColumns): 3 from 1000 px (left Now + Tonight, middle Later today, right weather, chores, memory), 2 on a
+   portrait tablet (Now + Tonight + Chores | Later + Weather), 1 on a phone (Now, Tonight, Later, chores, weather, memory).
+   Wide: the page fills the viewport (usePageHeader fill) and the Later list scrolls inside its card; a column taller than the
+   viewport lets the content area scroll instead of squashing its cards. No side bars: an event is a tinted row with a 1 px
+   edge and a leading dot (DESIGN.md). Serif only for the Now headline, the dish, the temperature and the memory caption. */
+.home { display: grid; gap: 16px; align-items: stretch; min-height: 0; }
+.cols3 { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) clamp(260px, 24vw, 300px); grid-template-rows: minmax(min-content, 1fr); }
+.cols2 { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-rows: minmax(min-content, 1fr); }
+.cols1 { display: flex; flex-direction: column; gap: 12px; }
+.col { display: flex; flex-direction: column; gap: 16px; min-width: 0; min-height: 0; }
+.cols1 > * { flex: none; }
+
+/* a band: label, content. The label is the quiet uppercase kind (11 px, weathered slate). */
+.band { padding: 18px 20px; display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+.band h2 { font-size: var(--fs-11); font-weight: 600; letter-spacing: .11em; text-transform: uppercase; color: var(--mute); }
+.cap { font-size: var(--fs-11); font-weight: 600; letter-spacing: .11em; text-transform: uppercase; color: var(--mute); }
+
+/* Now: a Hearth Cream head strip with the live terracotta dot and the time, then the focal body */
+.nowCard { padding: 0; gap: 0; overflow: hidden; }
+.nowHead { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 11px 20px; background: var(--surface-2); border-bottom: 1px solid var(--line); }
+.nowStatus { display: inline-flex; align-items: center; gap: 8px; font-size: var(--fs-11); font-weight: 600; letter-spacing: .11em; text-transform: uppercase; color: var(--accent-deep); min-width: 0; }
+.nowStatus i { width: 7px; height: 7px; border-radius: 50%; background: var(--accent); flex: none; }
+.nowAt { font-size: var(--fs-13); font-weight: 500; color: var(--mute); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.nowBody { padding: 16px 20px 18px; display: flex; flex-direction: column; gap: 11px; }
+/* the Now headline: serif, beating the band's uppercase label rule (.band h2) */
+.nowCard .nowTitle, .nowCard .quietTitle { font-family: var(--display); font-weight: 400; font-size: var(--fs-35); line-height: 1.08; letter-spacing: -.01em; text-transform: none; color: var(--ink); overflow-wrap: anywhere; }
+.nowCard .quietTitle { color: var(--ink-2); }
+.grow1 { flex: 1; min-height: 0; }
+.who { display: flex; align-items: center; gap: 8px; font-weight: 500; color: var(--ink-2); font-size: var(--fs-14-5); line-height: 1.35; }
+.dot { width: 8px; height: 8px; border-radius: 50%; background: var(--c); flex: none; display: inline-block; }
+.who .dot { width: 9px; height: 9px; }
+.sub { font-size: var(--fs-14-5); font-weight: 400; color: var(--ink-2); line-height: 1.4; }
+.count { display: inline-flex; align-items: center; gap: 6px; background: var(--brand-soft); color: var(--accent-deep); font-weight: 600; border: 1px solid var(--brand-line); border-radius: 999px; padding: 5px 12px; font-size: var(--fs-13); font-variant-numeric: tabular-nums; align-self: flex-start; max-width: 100%; }
+.count svg { width: 15px; height: 15px; flex: none; }
+.heads { display: flex; flex-direction: column; gap: 8px; margin-top: 2px; }
+.line { display: flex; gap: 10px; align-items: center; border-radius: var(--r-m); border: 1px solid transparent; padding: 9px 12px; font-size: var(--fs-13-5); font-weight: 500; line-height: 1.35; text-decoration: none; min-height: 42px; }
+.line > span:last-child { min-width: 0; overflow-wrap: anywhere; }
+.lineIc { width: 17px; height: 17px; flex: none; }
+.rain { background: var(--rain-soft); color: var(--rain-tx); border-color: rgba(47, 99, 201, .2); }
+.prep { background: var(--warn-soft); color: var(--warn-tx); border-color: rgba(201, 126, 18, .22); }
+.family { background: var(--plum-soft); color: var(--plum-tx); border-color: rgba(110, 82, 217, .22); }
+a.line:hover { filter: brightness(.975); }
+a.line:focus-visible { outline: 2.5px solid var(--focus); outline-offset: 2px; }
+.cookArt { flex: 1; min-height: 110px; border-radius: var(--r-m); display: grid; place-items: center; font-size: 72px; background-size: cover; background-position: center; }
+.cols1 .cookArt { flex: none; height: 110px; min-height: 0; }
+
+/* Tonight: the dish photo with the time as a pill over its foot, then the dish in serif */
+.tonight { padding: 0; gap: 0; overflow: hidden; }
+.cols3 .tonight, .cols2 .tonight { flex: 1; min-height: 0; }
+.artWrap { position: relative; flex: none; height: 170px; border-bottom: 1px solid var(--line); }
+.cols3 .artWrap, .cols2 .artWrap { flex: 1 1 0; height: auto; min-height: 126px; }
+.art { position: absolute; inset: 0; display: grid; place-items: center; font-size: 76px; background-size: cover; background-position: center; background-color: var(--surface-2); }
+.art::after { content: ''; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(30, 27, 24, .04) 0%, rgba(30, 27, 24, .28) 100%); }
+.cols3 .art, .cols2 .art { font-size: 72px; }
+.artEmpty { background: repeating-linear-gradient(45deg, var(--surface-2) 0 14px, var(--line) 14px 28px); color: var(--mute); }
+.artIc { width: 40px; height: 40px; color: var(--mute); }
+.badge { position: absolute; left: 14px; bottom: 12px; z-index: 1; display: inline-flex; align-items: center; gap: 6px; padding: 5px 11px; border-radius: 999px; background: rgba(250, 248, 243, .94); color: var(--ink); border: 1px solid rgba(30, 27, 24, .1); font-size: var(--fs-12-5); font-weight: 500; white-space: nowrap; max-width: calc(100% - 28px); overflow: hidden; text-overflow: ellipsis; }
+.badge svg { width: 13px; height: 13px; flex: none; color: var(--accent); }
+.bd { padding: 14px 18px 16px; display: flex; flex-direction: column; gap: 4px; }
+.bd h3 { font-family: var(--display); font-weight: 400; font-size: var(--fs-22); line-height: 1.18; letter-spacing: -.01em; color: var(--ink); overflow-wrap: anywhere; }
+.bd p { font-size: var(--fs-13-5); color: var(--mute); font-weight: 400; }
+.acts { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
+.act { flex: 1 1 auto; min-width: 0; white-space: nowrap; padding: 0 14px; }
+
+/* birthdays: today's banner above Now (a calm card with a stroke cake, not confetti) and the quiet upcoming line at the top of Later */
+.birthdayToday h2 { display: flex; align-items: center; gap: 6px; color: var(--accent-deep); }
+.bdayIcon { width: 16px; height: 16px; flex: none; }
+.bdayList { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
+.bdayList li { display: flex; align-items: center; gap: 14px; min-width: 0; color: var(--ink); }
+.bdayText { display: flex; flex-direction: column; gap: 2px; min-width: 0; flex: 1; }
+.bdayText strong { font-size: var(--fs-17); font-weight: 600; line-height: 1.2; overflow-wrap: anywhere; }
+.bdayText small { font-size: var(--fs-13); font-weight: 500; color: var(--ink-2); }
+.upcoming { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 2px; font-size: var(--fs-13-5); font-weight: 500; color: var(--mute); }
+.upcoming li { display: flex; align-items: center; gap: 8px; min-height: 28px; min-width: 0; }
+.upcoming span { min-width: 0; overflow-wrap: anywhere; }
+.upIcon { width: 16px; height: 16px; flex: none; color: var(--c); }
+
+/* Later today */
+.later { flex: 1; min-height: 0; }
+.cols1 .later { flex: none; }
+.later header { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.donePill { font-size: var(--fs-12); font-weight: 500; padding: 3px 9px; border-radius: 999px; background: var(--surface-2); color: var(--ink-2); border: 1px solid var(--line); white-space: nowrap; }
+.alldays { display: flex; gap: 8px; flex-wrap: wrap; }
+/* an all-day chip: its person's tint, a leading dot, a 1 px edge in the same hue */
+.alldayChip { display: inline-flex; align-items: center; gap: 7px; padding: 6px 11px; border-radius: var(--r-s); font-size: var(--fs-13); font-weight: 500; background: var(--soft); border: 1px solid var(--edge); color: var(--ink); min-width: 0; }
+.todos { display: flex; flex-direction: column; gap: 4px; padding-bottom: 8px; border-bottom: 1px solid var(--line); }
+.todo { display: flex; align-items: center; gap: 10px; min-width: 0; border-radius: var(--r-m); padding: 4px 10px 4px 6px; min-height: var(--hit-min); border: 1px solid transparent; }
+.todo.late { background: var(--bad-soft); border-color: rgba(196, 59, 52, .16); }
+.todoText { flex: 1; min-width: 0; min-height: var(--hit-min); display: flex; flex-direction: column; justify-content: center; text-align: left; font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
+.todoText b { font-size: var(--fs-14-5); font-weight: 600; color: var(--ink); line-height: 1.25; overflow-wrap: anywhere; }
+/* a list's emoji: a gap before the title. The colour glyph overhangs its box by about a quarter em, so the margin is wider than the space it replaces */
+.emo { margin-right: .6em; }
+.todoText small { display: flex; align-items: center; gap: 6px; font-size: var(--fs-12-5); font-weight: 500; color: var(--mute); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+.todo.late small { color: var(--bad-tx); font-weight: 500; }
+.rows { display: flex; flex-direction: column; gap: 6px; flex: 1; min-height: 160px; overflow-y: auto; }
+.cols1 .rows { flex: none; min-height: 0; overflow: visible; }
+.row { display: grid; grid-template-columns: 68px minmax(0, 1fr); gap: 12px; align-items: stretch; }
+.row time { text-align: right; font-size: var(--fs-13-5); font-weight: 500; color: var(--ink-2); padding-top: 9px; font-variant-numeric: tabular-nums; line-height: 1.2; }
+.row time small { display: block; font-size: var(--fs-11-5); font-weight: 400; color: var(--mute); margin-top: 1px; }
+.rowWx { width: 15px; height: 15px; display: block; margin: 3px 0 0 auto; }
+.nowLine { display: grid; grid-template-columns: 68px minmax(0, 1fr); gap: 12px; align-items: center; margin: 1px 0; }
+.nowLine span { text-align: right; font-size: var(--fs-12); font-weight: 600; color: var(--accent); font-variant-numeric: tabular-nums; }
+.nowLine i { height: 2px; background: var(--accent); position: relative; border-radius: 2px; display: block; }
+.nowLine i::before { content: ''; position: absolute; left: -4px; top: -3px; width: 8px; height: 8px; border-radius: 50%; background: var(--accent); }
+/* an event: its person's tint, a 1 px edge in the same hue and a leading dot. No side bar. */
+.ev { display: flex; align-items: center; gap: 11px; min-width: 0; padding: 9px 13px; border-radius: var(--r-m); background: var(--soft); color: var(--tx); border: 1px solid var(--edge); text-decoration: none; }
+.evDot { width: 9px; height: 9px; border-radius: 50%; background: var(--c); flex: none; }
+.evIc { width: 16px; height: 16px; flex: none; color: var(--warn); }
+.evText { flex: 1; min-width: 0; }
+.ev b { display: block; font-size: var(--fs-14-5); font-weight: 600; color: var(--ink); line-height: 1.25; overflow-wrap: anywhere; }
+.ev small { display: block; font-size: var(--fs-12-5); font-weight: 400; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: 1px; }
+/* a prep task: the ochre wash with a dashed edge, a clock */
+.task { background: var(--warn-soft); color: var(--warn-tx); border: 1px dashed rgba(201, 126, 18, .42); }
+.tmrw { padding-top: 10px; border-top: 1px solid var(--line); display: flex; flex-wrap: wrap; gap: 5px 6px; align-items: center; }
+.tmrw .tlabel { margin-right: 2px; }
+.tlabel { font-size: var(--fs-11); font-weight: 600; letter-spacing: .1em; text-transform: uppercase; color: var(--mute); margin-right: 4px; }
+.pill { display: inline-flex; align-items: center; gap: 5px; padding: 4px 8px; border-radius: 999px; background: var(--soft); color: var(--tx); font-size: var(--fs-12); font-weight: 500; white-space: nowrap; }
+.pill::before { content: ''; width: 6px; height: 6px; border-radius: 50%; background: var(--c); flex: none; }
+.more { color: var(--mute); font-weight: 500; font-size: var(--fs-12); white-space: nowrap; }
+.empty { padding: 16px 0; color: var(--mute); font-weight: 500; }
+
+/* weather: the temperature is the one serif figure in the card; the hours are a six-column strip */
+.wx { padding: 15px 18px; color: inherit; display: flex; flex-direction: column; gap: 11px; }
+.wxNow { display: flex; align-items: center; gap: 12px; }
+.wxIcon { width: 44px; height: 44px; flex: none; }
+.temp { font-family: var(--display); font-size: var(--fs-40); font-weight: 400; letter-spacing: -.02em; line-height: 1; font-variant-numeric: tabular-nums lining-nums; color: var(--ink); }
+.wxText { font-size: var(--fs-12-5); color: var(--mute); font-weight: 400; line-height: 1.38; }
+.wxText b { font-size: var(--fs-14-5); color: var(--ink); font-weight: 600; }
+.hours { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); text-align: center; padding-top: 10px; border-top: 1px solid var(--line); font-size: var(--fs-11-5); color: var(--mute); font-weight: 500; font-variant-numeric: tabular-nums; }
+.hIcon { width: 19px; height: 19px; margin: 4px auto; display: block; }
+.hours b { display: block; color: var(--ink); font-size: var(--fs-13-5); font-weight: 600; }
+
+/* chores: a 56 px ring per person, the arc in their colour */
+.chores { padding: 15px 18px; color: inherit; }
+.chores h2 { font-size: var(--fs-11); font-weight: 600; letter-spacing: .11em; text-transform: uppercase; color: var(--mute); margin-bottom: 10px; display: flex; justify-content: space-between; align-items: baseline; }
+.chores h2 span { font-size: var(--fs-12-5); letter-spacing: 0; text-transform: none; font-weight: 500; color: var(--accent-deep); }
+.people { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; text-align: center; }
+.ring { width: 56px; height: 56px; margin: 0 auto 5px; position: relative; }
+.ring svg { width: 56px; height: 56px; transform: rotate(-90deg); display: block; }
+.track { fill: none; stroke: var(--line); stroke-width: 4.5; }
+.arc { fill: none; stroke: var(--c); stroke-width: 4.5; stroke-linecap: round; }
+.ring .ringAv { position: absolute; inset: 8px; width: 40px; height: 40px; box-shadow: none; font-size: var(--fs-14); }
+.people b { font-size: var(--fs-13); font-weight: 600; display: block; color: var(--ink); }
+.people small { font-size: var(--fs-11-5); color: var(--mute); font-weight: 500; font-variant-numeric: tabular-nums; }
+/* the star balance on its own line: a narrow column breaks "8 of 8 · ★46" after the dot */
+.people .bal { display: block; }
+.star { color: var(--warn-tx); font-weight: 600; }
+
+/* on this day: the photo with a warm charcoal scrim, the caption in serif */
+.memory { position: relative; overflow: hidden; flex: 1; min-height: 156px; color: var(--vellum-ink); background-color: var(--line); background-size: cover; background-position: center; }
+.cols1 .memory { flex: none; height: 220px; min-height: 0; }
+.memory::after { content: ''; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(30, 27, 24, 0) 38%, rgba(30, 27, 24, .74) 100%); }
+.memory > div { position: absolute; left: 18px; right: 18px; bottom: 16px; z-index: 1; }
+.mlabel { font-size: var(--fs-11); font-weight: 600; letter-spacing: .11em; text-transform: uppercase; color: rgba(247, 244, 236, .88); }
+.memory h3 { font-family: var(--display); font-weight: 400; font-size: var(--fs-25); line-height: 1.12; margin-top: 3px; letter-spacing: -.01em; }
+
+/* loading: the same grid, the fillers take the spare height */
+.skelFill { flex: 1; }
+.cols1 .skelFill { flex: none; }
+
+@media (max-width: 700px) {
+  .band { padding: 16px; }
+  .nowBody { padding: 16px; }
+  .nowHead { padding: 11px 16px; }
+  .nowCard .nowTitle, .nowCard .quietTitle { font-size: var(--fs-30); }
+  .band.tonight, .band.nowCard { padding: 0; }
+  .alldays { gap: 6px; }
+  .memory { min-height: 0; }
+}
+.todos .more { display: flex; align-items: center; min-height: var(--hit-min); padding-left: 8px; font-size: var(--fs-13); text-decoration: none; }
+
+/* the first-run card (a new household's Today, dismissed once per device) */
+.tip { display: grid; gap: 10px; padding: 18px 20px; min-width: 0; }
+.tipHead { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.tipTitle { font-family: var(--display); font-weight: 400; font-size: var(--fs-21); line-height: 1.15; color: var(--ink); }
+.tipActs { display: flex; gap: 8px; flex-wrap: wrap; }

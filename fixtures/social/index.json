@@ -1,0 +1,108 @@
+{
+  "_note": "Responses for the mock PageFetcher's fetchText (social posts and oEmbed). Keys are the exact URLs the Worker requests. file: a file in this folder, returned as the body. final: the URL after redirects (a short link). status defaults to 200. Any other URL is a 404, like an unreachable page.",
+  "responses": {
+    "https://www.instagram.com/reel/Dc1fdBsviaY/?vrfl=aDRlZ2VkaHF1emRy": {
+      "file": "instagram-reel.html"
+    },
+    "https://www.instagram.com/reel/Embed0001/embed/captioned/": {
+      "file": "instagram-embed-recipe.html"
+    },
+    "https://www.instagram.com/p/Linktree01/embed/captioned/": {
+      "file": "instagram-embed-linktree.html"
+    },
+    "https://www.instagram.com/reel/LoginWall01/": {
+      "file": "instagram-login-wall.html"
+    },
+    "https://www.instagram.com/reel/Vlog00001/embed/captioned/": {
+      "file": "instagram-embed-vlog.html"
+    },
+    "https://www.instagram.com/p/Mobile0001/embed/captioned/": {
+      "file": "instagram-embed-tuscan.html"
+    },
+    "https://www.tiktok.com/oembed?url=https%3A%2F%2Fwww.tiktok.com%2F%40cook%2Fvideo%2F7300000000000000001": {
+      "contentType": "application/json",
+      "file": "tiktok-oembed.json"
+    },
+    "https://www.tiktok.com/oembed?url=https%3A%2F%2Fwww.tiktok.com%2F%40cook%2Fvideo%2F7312222222222222222": {
+      "contentType": "application/json",
+      "file": "tiktok-oembed-chili-link.json"
+    },
+    "https://www.tiktok.com/@cook/video/7300000000000000009": {
+      "file": "tiktok-video-page.html"
+    },
+    "https://vm.tiktok.com/ZMpage/": {
+      "final": "https://www.tiktok.com/@cook/video/7300000000000000009"
+    },
+    "https://vm.tiktok.com/ZMabc123/": {
+      "final": "https://www.tiktok.com/@cook/video/7300000000000000001"
+    },
+    "https://vt.tiktok.com/ZSabc456/": {
+      "final": "https://www.tiktok.com/@cook/video/7300000000000000001"
+    },
+    "https://vm.tiktok.com/ZMoffsite/": {
+      "final": "https://www.example-recipes.test/chili"
+    },
+    "https://www.youtube.com/watch?v=Ab3dEf5GhIj": {
+      "file": "youtube-watch.html"
+    },
+    "https://www.youtube.com/watch?v=PotatoLink1": {
+      "file": "youtube-watch-recipe-link.html"
+    },
+    "https://www.youtube.com/watch?v=OgOnly_4Vid": {
+      "file": "youtube-watch-og.html"
+    },
+    "https://www.youtube.com/watch?v=TitleOnly01": {
+      "file": "youtube-watch-bare.html"
+    },
+    "https://www.youtube.com/watch?v=FullRecip01": {
+      "file": "youtube-watch-full-recipe.html"
+    },
+    "https://www.youtube.com/watch?v=NoAmounts01": {
+      "file": "youtube-watch-no-amounts.html"
+    },
+    "https://www.youtube.com/watch?v=NoTranscr01": {
+      "file": "youtube-watch-no-transcript.html"
+    },
+    "https://www.youtube.com/watch?v=VlogNoTx001": {
+      "file": "youtube-watch-vlog.html"
+    },
+    "https://www.youtube.com/api/timedtext?v=NoAmounts01&lang=en": {
+      "contentType": "text/xml",
+      "file": "youtube-timedtext-lemon.xml"
+    },
+    "https://www.youtube.com/oembed?url=https%3A%2F%2Fwww.youtube.com%2Fwatch%3Fv%3DTitleOnly01&format=json": {
+      "contentType": "application/json",
+      "file": "youtube-oembed.json"
+    },
+    "https://www.youtube.com/watch?v=Transcrpt01": {
+      "file": "youtube-watch-talk.html"
+    },
+    "https://www.youtube.com/api/timedtext?v=Transcrpt01&lang=en": {
+      "contentType": "text/xml",
+      "file": "youtube-timedtext-text.xml"
+    },
+    "https://www.youtube.com/api/timedtext?v=Transcrpt01&lang=en&kind=asr": {
+      "contentType": "text/xml",
+      "file": "youtube-timedtext-asr.xml"
+    },
+    "https://www.youtube.com/api/timedtext?v=IosOnly0001&lang=en": {
+      "contentType": "text/xml",
+      "file": "youtube-timedtext-p.xml"
+    },
+    "https://www.tiktok.com/oembed?url=https%3A%2F%2Fwww.tiktok.com%2F%40cook%2Fvideo%2F7311111111111111111": {
+      "contentType": "application/json",
+      "file": "tiktok-oembed-vlog.json"
+    },
+    "https://www.instagram.com/reel/DSYZMA6kggv/": {
+      "file": "instagram-reel.html"
+    }
+  },
+  "player": {
+    "_note": "YouTube player API responses for postJson, keyed by videoId/clientName (the Worker sends ANDROID first, then IOS).",
+    "Transcrpt01/ANDROID": "youtube-player-android-transcript.json",
+    "Ab3dEf5GhIj/ANDROID": "youtube-player-android-transcript.json",
+    "NoAmounts01/ANDROID": "youtube-player-lemon-transcript.json",
+    "IosOnly0001/ANDROID": "youtube-player-android-blocked.json",
+    "IosOnly0001/IOS": "youtube-player-ios-transcript.json"
+  }
+}

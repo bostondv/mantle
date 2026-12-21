@@ -1,0 +1,18 @@
+{
+  "_note": "Saved recipe pages for the mock PageFetcher. Keys are the URLs the app is given; values are files in this folder, served as text/html. Any URL not listed makes the mock fetcher fail like an unreachable site.",
+  "pages": {
+    "https://www.example-recipes.test/chili": "example-chili.html",
+    "https://www.example-recipes.test/pancakes": "example-pancakes.html",
+    "https://simplehomeedit.com/wprm_print/juicy-oven-baked-kebabs": "example-wprm-print-kebabs.html",
+    "https://www.example-recipes.test/wprm_print/chili": "example-wprm-print-chili.html",
+    "https://www.example-recipes.test/blog/gnocchi": "example-blog-gnocchi.html",
+    "https://www.example-recipes.test/login-wall": "example-login-wall.html",
+    "https://www.example-recipes.test/short": "example-short.html",
+    "https://www.example-recipes.test/essay": "example-essay.html"
+  },
+  "status": {
+    "_note": "Pages answered with a status instead of a file: a number, or \"timeout\" for a request that ran out of time.",
+    "https://www.example-recipes.test/members-only": 403,
+    "https://www.example-recipes.test/slow": "timeout"
+  }
+}

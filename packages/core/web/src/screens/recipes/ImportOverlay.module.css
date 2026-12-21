@@ -1,0 +1,12 @@
+/* A modal <dialog>: top layer, so above any open sheet and toast, and blocks taps behind it. */
+.overlay { position: fixed; inset: 0; width: 100%; height: 100%; max-width: none; max-height: none; margin: 0; border: 0; color: var(--ink); font-family: var(--font); background: rgba(242, 237, 227, 0.98); overflow-y: auto; padding: 24px; text-align: center; }
+.overlay[open] { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px; }
+.overlay:focus { outline: 0; }
+.overlay::backdrop { background: transparent; }
+/* The short reason under the friendly message (error state only). */
+.reason { display: block; margin-top: 6px; font-size: var(--fs-13); font-weight: 600; color: var(--mute); }
+/* The heading, the message and the actions of the error state; the loading state's art and line of text. */
+.title { font-family: var(--display); font-weight: 400; font-size: var(--fs-27); line-height: 1.15; letter-spacing: -.01em; color: var(--ink); text-align: center; }
+.text { max-width: 34ch; font-size: var(--fs-16); font-weight: 500; line-height: 1.4; color: var(--ink-2); text-align: center; overflow-wrap: anywhere; }
+.actions { display: flex; flex-direction: column; gap: 10px; width: 100%; max-width: 320px; }
+.art { display: grid; place-items: center; min-height: 150px; color: var(--accent); }

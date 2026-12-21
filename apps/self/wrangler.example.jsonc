@@ -1,0 +1,87 @@
+{
+  "$schema": "../../node_modules/wrangler/config-schema.json",
+  // Self-hosted template for Mantle (one household on your own Cloudflare account).
+  // Run `npm run setup` to create your R2 bucket and KV namespace and write apps/self/wrangler.jsonc (gitignored).
+  // The household and lobby live in Durable Objects with SQLite storage, so no D1 database is required.
+  // Top level = PRODUCTION. Mocks and the fixed clock exist only in env.local, which `npm test` and
+  // `npm run dev:self` select (CLOUDFLARE_ENV=local). No cron triggers: the household's jobs run on its own alarms.
+  "name": "mantle-self",
+  "main": "src/worker.ts",
+  "compatibility_date": "2026-09-01",
+  "compatibility_flags": ["nodejs_compat"],
+  "workers_dev": false,
+  "assets": {
+    "directory": "./dist/client",
+    "binding": "ASSETS",
+    "run_worker_first": true,
+    "not_found_handling": "single-page-application"
+  },
+  "ai": { "binding": "AI" },
+  "durable_objects": {
+    "bindings": [
+      { "name": "HOUSEHOLD", "class_name": "HouseholdDO" },
+      { "name": "LOBBY", "class_name": "LobbyDO" }
+    ]
+  },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["HouseholdDO", "LobbyDO"] }],
+  "r2_buckets": [{ "binding": "PHOTOS", "bucket_name": "replace-me-photos" }],
+  // the real KV: place-keyed data only (weather, geocode). Family data lives in each household's own object.
+  "kv_namespaces": [{ "binding": "SHARED_CACHE", "id": "0000000000000000000000000000aaaa" }],
+  "ratelimits": [
+    { "name": "LOGIN_LIMIT", "namespace_id": "REPLACE_ME", "simple": { "limit": 10, "period": 60 } },
+    { "name": "PAIR_LIMIT", "namespace_id": "REPLACE_ME", "simple": { "limit": 10, "period": 60 } }
+  ],
+  "observability": { "enabled": true },
+  "vars": {
+    "ENV": "production",
+    "PUBLIC_ORIGIN": "REPLACE_ME",
+    "CALENDAR_PROVIDER": "builtin",
+    "TASKS_PROVIDER": "google",
+    "WEATHER_PROVIDER": "open-meteo",
+    "IDENTITY_PROVIDER": "google",
+    "RECIPE_EXTRACTOR": "workers-ai",
+    "PAGE_FETCHER": "fetch",
+    "CLOCK": "system"
+  },
+  "env": {
+    "local": {
+      // never deployed; the routes list is empty so no custom domain can be inherited
+      "routes": [],
+      "workers_dev": false,
+      "assets": {
+        "directory": "./dist/client",
+        "binding": "ASSETS",
+        "run_worker_first": true,
+        "not_found_handling": "single-page-application"
+      },
+      // bindings and migrations are not inherited by environments, so each one is declared again here
+      "durable_objects": {
+        "bindings": [
+          { "name": "HOUSEHOLD", "class_name": "HouseholdDO" },
+          { "name": "LOBBY", "class_name": "LobbyDO" }
+        ]
+      },
+      "migrations": [{ "tag": "v1", "new_sqlite_classes": ["HouseholdDO", "LobbyDO"] }],
+      // the same R2 and KV ids as the hosted entry's env.local, so their local state is kept
+      "r2_buckets": [{ "binding": "PHOTOS", "bucket_name": "mantle-self-photos-local" }],
+      "kv_namespaces": [{ "binding": "SHARED_CACHE", "id": "00000000000000000000000000000000" }],
+      "ratelimits": [
+        // local only: every e2e browser is 127.0.0.1, so the bursts are far above production's 10 a minute (lib/ratelimit.ts)
+        { "name": "LOGIN_LIMIT", "namespace_id": "1001", "simple": { "limit": 1000, "period": 60 } },
+        { "name": "PAIR_LIMIT", "namespace_id": "1002", "simple": { "limit": 1000, "period": 60 } }
+      ],
+      "observability": { "enabled": true },
+      "vars": {
+        "ENV": "local",
+        "PUBLIC_ORIGIN": "http://localhost:5173",
+        "CALENDAR_PROVIDER": "mock",
+        "TASKS_PROVIDER": "mock",
+        "WEATHER_PROVIDER": "mock",
+        "IDENTITY_PROVIDER": "mock",
+        "RECIPE_EXTRACTOR": "mock",
+        "PAGE_FETCHER": "mock",
+        "CLOCK": "fixed"
+      }
+    }
+  }
+}

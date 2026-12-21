@@ -1,0 +1,51 @@
+/* Grocery preview (design/mocks/grocery-preview.css) and the two grocery sheets (add-groceries.html, shop-week.html). */
+
+/* ---- the preview list */
+.lines { display: flex; flex-direction: column; transition: opacity .15s; }
+.pending { opacity: .55; }
+.sec { font-size: var(--fs-11); font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--mute); padding: 12px 2px 4px; }
+.gp { display: flex; align-items: center; gap: 12px; width: 100%; padding: 9px 0; border: 0; border-bottom: 1px solid var(--line); background: none; text-align: left; font: 600 var(--fs-15) var(--font); color: var(--ink); cursor: pointer; min-height: 48px; }
+.ck { width: 26px; height: 26px; border-radius: 10px; border: 2px solid var(--line-2); flex: none; display: grid; place-items: center; color: var(--vellum-ink); }
+.ck svg { width: 16px; height: 16px; opacity: 0; }
+.on .ck { background: var(--good); border-color: var(--good); }
+.on .ck svg { opacity: 1; }
+.tx { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.tx small { display: block; font-size: var(--fs-12); color: var(--mute); font-weight: 600; }
+.secRow { display: flex; align-items: center; justify-content: space-between; padding-top: 4px; padding-bottom: 0; }
+.lnk { min-height: var(--hit); padding: 0 0 0 12px; border: 0; background: none; font: 600 var(--fs-12) var(--font); letter-spacing: 0; text-transform: none; color: var(--plum-tx); cursor: pointer; }
+.q { font-size: var(--fs-13); color: var(--ink-2); font-weight: 600; white-space: nowrap; }
+.cart { color: var(--warn-tx); background: var(--warn-soft); }
+.tag { font-size: var(--fs-11); font-weight: 600; color: var(--plum-tx); background: var(--plum-soft); padding: 3px 8px; border-radius: 999px; white-space: nowrap; }
+.empty { font-size: var(--fs-15); color: var(--mute); font-weight: 600; padding: 12px 2px; }
+
+/* ---- Add to Groceries */
+.sub { font-size: var(--fs-14); color: var(--mute); font-weight: 600; margin: -4px 0 8px; line-height: 1.4; }
+.serv { display: flex; align-items: center; gap: 10px; font-size: var(--fs-14); font-weight: 600; padding: 6px 0 10px; }
+.foot { display: flex; gap: 10px; justify-content: flex-end; flex-wrap: wrap; }
+
+/* ---- Shop for the week */
+.shop { display: grid; grid-template-columns: minmax(230px, 300px) minmax(0, 1fr); gap: 20px; align-items: start; }
+.meals { display: flex; flex-direction: column; min-width: 0; }
+.meals h3, .shopLines h3 { font-size: var(--fs-18); font-weight: 600; margin-bottom: 4px; }
+.meals p { font-size: var(--fs-13); color: var(--mute); font-weight: 600; margin-bottom: 8px; line-height: 1.4; }
+.ml { display: flex; align-items: center; gap: 12px; padding: 8px 0; border-bottom: 1px solid var(--line); min-width: 0; }
+.ml .art { width: 44px; height: 44px; border-radius: 12px; display: grid; place-items: center; font-size: var(--fs-24); flex: none; overflow: hidden; }
+.ml .art img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.mlTx { flex: 1; min-width: 0; }
+.mlTx b { display: block; font-size: var(--fs-15); overflow-wrap: anywhere; }
+.mlTx small { font-size: var(--fs-12); color: var(--mute); font-weight: 600; }
+.mlOff { opacity: .45; }
+.shopLines { display: flex; flex-direction: column; min-width: 0; }
+.shopLines .lines { columns: 2; column-gap: 28px; }
+.shopLines .gp { break-inside: avoid; }
+.bar { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--line); }
+.bar .grow { flex: 1; }
+.bar small { font-size: var(--fs-13); color: var(--mute); font-weight: 600; }
+
+@media (max-width: 700px) {
+  .shop { grid-template-columns: minmax(0, 1fr); gap: 14px; }
+  .shopLines .lines { columns: 1; }
+  .foot .btn { flex: 1; justify-content: center; }
+  .bar .grow { display: none; }
+  .bar small { flex-basis: 100%; }
+}

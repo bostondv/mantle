@@ -1,0 +1,29 @@
+/* Add chore sheet (design/mocks/add-chore.html). The sheet chrome comes from @fd/ui (fd-sheet). */
+.body { display: flex; flex-direction: column; gap: 4px; }
+.name { display: flex; align-items: center; gap: 14px; padding: 6px 0 12px; border-bottom: 2px solid var(--focus); margin-top: 14px; }
+.emoji { width: 58px; height: 58px; flex: none; border-radius: 18px; background: var(--warn-soft); border: 0; text-align: center; font-size: var(--fs-30); box-shadow: inset 0 0 0 1px var(--line-2); color: inherit; }
+.emoji:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+.titleWrap { flex: 1; min-width: 0; }
+.name .title { min-height: 56px; border: 0; background: transparent; box-shadow: none; padding: 0; font-size: var(--fs-26); font-weight: 600; }
+.name .title:focus-visible { box-shadow: none; outline: 0; }
+
+.row { display: grid; grid-template-columns: 120px minmax(0, 1fr); align-items: start; gap: 12px; padding: 12px 0; border-bottom: 1px solid var(--line); }
+.label { font-size: var(--fs-14); font-weight: 600; color: var(--mute); padding-top: 10px; }
+.rowBody { min-width: 0; display: flex; flex-direction: column; gap: 6px; }
+.chips { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.hint { font-size: var(--fs-13); color: var(--mute); font-weight: 600; line-height: 1.4; }
+.days { display: flex; gap: 6px; flex-wrap: wrap; padding-top: 4px; }
+.day { width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; font-size: var(--fs-14); font-weight: 600; background: var(--surface-2); box-shadow: inset 0 0 0 1px var(--line-2); color: var(--ink-2); }
+.dayOn { background: var(--accent); color: var(--vellum-ink); box-shadow: none; }
+.day:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+.stars { display: flex; align-items: center; flex-wrap: wrap; gap: 12px; }
+.starIcon { width: 22px; height: 22px; color: var(--warn); }
+.err { font-size: var(--fs-14); font-weight: 600; color: var(--bad); padding-top: 10px; }
+
+@media (max-width: 700px) {
+  .row { grid-template-columns: 1fr; gap: 6px; padding: 10px 0; }
+  .label { padding-top: 0; }
+  .name { margin-top: 10px; }
+  .emoji { width: 50px; height: 50px; font-size: var(--fs-26); }
+  .name .title { font-size: var(--fs-22); }
+}

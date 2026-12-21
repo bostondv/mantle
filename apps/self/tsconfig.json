@@ -1,0 +1,17 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "composite": true,
+    "emitDeclarationOnly": true,
+    "noEmit": false,
+    "declaration": true,
+    "outDir": "../../node_modules/.cache/tsc/self",
+    "tsBuildInfoFile": "../../node_modules/.cache/tsc/self.tsbuildinfo",
+    "lib": ["ES2022", "DOM", "DOM.Iterable"],
+    "types": ["vite/client"],
+    "jsx": "react-jsx",
+    "jsxImportSource": "preact"
+  },
+  "include": ["src", "vite.config.ts"],
+  "references": [{ "path": "../../packages/core/web" }, { "path": "../../packages/core/worker" }]
+}

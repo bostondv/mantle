@@ -1,0 +1,15 @@
+/* Rewards dialogs (sheets/RewardSheets.tsx). The sheet chrome comes from @fd/ui. */
+.stack { display: flex; flex-direction: column; gap: 14px; }
+.name { display: flex; align-items: center; gap: 12px; }
+.emoji { width: 54px; height: 54px; flex: none; border-radius: 18px; background: var(--warn-soft); border: 0; text-align: center; font-size: var(--fs-28); box-shadow: inset 0 0 0 1px var(--line-2); color: inherit; }
+.emoji:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+.name > :last-child { flex: 1; min-width: 0; }
+.field { display: flex; flex-direction: column; gap: 8px; }
+.label { font-size: var(--fs-13); font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--mute); }
+.chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.hint { font-size: var(--fs-14); font-weight: 600; color: var(--mute); line-height: 1.4; }
+.err { font-size: var(--fs-14); font-weight: 600; color: var(--bad); }
+.offer { display: flex; align-items: center; gap: 14px; padding: 12px 14px; border-radius: var(--r-m); background: var(--surface-2); box-shadow: inset 0 0 0 1px var(--line); }
+.offer b { display: block; font-size: var(--fs-18); }
+.offer small { font-size: var(--fs-14); font-weight: 600; color: var(--mute); }
+.big { width: 52px; height: 52px; border-radius: 12px; background: var(--surface); box-shadow: inset 0 0 0 1px var(--line); display: grid; place-items: center; font-size: var(--fs-28); flex: none; }

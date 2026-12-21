@@ -1,0 +1,64 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    package="app.mantle.frame">
+
+  <uses-permission android:name="android.permission.INTERNET" />
+  <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+  <!-- Wakes the screen when the sleep schedule ends (FrameKiosk.scheduleWake). -->
+  <uses-permission android:name="android.permission.WAKE_LOCK" />
+  <!-- Optional; only used if granted with adb (see kiosk README). -->
+  <uses-permission android:name="android.permission.WRITE_SECURE_SETTINGS" />
+
+  <application
+      android:label="mantle"
+      android:icon="@mipmap/ic_launcher"
+      android:hardwareAccelerated="true"
+      android:usesCleartextTraffic="true"
+      android:theme="@android:style/Theme.NoTitleBar.Fullscreen">
+    <!-- Cleartext is allowed for a self-hosted server on the local network only; setup refuses plain http
+         anywhere else (ServerAddress). -->
+    <receiver android:name=".WakeReceiver" android:exported="false" />
+    <service android:name=".NavigationService"
+        android:label="@string/navigation_label"
+        android:permission="android.permission.BIND_ACCESSIBILITY_SERVICE"
+        android:exported="true">
+      <intent-filter>
+        <action android:name="android.accessibilityservice.AccessibilityService" />
+      </intent-filter>
+      <meta-data android:name="android.accessibilityservice"
+          android:resource="@xml/navigation_service" />
+    </service>
+    <activity
+        android:name=".MainActivity"
+        android:launchMode="singleTask"
+        android:screenOrientation="sensorLandscape"
+        android:windowSoftInputMode="adjustResize"
+        android:configChanges="orientation|screenSize|keyboardHidden|keyboard">
+      <intent-filter>
+        <action android:name="android.intent.action.MAIN" />
+        <category android:name="android.intent.category.LAUNCHER" />
+        <category android:name="android.intent.category.DEFAULT" />
+      </intent-filter>
+      <!-- Opens a link on the connected server only; a link to any other address is ignored. -->
+      <intent-filter>
+        <action android:name="android.intent.action.VIEW" />
+        <category android:name="android.intent.category.DEFAULT" />
+        <data android:scheme="https" />
+        <data android:scheme="http" />
+      </intent-filter>
+    </activity>
+    <!-- Off by default so installing the kiosk doesn't bring up a Home chooser. MainActivity
+         turns it on with the "home" extra; see its class comment. -->
+    <activity-alias
+        android:name=".Home"
+        android:targetActivity=".MainActivity"
+        android:enabled="false"
+        android:exported="true">
+      <intent-filter>
+        <action android:name="android.intent.action.MAIN" />
+        <category android:name="android.intent.category.HOME" />
+        <category android:name="android.intent.category.DEFAULT" />
+      </intent-filter>
+    </activity-alias>
+  </application>
+</manifest>

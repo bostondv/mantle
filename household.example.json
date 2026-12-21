@@ -1,0 +1,13 @@
+{
+  "name": "Home",
+  "timezone": "America/Toronto",
+  "location": { "name": "Toronto", "lat": 43.6532, "lon": -79.3832 },
+  "groceryList": "groceries",
+  "calendar": "mock-family",
+  "members": [
+    { "id": "morgan", "name": "Morgan", "color": "#3D74F2", "birthday": "1983-10-20", "email": "morgan@example.com", "calendar": "mock-morgan" },
+    { "id": "jamie", "name": "Jamie", "color": "#E2508F", "birthday": "1986-08-07", "email": "jamie@example.com", "calendar": "mock-jamie" },
+    { "id": "nora", "name": "Nora", "color": "#1FA36E", "birthday": "2019-10-20", "kid": true, "stars": true },
+    { "id": "felix", "name": "Felix", "color": "#F0A01A", "birthday": "2024-04-25", "kid": true, "stars": true, "calendar": "mock-felix" }
+  ]
+}

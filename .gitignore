@@ -1,0 +1,16 @@
+node_modules
+dist
+.wrangler
+.dev.vars
+household.json
+apps/self/wrangler.jsonc
+test-results
+playwright-report
+*.tsbuildinfo
+.DS_Store
+packages/core/web/public/icons.svg
+.playwright-mcp/
+.claude/worktrees/
+apps/frame/build/
+# real personal terms for scripts/check-pii.ts (family names, old home coordinates): never commit
+.pii.local

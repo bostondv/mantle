@@ -1,0 +1,10 @@
+{
+  "files": [],
+  "references": [
+    { "path": "packages/shared" },
+    { "path": "packages/ui" },
+    { "path": "packages/core/worker" },
+    { "path": "packages/core/web" },
+    { "path": "apps/self" }
+  ]
+}

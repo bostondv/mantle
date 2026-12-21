@@ -1,0 +1,20 @@
+# Copy to .dev.vars (local dev and tests only). Generate with: openssl rand -hex 32
+# Production secrets are never in this file: npm run secrets (wrangler secret put).
+SESSION_KEY=replace-me-with-64-hex-chars
+# Operator token for the operator routes (POST /api/operator/*, the local signin-link tool). Any long random string locally.
+OPERATOR_TOKEN=replace-me-with-a-long-random-string
+# Sign-in mail. Local: console keeps the messages for GET /api/test/mail and sends nothing. Production: resend, with the two below.
+MAILER=console
+EMAIL_API_KEY=local-unused-nothing-is-sent
+EMAIL_FROM=mantle <sign-in@example.com>
+# Cloudflare Access for /admin: not read locally (ENV=local skips the check). Production and staging set these two as vars in wrangler.jsonc.
+# ACCESS_TEAM_DOMAIN=myteam.cloudflareaccess.com
+# ACCESS_AUD=replace-with-the-access-application-aud-tag
+# Stripe's sandbox, optional (local only): uncomment these to run checkout against Stripe's test mode. Keys must be test keys (sk_test_ or rk_test_);
+# STRIPE_MODE is sandbox for local in wrangler.jsonc. The webhook secret is the one `stripe listen --forward-to localhost:5173/api/billing/webhook` prints.
+# BILLING=stripe
+# STRIPE_SECRET_KEY=sk_test_REPLACE_ME
+# STRIPE_WEBHOOK_SECRET=whsec_REPLACE_ME
+# STRIPE_PRICE_MONTHLY=price_REPLACE_ME
+# STRIPE_PRICE_YEARLY=price_REPLACE_ME
+# STRIPE_PRICE_LIFETIME=price_REPLACE_ME

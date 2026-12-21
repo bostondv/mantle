@@ -1,0 +1,36 @@
+/* design/mocks/screensaver.html. Crossfade is opacity only (no blur, no filters). */
+.root { position: fixed; inset: 0; background: var(--ink); overflow: hidden; color: var(--vellum-ink); cursor: pointer; }
+.layer { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: 1; }
+/* The incoming photo fades in over the one underneath. It mounts with a new key, so the animation runs once per photo. */
+.top { z-index: 2; animation: fade 1.6s ease-in both; }
+@keyframes fade {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+/* Overlays sit above both photo layers (z-index 1 and 2). */
+.shade { position: absolute; inset: 0; z-index: 3; background: linear-gradient(180deg, rgba(30, 27, 24, 0.25) 0%, rgba(30, 27, 24, 0) 28%, rgba(30, 27, 24, 0) 50%, rgba(30, 27, 24, 0.6) 100%); }
+
+.clock { position: absolute; z-index: 4; left: 56px; bottom: 48px; text-shadow: 0 1px 8px rgba(30, 27, 24, 0.3); }
+.t { font-size: 148px; font-weight: 600; letter-spacing: -0.04em; line-height: 0.9; font-variant-numeric: tabular-nums; }
+.t span { font-size: var(--fs-40); font-weight: 600; letter-spacing: 0; margin-left: 8px; }
+.d { font-size: var(--fs-28); font-weight: 600; margin-top: 12px; display: flex; align-items: center; gap: 18px; }
+.w { display: flex; align-items: center; gap: 8px; }
+.w svg { width: 36px; height: 36px; }
+
+.cap { position: absolute; z-index: 4; right: 48px; bottom: 52px; text-align: right; text-shadow: 0 1px 8px rgba(30, 27, 24, 0.3); }
+.cap b { font-family: var(--display); font-size: var(--fs-30); font-weight: 400; display: block; }
+.cap small { font-size: var(--fs-16); font-weight: 600; opacity: 0.85; }
+
+.empty { position: absolute; inset: 0; z-index: 5; display: grid; place-content: center; text-align: center; gap: 8px; background: var(--ink); }
+.empty b { font-size: var(--fs-30); font-weight: 600; }
+.empty span { font-size: var(--fs-18); font-weight: 600; opacity: 0.8; }
+
+@media (max-width: 700px) {
+  .clock { left: 22px; bottom: 34px; }
+  .t { font-size: 84px; }
+  .t span { font-size: var(--fs-24); }
+  .d { font-size: var(--fs-18); gap: 10px; }
+  .w svg { width: 26px; height: 26px; }
+  .cap { right: auto; left: 22px; bottom: auto; top: 76px; text-align: left; }
+  .cap b { font-size: var(--fs-22); }
+}

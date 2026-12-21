@@ -1,0 +1,11 @@
+{
+  "name": "@fd/self",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "description": "The self-hosted entry: the app as a Worker of its own (mantle-self), built from packages/core. Never imports apps/cloud.",
+  "dependencies": {
+    "@fd/web": "*",
+    "@fd/worker": "*"
+  }
+}

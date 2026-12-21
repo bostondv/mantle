@@ -1,0 +1,17 @@
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { background: var(--bg); font-family: var(--font); color: var(--ink); -webkit-font-smoothing: antialiased; }
+button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; }
+a { color: inherit; text-decoration: none; }
+:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+html { -webkit-text-size-adjust: 100%; touch-action: manipulation; }
+input, select, textarea { font: inherit; color: inherit; }
+/* iOS zooms the page when a field under 16 px gets focus. Fields that inherit the body size stay at least 16 px. */
+@media (pointer: coarse) { input, select, textarea { font-size: max(16px, 1em); } }
+/* SearchField (@fd/ui) draws its own clear button, so the native WebKit one is hidden. */
+input[type="search"]::-webkit-search-cancel-button, input[type="search"]::-webkit-search-decoration { -webkit-appearance: none; appearance: none; display: none; }
+
+/* A sheet is open: the page behind it does not scroll. The scroll position is kept (the viewport keeps its offset). */
+html:has(dialog[open]) { overflow: hidden; }
+/* On-screen keyboard open (shell/keyboard.ts): the tab bar slides out of view and the content gives up its tab-bar space. */
+html.kb-open [data-tabbar] { transform: translateY(calc(100% + 40px)); visibility: hidden; }
+html.kb-open #main { padding-bottom: 0; scroll-padding-bottom: 24px; }

@@ -1,0 +1,71 @@
+/* Recipe editor and draft review (recipe-form.css): three columns on the frame and tablets, one column on phones. */
+.form { display: flex; flex-direction: column; gap: 12px; }
+.col { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+.h3 { margin: 0; font-size: var(--fs-18); font-weight: 600; display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; }
+.h3 small { font-size: var(--fs-12); color: var(--mute); font-weight: 600; }
+.hint { margin: 0; font-size: var(--fs-12); line-height: 1.4; font-weight: 600; color: var(--mute); }
+
+.photo { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.art { width: 72px; height: 72px; border-radius: 18px; display: grid; place-items: center; font-size: var(--fs-38); flex: none; overflow: hidden; }
+.art img { width: 100%; height: 100%; object-fit: cover; }
+.photoTx { display: flex; flex: 1 1 160px; flex-direction: column; align-items: flex-start; gap: 2px; min-width: 0; }
+.photoTx b { font-size: var(--fs-15); }
+.photoActs { display: flex; flex-wrap: wrap; gap: 8px; margin: 4px 0; }
+.photoNote { font-size: var(--fs-13); font-weight: 600; color: var(--mute); }
+.photoErr { font-size: var(--fs-13); font-weight: 600; color: var(--bad); }
+.link { display: inline-flex; align-items: center; min-height: var(--hit); padding: 0; border: 0; background: none; font: 600 var(--fs-13) var(--font); color: var(--focus); text-align: left; cursor: pointer; }
+.emojis { flex-basis: 100%; display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 6px; }
+.emojis button { height: 42px; padding: 0; border: 0; border-radius: 12px; background: var(--surface-2); box-shadow: inset 0 0 0 1px var(--line-2); font-size: var(--fs-22); cursor: pointer; }
+.emojis button[aria-pressed='true'] { box-shadow: inset 0 0 0 2.5px var(--focus); }
+
+.three { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.label { font-size: var(--fs-13); font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--mute); }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.chip { display: inline-flex; align-items: center; gap: 2px; padding: 4px 6px 4px 12px; border-radius: 999px; background: var(--surface-2); box-shadow: inset 0 0 0 1px var(--line-2); font-size: var(--fs-13); font-weight: 600; color: var(--ink-2); }
+.chip button { display: grid; place-items: center; width: 28px; height: 28px; padding: 0; border: 0; border-radius: 50%; background: none; color: var(--mute); cursor: pointer; }
+.chip svg { width: 14px; height: 14px; }
+.chipInput { width: 96px; min-height: 36px; padding: 0 12px; border: 0; border-radius: 999px; background: var(--surface-2); box-shadow: inset 0 0 0 1px var(--line-2); font: 600 var(--input-fs) var(--font); color: var(--focus); }
+.chipInput::placeholder { color: var(--focus); }
+.chipInput:focus { outline: 0; box-shadow: inset 0 0 0 2.5px var(--focus); }
+.tags { display: flex; flex-direction: column; gap: 6px; }
+
+.lines { margin: 0; padding: 2px 12px; list-style: none; border-radius: 12px; background: var(--surface-2); box-shadow: inset 0 0 0 1px var(--line-2); }
+.ing { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 8px; padding: 4px 0; border-bottom: 1px solid var(--line); }
+.ing:last-child { border-bottom: 0; }
+.miss { background: var(--bad-soft); margin: 0 -12px; padding: 4px 12px; }
+.ing[data-dragging] { position: relative; z-index: 2; background: var(--surface); border-radius: 12px; box-shadow: 0 8px 22px rgba(30, 27, 24, .18); }
+.grip { cursor: grab; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+.grip:active { cursor: grabbing; }
+.head .raw { font-weight: 600; color: var(--mute); }
+.raw { flex: 1 1 100%; min-width: 0; height: var(--hit); padding: 0 8px; border: 0; border-radius: 10px; background: transparent; font: 600 var(--input-fs) var(--font); color: var(--ink); }
+.raw:focus { outline: 0; background: var(--surface); box-shadow: inset 0 0 0 2px var(--focus); }
+.meta { display: flex; align-items: center; gap: 8px; flex: 1 1 100%; min-width: 0; padding-bottom: 2px; }
+.meta .acts { margin-left: auto; }
+.parsed { flex: none; max-width: 60%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: var(--fs-11); font-weight: 600; padding: 3px 8px; border-radius: 999px; color: var(--good-tx); background: var(--good-soft); }
+.parsed b { font-weight: 600; }
+.pAmber { color: var(--warn-tx); background: var(--warn-soft); }
+.pRed { color: var(--bad-tx); background: var(--bad-soft); }
+.acts { display: flex; flex: none; gap: 4px; } /* 40 px buttons on a 44 px hit area need 4 px between them */
+.step { align-items: flex-start; padding: 6px 0; }
+.step .stepText { flex: 1 1 0; }
+.n { flex: none; width: 24px; height: 24px; margin-top: 9px; border-radius: 50%; background: var(--bg); display: grid; place-items: center; font-size: var(--fs-12); font-weight: 600; }
+.stepText { flex: 1; min-width: 0; min-height: var(--hit); padding: 8px; border: 0; border-radius: 10px; background: transparent; font: 500 var(--input-fs)/1.45 var(--font); color: var(--ink); resize: none; overflow: hidden; }
+.stepText:focus { outline: 0; background: var(--surface); box-shadow: inset 0 0 0 2px var(--focus); }
+.headsUpRow { flex-wrap: nowrap; }
+.headsUpRow .raw { flex: 1 1 0; }
+.addRow { display: flex; gap: 8px; flex-wrap: wrap; }
+
+.src { display: flex; align-items: center; gap: 12px; padding: 12px; border-radius: 12px; background: var(--surface-2); box-shadow: inset 0 0 0 1px var(--line); min-width: 0; }
+.srcIc { width: 42px; height: 42px; border-radius: 12px; display: grid; place-items: center; flex: none; }
+.srcTx { min-width: 0; }
+.srcTx b { display: block; font-size: var(--fs-15); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.srcTx small { font-size: var(--fs-12); color: var(--mute); font-weight: 600; }
+.warn { display: flex; gap: 8px; padding: 12px; border-radius: 12px; background: var(--warn-soft); color: var(--warn-tx); font-size: var(--fs-13); font-weight: 600; line-height: 1.45; }
+.warn svg { flex: none; width: 18px; height: 18px; }
+.counts { display: flex; gap: 8px; }
+.counts span { flex: 1; text-align: center; padding: 10px 6px; border-radius: 12px; background: var(--bg); font-size: var(--fs-12); font-weight: 600; color: var(--mute); }
+.counts b { display: block; font-size: var(--fs-20); color: var(--ink); }
+.cAmber b { color: var(--warn-tx); }
+.cRed b { color: var(--bad); }
+
+.footDel { margin-right: auto; }

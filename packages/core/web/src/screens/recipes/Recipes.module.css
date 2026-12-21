@@ -1,0 +1,39 @@
+/* Recipes library (design/mocks/recipes.html). Wide: one toolbar row, five cards across. Phone (700 px and below): the
+   search takes the control row (a summary chip joins it when filters are on; they live in a sheet) and the cards go two across. Grid rows are sized in Recipes.tsx. */
+
+.screen { display: flex; flex-direction: column; gap: 14px; min-height: 100%; }
+.toolbar { display: flex; align-items: center; gap: 10px; }
+
+.search { width: 300px; max-width: 100%; }
+
+.filters { display: flex; align-items: center; gap: 8px; overflow-x: auto; overflow-y: hidden; overscroll-behavior-x: contain; touch-action: pan-x pan-y; scrollbar-width: none; min-width: 0; }
+.filters::-webkit-scrollbar { display: none; }
+.filters > * { flex: none; }
+.sort { flex: none; width: auto; min-width: 180px; }
+
+.windowed { min-width: 0; }
+.grid { display: grid; }
+
+.card { position: relative; display: flex; flex-direction: column; overflow: hidden; min-width: 0; min-height: 0; color: inherit; text-decoration: none; background: var(--surface); border-radius: var(--r-l); box-shadow: var(--shadow); }
+.art { position: relative; flex: 1; min-height: 0; display: grid; place-items: center; font-size: var(--fs-56); overflow: hidden; }
+.art img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; }
+.fav { position: absolute; top: 10px; right: 10px; z-index: 1; width: 30px; height: 30px; border-radius: 50%; background: rgba(247, 244, 236, .92); display: grid; place-items: center; }
+.fav svg { width: 16px; height: 16px; color: var(--accent); fill: var(--accent); }
+.newTag { position: absolute; top: 10px; left: 10px; z-index: 1; font-size: var(--fs-11); font-weight: 600; padding: 4px 8px; border-radius: 999px; background: rgba(247, 244, 236, .92); color: var(--ink-2); }
+.tx { flex: none; padding: 10px 12px 12px; min-width: 0; }
+.tx b { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; font-size: var(--fs-15); line-height: 1.2; overflow-wrap: anywhere; }
+.tx small { display: block; margin-top: 2px; font-size: var(--fs-12); color: var(--mute); font-weight: 600; line-height: 1.3; }
+
+button.card { font: inherit; text-align: left; cursor: pointer; border: 0; padding: 0; }
+.banner { display: flex; align-items: center; justify-content: space-between; gap: 12px; background: var(--accent); color: var(--vellum-ink); border-radius: 18px; padding: 12px 12px 12px 18px; }
+.banner b { display: block; font-size: var(--fs-16); }
+.banner small { display: block; color: rgba(247, 244, 236, .7); font-weight: 600; font-size: var(--fs-13); }
+.cancel { flex: none; background: rgba(247, 244, 236, .14); color: var(--vellum-ink); box-shadow: none; }
+.pickPill { position: absolute; top: 10px; right: 10px; z-index: 1; height: 36px; padding: 0 14px; border-radius: 999px; background: var(--accent); color: var(--vellum-ink); font-weight: 600; font-size: var(--fs-13); display: flex; align-items: center; box-shadow: 0 2px 8px rgba(30, 27, 24, .2); }
+.pickCard:disabled { opacity: .7; }
+
+@media (max-width: 700px) {
+  .screen { gap: 12px; }
+  .search { flex: 1 1 0; min-width: 0; width: auto; }
+  .art { font-size: var(--fs-46); }
+}

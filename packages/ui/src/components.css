@@ -1,0 +1,313 @@
+/* @fd/ui component styles (global, `fd-` prefixed), on the mantle system (design/DESIGN.md). Chrome 106 safe: no nesting, color-mix, dvh, subgrid.
+   Animate transform/opacity only. Breakpoint: 700 px (phone below, wide at 701+). Weights are 400 to 600 only. */
+
+:root { --sheet-ms: .18s; --sheet-swap-ms: .04s; --sheet-ease: cubic-bezier(.32, .72, 0, 1); --hit-min: 44px; --hit-lg: 48px; --hit: var(--hit-min); --input-fs: 16px; }
+
+/* ---- Hit areas: ONE mechanism. Every button / [role=button|tab|checkbox|switch] / summary / .fd-hit gets an invisible ::after
+   that is at least --hit square (centred on the control, never smaller than the control), so a 28 px icon button or a 30 px row
+   is still a 44 px target (WCAG 2.5.5 / Apple HIG, the same on every device and width) without changing how it looks. Primary controls (.fd-btn, .fd-ibtn, .fd-toggle)
+   use the bigger --hit-lg. Specificity is 0 (:where): a rule that sets its own position or ::after wins. Controls that are
+   packed closer than --hit still need real height (min-height: var(--hit)): neighbouring hit areas would overlap otherwise.
+   Do not use overflow:hidden on a control, it clips the growth. */
+:where(button, [role='button'], [role='tab'], [role='checkbox'], [role='switch'], summary, .fd-hit, .fd-btn, .fd-ibtn, .fd-seg a) { position: relative; }
+:where(button, [role='button'], [role='tab'], [role='checkbox'], [role='switch'], summary, .fd-hit, .fd-btn, .fd-ibtn, .fd-seg a)::after {
+  content: ''; position: absolute; left: 50%; top: 50%; width: max(100%, var(--hit)); height: max(100%, var(--hit)); transform: translate(-50%, -50%);
+}
+.fd-btn, .fd-ibtn, .fd-toggle { --hit: var(--hit-lg); }
+/* the compact sizes grow only to the minimum, so two of them side by side (4-8 px apart) do not overlap */
+.fd-btn-sm, .fd-ibtn-sm { --hit: var(--hit-min); }
+
+/* ---- Text fields: never under 16 px on touch (iOS Safari zooms the page on focus below that) and never shorter than a target.
+   Deliberately more specific than any component/module rule and !important, so a module that sets a smaller font cannot win.
+   The size is a token. */
+@media (max-width: 700px), (pointer: coarse) {
+  :where(input, textarea, select, [contenteditable='true'], [contenteditable=''], [contenteditable='plaintext-only']):not([type='checkbox'], [type='radio'], [type='range'], [type='color'], [type='file'], [type='hidden'], [type='button'], [type='submit']) {
+    font-size: max(var(--input-fs), 16px) !important;
+  }
+  input:not([type='checkbox'], [type='radio'], [type='range'], [type='color'], [type='file'], [type='hidden'], [type='button'], [type='submit']), select { min-height: var(--hit); }
+}
+
+:where(button, a, input, select, textarea, [tabindex]):focus-visible { outline: 2.5px solid var(--focus); outline-offset: 2px; }
+.i { width: 22px; height: 22px; flex: none; }
+
+/* ------------------------------------------------------------ buttons: pill, 44 px. Primary is Kiln Terracotta, secondary is a
+   vellum pill with a carved-stone outline, dark is soot. No shadow on the quiet ones. */
+.fd-btn {
+  position: relative; display: inline-flex; align-items: center; justify-content: center; gap: 8px; flex: none;
+  height: 44px; padding: 0 18px; border-radius: 999px; border: 0; cursor: pointer; text-decoration: none; white-space: nowrap;
+  font: 600 var(--fs-15) var(--font); background: var(--surface); color: var(--ink); box-shadow: inset 0 0 0 1px var(--line-2);
+  transition: transform .12s, background-color .16s, box-shadow .16s;
+}
+.fd-btn:active { transform: scale(.98); }
+.fd-btn svg { width: 18px; height: 18px; }
+.fd-btn-sm { height: 38px; padding: 0 14px; font-size: var(--fs-14); }
+.fd-btn-lg { height: 56px; padding: 0 28px; font-size: var(--fs-17); }
+.fd-btn-block { display: flex; width: 100%; }
+.fd-btn-primary { background: var(--accent); color: var(--vellum-ink); box-shadow: var(--shadow-brand); }
+.fd-btn-secondary.fd-btn-sm { box-shadow: inset 0 0 0 1px var(--line-2); }
+.fd-btn-dark { background: var(--soot); color: var(--vellum-ink); box-shadow: none; }
+.fd-btn-ghost { background: transparent; box-shadow: none; color: var(--ink-2); }
+.fd-btn-danger { background: var(--bad); color: var(--vellum-ink); box-shadow: none; }
+@media (hover: hover) {
+  .fd-btn-primary:hover { background: var(--accent-deep); }
+  .fd-btn-secondary:hover { background: var(--surface-2); box-shadow: inset 0 0 0 1px var(--line-2); }
+  .fd-btn-dark:hover { background: var(--ink); }
+  .fd-btn-danger:hover { background: var(--bad-tx); }
+}
+.fd-btn:disabled, .fd-btn[aria-disabled='true'] { opacity: .45; cursor: default; pointer-events: none; }
+
+/* round icon buttons: vellum with a hairline and the card shadow (the phone top bar's menu, the rail's brand) */
+.fd-ibtn {
+  position: relative; display: inline-grid; place-items: center; flex: none; width: 48px; height: 48px; border-radius: 50%; border: 0;
+  cursor: pointer; text-decoration: none; background: var(--surface); color: var(--ink); box-shadow: var(--shadow), inset 0 0 0 1px var(--line);
+}
+.fd-ibtn-sm { width: 40px; height: 40px; }
+.fd-ibtn-lg { width: 56px; height: 56px; }
+.fd-ibtn svg { width: 22px; height: 22px; }
+.fd-ibtn-ghost { background: transparent; box-shadow: none; color: var(--ink-2); }
+.fd-ibtn-dark { background: var(--soot); color: var(--vellum-ink); box-shadow: none; }
+.fd-ibtn:active { transform: scale(.94); }
+.fd-ibtn:disabled { opacity: .45; pointer-events: none; }
+
+/* ------------------------------------------------------------ segmented, chip, card */
+.fd-seg { display: inline-flex; background: var(--surface-2); border-radius: 999px; padding: 4px; max-width: 100%; box-shadow: inset 0 0 0 1px var(--line); }
+.fd-seg button, .fd-seg a {
+  display: inline-flex; align-items: center; gap: 6px; min-height: 40px; padding: 0 20px; border-radius: 999px; border: 0;
+  font: 600 var(--fs-15) var(--font); color: var(--ink-2); text-decoration: none; cursor: pointer; white-space: nowrap;
+}
+.fd-seg .on { background: var(--surface); color: var(--ink); box-shadow: var(--shadow), inset 0 0 0 1px var(--line); }
+.fd-seg svg { width: 18px; height: 18px; }
+
+/* chips: a tinted pill with a leading dot for a person, never a side bar. Tinted by --soft/--tx from personStyle(). */
+.fd-chip {
+  display: inline-flex; align-items: center; gap: 6px; border-radius: 999px; border: 0; font-family: var(--font); font-weight: 600; white-space: nowrap;
+  background: var(--soft); color: var(--tx); position: relative;
+}
+.fd-chip-sm { padding: 4px 10px; font-size: var(--fs-13); }
+.fd-chip-md { min-height: 40px; padding: 0 16px; font-size: var(--fs-15); justify-content: center; }
+.fd-chip svg { width: 15px; height: 15px; }
+.fd-chip-btn { cursor: pointer; }
+/* wide screens pack chips and buttons next to other controls: the compact sizes are real --hit-min tall there, so neighbouring hit areas do not overlap */
+@media (min-width: 701px) { .fd-chip-md, .fd-chip-btn { min-height: var(--hit-min); } }
+/* a selected person chip: the person's tint with a 2 px ring, so the text reads on every household colour */
+.fd-chip.on { background: var(--soft); color: var(--tx); box-shadow: inset 0 0 0 2px var(--c); }
+.fd-chip:not([style]) { background: var(--surface-2); color: var(--ink-2); box-shadow: inset 0 0 0 1px var(--line); }
+.fd-chip:not([style]).on { background: var(--accent); color: var(--vellum-ink); box-shadow: none; }
+
+/* a card: warm vellum, 1 px mortar hairline, the resting shadow (DESIGN.md "The Quiet Surface Rule") */
+.fd-card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-l); box-shadow: var(--shadow); color: inherit; text-decoration: none; display: block; }
+.fd-pad { padding: 18px 20px; }
+.fd-label { font-size: var(--fs-11); font-weight: 600; letter-spacing: .11em; text-transform: uppercase; color: var(--mute); }
+@media (max-width: 700px) { .fd-pad { padding: 16px; } }
+
+/* ------------------------------------------------------------ people */
+.fd-av {
+  display: inline-grid; place-items: center; flex: none; border-radius: 50%; border: 0; font-family: var(--font);
+  background: var(--soft); color: var(--tx); font-weight: 600; box-shadow: inset 0 0 0 2px var(--c);
+}
+.fd-av-xs { width: 22px; height: 22px; font-size: var(--fs-10); background: var(--c); color: var(--vellum-ink); box-shadow: none; }
+.fd-av-sm { width: 30px; height: 30px; font-size: var(--fs-12); box-shadow: inset 0 0 0 2px var(--c); }
+.fd-av-md { width: 44px; height: 44px; font-size: var(--fs-17); }
+.fd-av-lg { width: 64px; height: 64px; font-size: var(--fs-24); box-shadow: inset 0 0 0 3px var(--c); }
+.fd-av.off { opacity: .35; background: var(--surface); color: var(--mute); box-shadow: inset 0 0 0 2px var(--line-2); }
+.fd-av-more { background: var(--line); color: var(--ink-2); box-shadow: none; }
+.fd-stack { display: inline-flex; align-items: center; }
+.fd-stack .fd-av { box-shadow: 0 0 0 2px var(--surface), inset 0 0 0 0 transparent; }
+.fd-stack .fd-av + .fd-av { margin-left: -6px; }
+.fd-stack-spread { gap: 8px; }
+.fd-stack-spread .fd-av + .fd-av { margin-left: 0; }
+.fd-stack-spread .fd-av-md { box-shadow: inset 0 0 0 2.5px var(--c); }
+.fd-stack-spread .fd-av-md.off { box-shadow: inset 0 0 0 2px var(--line-2); }
+
+.fd-who { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; font-size: var(--fs-13); font-weight: 600; color: var(--mute); }
+.fd-who .fd-av { width: 40px; height: 40px; font-size: var(--fs-15); cursor: pointer; position: relative; }
+@media (min-width: 701px) { .fd-who .fd-av { width: var(--hit-min); height: var(--hit-min); } } /* wide screens: avatars are real 44 px targets, so neighbours do not overlap */
+.fd-who .fd-av.pick { box-shadow: 0 0 0 3px var(--surface), 0 0 0 5px var(--c); }
+.fd-who-skip { margin-left: 4px; font: 600 var(--fs-13) var(--font); color: var(--mute); padding: 8px 4px; cursor: pointer; }
+.fd-who-skip[aria-pressed='true'] { color: var(--ink); text-decoration: underline; }
+
+/* ------------------------------------------------------------ check, toggle, stepper */
+/* A check is sage when ticked (DESIGN.md "To-Do Check Row"): a carved-stone ring, a sage disc and a vellum tick. */
+.fd-check {
+  position: relative; display: grid; place-items: center; flex: none; width: 26px; height: 26px; border-radius: 50%;
+  border: 2px solid var(--line-2); background: transparent; color: var(--vellum-ink); cursor: pointer; padding: 0;
+}
+.fd-check-lg { width: 32px; height: 32px; }
+.fd-check::before {
+  content: ''; position: absolute; inset: -2px; border-radius: 50%; background: var(--good);
+  transform: scale(.4); opacity: 0; transition: transform .18s ease-out, opacity .12s, filter .12s;
+}
+.fd-check svg { position: relative; width: 14px; height: 14px; transform: scale(.4); opacity: 0; transition: transform .2s ease-out, opacity .12s; }
+.fd-check-lg svg { width: 18px; height: 18px; }
+.fd-check.on::before { transform: scale(1); opacity: 1; }
+.fd-check.on svg { transform: scale(1); opacity: 1; }
+/* unticked, the fill that fades in and out is grey, never the person's colour (that shows only once it is ticked) */
+.fd-check:not(.on)::before { background: var(--line); }
+/* hover (mouse only): a light grey fill with a vellum tick, the first step of the pressed look below */
+@media (hover: hover) {
+  .fd-check:not(.on):not(:disabled):hover::before { transform: scale(1); opacity: 1; }
+  .fd-check:not(.on):not(:disabled):hover svg { transform: scale(1); opacity: 1; }
+}
+/* pressed (mouse down / touch down) on an unticked one: a grey fill with the tick, a preview of the tick that follows */
+.fd-check:not(.on):not(:disabled):active::before { background: var(--mute); transform: scale(1); opacity: 1; }
+.fd-check:not(.on):not(:disabled):active svg { transform: scale(1); opacity: 1; }
+/* the same on a ticked one: lighter on hover, darker while pressed */
+@media (hover: hover) {
+  .fd-check.on:not(:disabled):hover::before { opacity: .72; }
+}
+.fd-check.on:not(:disabled):active::before { opacity: 1; filter: brightness(.9); }
+.fd-check:disabled { opacity: .5; cursor: default; }
+
+.fd-toggle { position: relative; flex: none; width: 52px; height: 30px; border-radius: 999px; border: 0; padding: 0; background: var(--line-2); cursor: pointer; }
+.fd-toggle::before { content: ''; position: absolute; inset: 0; border-radius: inherit; background: var(--good); opacity: 0; transition: opacity .15s; }
+.fd-toggle-knob { position: absolute; top: 3px; left: 3px; width: 24px; height: 24px; border-radius: 50%; background: var(--surface); box-shadow: 0 1px 3px rgba(30, 27, 24, .2); transition: transform .18s ease-out; }
+.fd-toggle.on::before { opacity: 1; }
+.fd-toggle.on .fd-toggle-knob { transform: translateX(22px); }
+.fd-toggle:disabled { opacity: .5; cursor: default; }
+
+.fd-stepper { display: inline-flex; align-items: center; gap: 14px; font-size: var(--fs-18); font-weight: 600; }
+.fd-stepper output { min-width: 1.5em; text-align: center; font-variant-numeric: tabular-nums; }
+.fd-stepper button {
+  position: relative; display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; border: 0; cursor: pointer;
+  background: var(--surface); color: var(--ink); box-shadow: inset 0 0 0 1px var(--line-2);
+}
+.fd-stepper button:disabled { opacity: .4; cursor: default; }
+.fd-stepper svg { width: 18px; height: 18px; }
+
+/* ------------------------------------------------------------ form fields: vellum, a carved-stone hairline, a terracotta ring on focus */
+.fd-field { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.fd-field-label { font-size: var(--fs-11); font-weight: 600; letter-spacing: .11em; text-transform: uppercase; color: var(--mute); }
+.fd-field-msg { font-size: var(--fs-13); font-weight: 600; color: var(--mute); }
+.fd-field-msg.err { color: var(--bad-tx); }
+.fd-input {
+  width: 100%; min-height: 48px; padding: 0 16px; border: 0; border-radius: var(--r-m); background: var(--surface); color: var(--ink);
+  box-shadow: inset 0 0 0 1px var(--line-2); font: 500 var(--input-fs) var(--font); appearance: none; -webkit-appearance: none;
+}
+.fd-input::placeholder { color: var(--placeholder); font-weight: 400; }
+.fd-input:focus-visible { outline: 0; box-shadow: inset 0 0 0 2px var(--focus); }
+.fd-field.invalid .fd-input { box-shadow: inset 0 0 0 2px var(--bad); }
+.fd-search { display: flex; align-items: center; gap: 10px; min-width: 0; height: 48px; padding: 0 8px 0 16px; border-radius: var(--r-m); background: var(--surface); box-shadow: inset 0 0 0 1px var(--line-2); color: var(--mute); }
+.fd-search:focus-within { box-shadow: inset 0 0 0 2px var(--focus); }
+.fd-search > svg { flex: none; }
+.fd-search input { flex: 1; min-width: 0; height: 100%; border: 0; background: transparent; font: 500 var(--fs-16) var(--font); color: var(--ink); outline: 0; appearance: none; -webkit-appearance: none; }
+.fd-search input::placeholder { color: var(--placeholder); }
+.fd-search-x { flex: none; width: 36px; height: 36px; display: grid; place-items: center; border-radius: 50%; color: var(--mute); }
+.fd-search-x svg { width: 18px; height: 18px; }
+.fd-textarea { padding: 14px 16px; line-height: 1.4; resize: vertical; min-height: 96px; font-weight: 500; }
+.fd-select { position: relative; }
+.fd-select .fd-input { padding-right: 44px; cursor: pointer; }
+.fd-select svg { position: absolute; right: 14px; top: 50%; margin-top: -11px; color: var(--mute); pointer-events: none; }
+
+/* ------------------------------------------------------------ sheet (dialog) */
+dialog.fd-sheet {
+  position: fixed; inset: 0; width: 100%; height: 100%; max-width: none; max-height: none; margin: 0; padding: 0; border: 0;
+  background: transparent; color: var(--ink); font-family: var(--font); overflow: hidden;
+  overflow: clip; /* unlike hidden, never scrollable, not even by focus() or showModal()'s own focusing scrolling the animating panel into view */
+}
+dialog.fd-sheet[open] { display: grid; place-items: center; grid-template-rows: minmax(0, 1fr); }
+dialog.fd-sheet:focus { outline: 0; }
+dialog.fd-sheet::backdrop { background: rgba(30, 27, 24, .42); animation: fd-fade .18s; } /* literal: ::backdrop does not inherit custom properties in older Chromium */
+.fd-sheet-panel {
+  display: flex; flex-direction: column; min-height: 0; width: min(560px, calc(100% - 32px)); max-height: calc(100% - 48px);
+  background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-xl); box-shadow: var(--shadow-lg); padding: 24px 28px;
+  animation: fd-pop var(--sheet-ms) var(--sheet-ease);
+}
+.fd-sheet-lg .fd-sheet-panel { width: min(760px, calc(100% - 32px)); }
+.fd-sheet-head { display: flex; align-items: center; gap: 12px; margin-bottom: 12px; flex: 0 0 auto; }
+.fd-sheet-ttl { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.fd-sheet-head h2 { font-family: var(--display); font-size: var(--fs-27); font-weight: 400; letter-spacing: -.01em; min-width: 0; }
+.fd-sheet-ttl small { font-size: var(--fs-13); font-weight: 600; color: var(--mute); }
+.fd-sheet-note { margin: 0; font-size: var(--fs-16); font-weight: 500; color: var(--ink-2); line-height: 1.4; }
+/* full: the tall edit surface. Header (Close + title) and footer are fixed, only the body scrolls. */
+.fd-sheet-full .fd-sheet-panel { width: min(880px, calc(100% - 48px)); height: calc(100% - 48px); max-height: none; padding: 0; overflow: hidden; }
+/* the body is the only scrolling region; its padding keeps focus rings inside the scroll box */
+.fd-sheet-body { flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; margin: -4px -8px; padding: 4px 8px; }
+.fd-sheet-foot { display: flex; justify-content: flex-end; gap: 12px; margin-top: 16px; flex: 0 0 auto; }
+dialog.fd-sheet-popover[open] { place-items: end start; }
+/* the Add menu is a quick chooser: it opens (and so hands over to the next sheet) a little faster than a sheet */
+dialog.fd-sheet-popover { --sheet-ms: .09s; }
+.fd-sheet-full .fd-sheet-head { margin: 0; padding: 14px 20px 12px 16px; border-bottom: 1px solid var(--line); }
+.fd-sheet-full .fd-sheet-head .fd-ibtn { order: -1; }
+.fd-sheet-full .fd-sheet-body { margin: 0; padding: 16px 20px; }
+.fd-sheet-full .fd-sheet-foot { margin: 0; padding: 12px 20px 16px; border-top: 1px solid var(--line); background: var(--surface); }
+.fd-sheet-full .fd-sheet-foot .fd-btn-primary { margin-left: auto; }
+.fd-sheet-popover .fd-sheet-panel { width: 470px; margin: 0 0 16px calc(var(--rail-w) + 8px); border-radius: var(--r-xl); padding: 18px; }
+/* anchored (a menu chip on a wide screen): the panel drops from the chip; Sheet.tsx sets left/top */
+dialog.fd-sheet-anchored[open] { place-items: start; }
+.fd-sheet-anchored .fd-sheet-panel { position: absolute; width: 320px; margin: 0; }
+.fd-sheet-popover .fd-sheet-head h2 { font-family: var(--font); font-size: var(--fs-11); font-weight: 600; letter-spacing: .11em; text-transform: uppercase; color: var(--mute); padding: 2px 6px; }
+
+@media (max-width: 700px) {
+  dialog.fd-sheet[open], dialog.fd-sheet-popover[open] { place-items: end center; }
+  /* no dim on phones (it never covers the iOS status bar, which looks broken): the sheet is raised by its shadow instead.
+     The dialog still fills the screen, so a tap outside the panel is still a scrim click. */
+  dialog.fd-sheet::backdrop { background: transparent; animation: none; }
+  .fd-sheet-panel { box-shadow: 0 -8px 40px rgba(30, 27, 24, .18), 0 -1px 0 var(--line); }
+  .fd-sheet-panel, .fd-sheet-lg .fd-sheet-panel, .fd-sheet-popover .fd-sheet-panel {
+    width: 100%; max-height: 92%; margin: 0; border-radius: 26px 26px 0 0; padding: 18px 16px calc(22px + env(safe-area-inset-bottom));
+    animation: fd-rise var(--sheet-ms) var(--sheet-ease);
+  }
+  .fd-sheet-popover .fd-sheet-head h2 { font-size: var(--fs-11); }
+  .fd-sheet-head h2 { font-size: var(--fs-26); }
+  .fd-sheet-foot { margin-top: 12px; }
+  .fd-sheet-foot .fd-btn { flex: 1; }
+  /* full on phones (also phoneFull): nearly the whole screen, over the tab bar */
+  .fd-sheet-full .fd-sheet-panel, .fd-sheet-pfull .fd-sheet-panel {
+    width: 100%; height: calc(100% - max(12px, env(safe-area-inset-top)) - 8px); max-height: none; padding: 0; overflow: hidden;
+  }
+  .fd-sheet-pfull .fd-sheet-head { margin: 0; padding: 14px 20px 12px 16px; border-bottom: 1px solid var(--line); }
+  .fd-sheet-pfull .fd-sheet-head .fd-ibtn { order: -1; }
+  .fd-sheet-pfull .fd-sheet-body { margin: 0; padding: 16px; }
+  .fd-sheet-full .fd-sheet-body { padding: 16px; }
+  .fd-sheet-full .fd-sheet-head { padding-right: 16px; }
+  .fd-sheet-full .fd-sheet-foot, .fd-sheet-pfull .fd-sheet-foot {
+    margin: 0; padding: 12px 16px calc(12px + env(safe-area-inset-bottom)); border-top: 1px solid var(--line); background: var(--surface);
+  }
+  /* the primary action takes the width; secondary ones (Cancel, Delete) keep their own */
+  .fd-sheet-full .fd-sheet-foot .fd-btn, .fd-sheet-pfull .fd-sheet-foot .fd-btn { flex: 0 0 auto; }
+  .fd-sheet-full .fd-sheet-foot .fd-btn-primary, .fd-sheet-pfull .fd-sheet-foot .fd-btn-primary { flex: 1 1 0; margin-left: 0; }
+  /* on-screen keyboard up: footer would sit behind it, so hide it and let the body scroll clear of the keyboard */
+  html.kb-open .fd-sheet-full .fd-sheet-foot, html.kb-open .fd-sheet-pfull .fd-sheet-foot { display: none; }
+  html.kb-open .fd-sheet-full .fd-sheet-body, html.kb-open .fd-sheet-pfull .fd-sheet-body { padding-bottom: calc(var(--kb-h, 0px) + 24px); }
+}
+/* A sheet that opens right after another closed (Add menu -> New event): the sheet underneath was just on screen in the same place,
+   so it appears with a quick fade instead of rising again (Sheet.tsx adds fd-sheet-swap). Same specificity as the phone rules, later. */
+dialog.fd-sheet-swap .fd-sheet-panel { animation: fd-fade var(--sheet-swap-ms) linear; }
+dialog.fd-sheet-swap::backdrop { animation: none; }
+@keyframes fd-fade { from { opacity: 0; } }
+@keyframes fd-pop { from { opacity: 0; transform: translateY(12px) scale(.98); } }
+@keyframes fd-rise { from { transform: translateY(100%); } }
+
+/* ------------------------------------------------------------ toast: soot, the vellum ink on it */
+.fd-toasts {
+  position: fixed; left: 0; right: 0; bottom: calc(24px + env(safe-area-inset-bottom)); z-index: 50; display: flex; flex-direction: column;
+  align-items: center; gap: 8px; pointer-events: none; padding: 0 16px;
+}
+.fd-toast {
+  pointer-events: auto; display: flex; align-items: center; gap: 16px; min-height: 48px; padding: 8px 20px; border-radius: 999px;
+  background: var(--soot); color: var(--vellum-ink); font: 600 var(--fs-15) var(--font); box-shadow: var(--shadow-lg); max-width: 100%;
+  animation: fd-toast-in .22s ease-out;
+}
+.fd-toast button { font: 600 var(--fs-14) var(--font); color: var(--vellum-ink); text-decoration: underline; padding: 8px 4px; cursor: pointer; }
+.fd-toast-error { background: var(--bad); }
+.fd-toast-success { background: var(--good); }
+@keyframes fd-toast-in { from { opacity: 0; transform: translateY(12px); } }
+@media (max-width: 700px) { .fd-toasts { bottom: calc(var(--tabbar-h) + 12px + var(--tabbar-off)); } }
+
+/* ------------------------------------------------------------ empty, spinner, skeleton */
+.fd-empty { display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 40px 20px; text-align: center; color: var(--ink-2); }
+.fd-empty b { font-family: var(--display); font-size: var(--fs-22); font-weight: 400; color: var(--ink); }
+.fd-empty p { font-size: var(--fs-15); font-weight: 500; line-height: 1.45; max-width: 36ch; color: var(--mute); margin-bottom: 8px; }
+.fd-empty-ic { width: 64px; height: 64px; border-radius: var(--r-l); display: grid; place-items: center; background: var(--surface-2); color: var(--mute); box-shadow: inset 0 0 0 1px var(--line); margin-bottom: 4px; }
+.fd-empty-ic svg { width: 30px; height: 30px; }
+
+.fd-spinner { display: inline-block; border: 3px solid var(--line-2); border-top-color: var(--ink-2); border-radius: 50%; animation: fd-spin .8s linear infinite; }
+@keyframes fd-spin { to { transform: rotate(360deg); } }
+.fd-skel { position: relative; display: block; flex-shrink: 0; overflow: hidden; background: var(--line); } /* never squeezed by a flex parent: a skeleton is as tall as the content it stands for */
+.fd-skel::after { content: ''; position: absolute; inset: 0; background: linear-gradient(90deg, transparent, rgba(250, 248, 243, .6), transparent); transform: translateX(-100%); animation: fd-shimmer 1.4s infinite; }
+@keyframes fd-shimmer { to { transform: translateX(100%); } }
+
+@media (prefers-reduced-motion: reduce) {
+  .fd-spinner { animation: none; border-top-color: var(--line-2); border-right-color: var(--ink-2); }
+  .fd-skel::after { animation: none; display: none; }
+}

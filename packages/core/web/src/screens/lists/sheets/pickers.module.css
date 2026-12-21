@@ -1,0 +1,16 @@
+/* The list chip and due date chip of the Add task and Task sheets (sheets/pickers.tsx). Chip look comes from @fd/ui. */
+.listChip { max-width: 100%; align-self: flex-start; }
+.listChip svg { color: var(--mute); }
+.listName { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.emoji { font-size: var(--fs-16); }
+
+.dueGroup { display: inline-flex; align-items: center; gap: 0; max-width: 100%; }
+.dueChip { overflow: hidden; }
+.dueChip svg { width: 15px; height: 15px; }
+/* the real date input, invisible, over the whole chip: a tap on the chip is a tap on the input */
+.dateInput { position: absolute; inset: 0; width: 100%; height: 100%; min-height: 0 !important; margin: 0; padding: 0; border: 0; opacity: 0; cursor: pointer; font-size: 16px; }
+.dateInput::-webkit-calendar-picker-indicator { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; padding: 0; cursor: pointer; }
+.dueChip:focus-within { outline: 3px solid var(--focus); outline-offset: 2px; }
+.late { color: var(--bad-tx) !important; background: var(--bad-soft) !important; }
+.today { color: var(--good-tx) !important; background: var(--good-soft) !important; }
+.large { min-height: 40px; padding: 0 14px; font-size: var(--fs-15); }

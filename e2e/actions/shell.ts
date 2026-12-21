@@ -1,0 +1,69 @@
+import { expect } from '@playwright/test';
+import type { AdapterAction } from 'featuremap';
+
+/** App-specific actions and assertions for the `shell` area, used from feature data as { do: { name: 'shell.<name>', args, as } }. Names must start with "shell.". */
+export const actions: Record<string, AdapterAction> = {
+  /**
+   * The page layout rules on the current route: the document scrolls (main is not its own scroller), nothing scrolls sideways,
+   * and a page that opts into fill mode (wide screens only) fills the viewport below the top bar without scrolling the document.
+   */
+  'shell.layoutShape': async ({ page, args }) => {
+    const route = String(args.route ?? page.url());
+    // let the route settle first: its content on screen, the web fonts loaded, and two frames of layout after that
+    await page.locator('#main').waitFor({ state: 'visible' });
+    await page.evaluate(async () => {
+      await document.fonts.ready;
+    });
+    await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
+    const shape = await page.evaluate(() => {
+      const main = document.getElementById('main')!;
+      const root = document.documentElement;
+      const fill = document.querySelector('[data-fill]') !== null && window.innerWidth > 700; // phones ignore fill
+      const bottom = main.parentElement!.getBoundingClientRect().bottom;
+      return {
+        fill,
+        mainOverflowY: getComputedStyle(main).overflowY,
+        sideways: root.scrollWidth - root.clientWidth,
+        docScroll: root.scrollHeight - root.clientHeight,
+        fitGap: Math.abs(bottom - window.innerHeight),
+      };
+    });
+    if (shape.fill) {
+      expect(shape.docScroll, `${route}: a fill page does not scroll the document`).toBeLessThanOrEqual(1);
+      expect(shape.fitGap, `${route}: a fill page's column is exactly the viewport tall`).toBeLessThanOrEqual(1);
+    } else {
+      expect(shape.mainOverflowY, `${route}: main is not its own scroller`).toMatch(/^(visible|clip)$/);
+    }
+    expect(shape.sideways, `${route}: no sideways scroll`).toBeLessThanOrEqual(1);
+  },
+
+  /**
+   * Phone (WebKit): a flow that holds or fails a request with a network op needs the page out of the service worker's control,
+   * since WebKit does not hand a controlled page's requests to the test's routes. Unregisters the worker, answers its script 404
+   * for the rest of the test (so it does not come back), and reloads the page, which is then uncontrolled. Chromium routes
+   * controlled requests as usual, so it is left alone.
+   */
+  'shell.withoutServiceWorker': async ({ page, ctx }) => {
+    if (ctx.device !== 'phone') return;
+    // first, so no registration can succeed; then the app (a flow's page may still be about:blank after a cached sign-in)
+    await page.context().route(/\/sw\.js(\?.*)?$/, (r) => r.fulfill({ status: 404, body: '' }));
+    await page.goto('/');
+    await page.locator('#main').waitFor({ state: 'visible' });
+    await page.evaluate(async () => {
+      for (const r of await navigator.serviceWorker.getRegistrations()) await r.unregister();
+    });
+    await page.reload();
+    await page.locator('#main').waitFor({ state: 'visible' });
+    expect(await page.evaluate(() => navigator.serviceWorker.controller), 'the page is no longer controlled').toBeNull();
+  },
+
+  /** Phone: the tab bar is fixed and floats its --tabbar-off above the bottom edge of the screen. */
+  'shell.tabbarFloating': async ({ page }) => {
+    const box = (await page.locator('[data-tabbar]').boundingBox())!;
+    const vh = await page.evaluate(() => window.innerHeight);
+    const off = await page.evaluate(() => parseFloat(getComputedStyle(document.querySelector('[data-tabbar]')!).bottom));
+    expect(off).toBeGreaterThan(0);
+    expect(Math.round(box.y + box.height + off)).toBeCloseTo(vh, -1);
+    expect(await page.evaluate(() => getComputedStyle(document.querySelector('[data-tabbar]')!).position)).toBe('fixed');
+  },
+};

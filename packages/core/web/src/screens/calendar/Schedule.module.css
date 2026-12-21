@@ -1,0 +1,22 @@
+.list {
+  flex: 1; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 10px;
+}
+.day {
+  display: grid; grid-template-columns: 64px minmax(0, 1fr); gap: 10px; align-items: start; flex: none;
+  background: var(--surface); border-radius: var(--r-l); box-shadow: var(--shadow); padding: 12px 12px 12px 8px;
+}
+.dh { display: flex; flex-direction: column; align-items: center; gap: 2px; }
+.dh b { font-size: var(--fs-22); font-weight: 600; width: 38px; height: 38px; display: grid; place-items: center; border-radius: 50%; }
+.dh span { font-size: var(--fs-12); font-weight: 600; color: var(--mute); text-transform: uppercase; letter-spacing: .06em; }
+.today .dh b { background: var(--accent); color: var(--vellum-ink); }
+.today .dh span { color: var(--accent); }
+.evs { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.end { flex: none; display: flex; justify-content: center; padding: 8px 0 16px; }
+.loading { font-size: var(--fs-14); font-weight: 600; color: var(--mute); text-align: center; }
+/* a chunk still loading is about a screen tall, so the end of the list stays below the fold and does not ask for more */
+.chunkLoading { min-height: 480px; }
+
+@media (max-width: 700px) {
+  .list { flex: none; overflow: visible; }
+  .day { grid-template-columns: 48px minmax(0, 1fr); gap: 6px; padding: 10px 10px 10px 4px; }
+}

@@ -1,0 +1,71 @@
+.cal { display: flex; flex-direction: column; gap: 14px; min-height: 0; }
+
+.toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 12px; flex: none; }
+.range { font-size: var(--fs-20); font-weight: 600; margin-left: 6px; white-space: nowrap; }
+.grow { flex: 1; }
+
+/* event card: a tinted chip with a bar in the person's colour (mock .ev) */
+.ev {
+  position: relative; display: block; width: 100%; min-width: 0; font: inherit; text-align: left; cursor: pointer;
+  background: var(--soft); color: var(--tx); border: 1px solid var(--edge); border-radius: var(--r-s); padding: 8px 10px 8px 24px; overflow: hidden;
+}
+/* the leading dot is the person's colour; the 1 px edge carries the tint (no side bar) */
+.ev::before { content: ''; position: absolute; left: 10px; top: 13px; width: 8px; height: 8px; border-radius: 50%; background: var(--c); }
+.ev b { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; font-size: var(--fs-15); font-weight: 600; color: var(--ink); line-height: 1.25; overflow-wrap: break-word; -webkit-hyphens: auto; hyphens: auto; }
+.ev small { overflow: hidden; text-overflow: ellipsis; }
+.ev small { display: block; font-size: var(--fs-13); font-weight: 600; opacity: .9; }
+.allday { padding: 6px 10px 6px 24px; min-height: var(--hit-min); display: flex; align-items: center; }
+.allday::before { top: 50%; margin-top: -4px; }
+/* a planned meal (kind 'meal'): a fork and knife before the title */
+.mealIcon { width: 14px; height: 14px; margin-right: 4px; vertical-align: -2px; }
+/* a birthday (kind 'birthday'): read-only, so not a filled bar. A white card ringed in the person's colour, with a cake */
+.birthday { display: flex; align-items: center; gap: 8px; min-width: 0; padding: 6px 10px; border-radius: var(--r-s); background: var(--surface); color: var(--tx); box-shadow: inset 0 0 0 2px var(--c); }
+.birthday > span { display: flex; flex-direction: column; min-width: 0; }
+.birthday b { font-size: var(--fs-14); font-weight: 600; color: var(--ink); line-height: 1.25; overflow-wrap: anywhere; }
+.birthday small { font-size: var(--fs-13); font-weight: 600; color: var(--tx); }
+.cake { width: 18px; height: 18px; flex: none; color: var(--c); }
+.allday b { font-size: var(--fs-14); }
+.past { opacity: .5; }
+/* a dated to-do: not a filled event. A hollow check circle in the list's colour (neutral without one), the title in ink; ticked = muted + struck through */
+.task {
+  --c: var(--mute); display: flex; align-items: center; gap: 8px; width: 100%; min-width: 0; min-height: var(--hit-min); font: inherit; text-align: left; cursor: pointer;
+  background: none; color: var(--ink); border: 0; border-radius: var(--r-s); padding: 4px 8px; box-shadow: inset 0 0 0 1px var(--line);
+}
+.taskCheck { flex: none; width: 16px; height: 16px; border-radius: 50%; box-shadow: inset 0 0 0 2px var(--c); background: none; }
+.task b { min-width: 0; font-size: var(--fs-14); font-weight: 600; line-height: 1.25; overflow-wrap: anywhere; }
+/* a list's emoji: a gap before the title. The colour glyph overhangs its box by about a quarter em, so the margin is wider than the space it replaces */
+.emo { margin-right: .6em; }
+.taskDone { opacity: .55; }
+.taskDone b { text-decoration: line-through; }
+.taskDone .taskCheck { background: var(--c); }
+@media (max-width: 700px) {
+  /* an event row is a finger target: at least --hit tall, text centred */
+  .ev { min-height: var(--hit); display: flex; flex-direction: column; justify-content: center; }
+  /* the all-day row is a column too: stretch keeps its title on the left (align-items: center would centre it) */
+  .allday { align-items: stretch; }
+  .task { min-height: var(--hit); }
+}
+
+.skel { display: flex; flex-direction: column; gap: 12px; }
+/* wide: the loaded view fills the screen, so the placeholder does too (a panel the loaded grid replaces) */
+.skelFill { display: none; }
+@media (min-width: 701px) {
+  .skel { flex: 1; min-height: 0; }
+  .skelFill { display: block; flex: 1; min-height: 0; border-radius: var(--r-l); background: var(--surface); box-shadow: var(--shadow); }
+}
+
+/* the filter icon in the wide top bar, with its "someone is hidden" dot */
+.filterBtn { position: relative; display: block; flex: none; }
+.filterDot { position: absolute; top: 6px; right: 6px; width: 10px; height: 10px; border-radius: 50%; background: var(--focus); box-shadow: 0 0 0 2px var(--bg); pointer-events: none; }
+
+/* person filter: a chip for Family and each person with a calendar */
+.people { display: flex; flex-wrap: wrap; gap: 8px; flex: none; }
+.people > * { flex: none; }
+
+@media (max-width: 700px) {
+  .cal { gap: 12px; }
+}
+/* portrait tablet week: seven narrow columns, so titles step down a size and break between words (hyphenated) rather than mid-word */
+@media (min-width: 701px) and (max-width: 1000px) {
+  .ev b { font-size: var(--fs-13); }
+}

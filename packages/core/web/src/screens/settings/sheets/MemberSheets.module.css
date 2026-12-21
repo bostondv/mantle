@@ -1,0 +1,11 @@
+.fields { display: grid; gap: 16px; }
+.field { display: grid; gap: 8px; }
+.label { font-size: var(--fs-14); font-weight: 600; color: var(--ink-2); }
+.swatches { display: flex; flex-wrap: wrap; gap: 10px; }
+.swatch { width: 40px; height: 40px; border-radius: 999px; border: 3px solid var(--surface); box-shadow: 0 0 0 1px var(--line); cursor: pointer; padding: 0; }
+.swatch.on { box-shadow: 0 0 0 3px var(--ink-2); }
+.toggle { display: flex; align-items: center; justify-content: space-between; gap: 12px; font-size: var(--fs-16); font-weight: 600; min-height: 48px; }
+.grow { flex: 1; }
+.body { font-size: var(--fs-16); line-height: 1.45; color: var(--ink-2); }
+.err { margin-top: 12px; font-size: var(--fs-14); font-weight: 600; color: var(--bad-tx); }
+.clear { justify-self: start; margin: 4px 0 0 -14px; /* the sm button's 14px inset: its label lines up with the field's hint */ }

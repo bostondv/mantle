@@ -1,0 +1,29 @@
+/* The frame's software dim (brightness) and sleep overlay. Both sit above every screen and let touches through, except the
+   sleep overlay, where a tap wakes the screen (DeviceEffects.tsx). */
+.dim {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 9000;
+}
+
+.sleep {
+  position: fixed;
+  inset: 0;
+  z-index: 9001;
+  background: rgba(30, 27, 24, 0.96);
+  cursor: pointer;
+}
+
+
+/* Over everything while an idle stage is on (and for a moment after): the first touch only wakes the screen. */
+.wake {
+  position: fixed;
+  inset: 0;
+  z-index: 9002;
+  touch-action: none;
+}
+
+.wakeOff {
+  background: var(--ink);
+}

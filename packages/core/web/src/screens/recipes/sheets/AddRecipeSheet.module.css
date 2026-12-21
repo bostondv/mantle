@@ -1,0 +1,43 @@
+/* Add a recipe (add-recipe.html): the options on the left, the frame's "Continue on your phone" card on the right. */
+.wrap { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; }
+.framed { grid-template-columns: minmax(0, 1fr) 260px; }
+.opts { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+.opt { display: flex; flex-direction: column; border-radius: 18px; background: var(--surface-2); box-shadow: inset 0 0 0 1px var(--line); }
+.on { background: var(--surface); box-shadow: 0 0 0 2px var(--focus); }
+.head { display: flex; align-items: center; gap: 14px; width: 100%; padding: 14px 16px; border: 0; border-radius: 18px; background: none; font: inherit; color: inherit; text-align: left; cursor: pointer; }
+.head:disabled { cursor: default; opacity: 0.6; }
+.head b { display: block; font-size: var(--fs-17); }
+.head small { display: block; font-size: var(--fs-13); color: var(--mute); font-weight: 600; }
+.reading { display: inline-flex; align-items: center; gap: 8px; }
+.ic { width: 48px; height: 48px; border-radius: 12px; display: grid; place-items: center; flex: none; }
+.ic svg { width: 24px; height: 24px; }
+.inline { display: flex; gap: 10px; align-items: stretch; padding: 0 16px 16px; }
+.field { flex: 1; min-width: 0; height: 52px; padding: 0 14px; border: 0; border-radius: 12px; background: var(--surface); box-shadow: inset 0 0 0 2px var(--focus); font: 600 var(--fs-17) var(--font); color: var(--ink); }
+.field:focus { outline: 0; }
+.area { padding: 0 16px 0; }
+.area textarea { height: auto; min-height: 150px; padding: 12px 14px; font-weight: 500; line-height: 1.45; resize: vertical; }
+.foot { display: flex; justify-content: flex-end; padding: 12px 0 16px; }
+.go { min-width: 110px; }
+.note { display: flex; gap: 8px; align-items: center; margin: 0; font-size: var(--fs-13); font-weight: 600; color: var(--mute); }
+.note svg { flex: none; }
+.err { margin: 0; padding: 12px 14px; border-radius: 12px; background: var(--bad-soft); color: var(--bad-tx); font-size: var(--fs-14); font-weight: 600; line-height: 1.4; }
+/* The short reason under the message (only when the Worker gave one); same box, so no layout shift */
+.reason { display: block; margin-top: 4px; font-size: var(--fs-13); font-weight: 600; color: var(--mute); }
+.hand { display: flex; flex-direction: column; align-items: center; gap: 10px; padding: 18px; border-radius: 20px; background: var(--bg); text-align: center; }
+.qr { width: 150px; height: 150px; }
+.hand b { font-size: var(--fs-17); }
+.hand small { font-size: var(--fs-13); line-height: 1.4; font-weight: 600; color: var(--mute); }
+
+@media (max-width: 700px) {
+  .framed { grid-template-columns: minmax(0, 1fr); }
+  .hand { display: none; }
+  .inline { flex-direction: column; padding: 0 14px 14px; }
+  .field { flex: none; width: 100%; font-size: var(--fs-16); }
+  .go { width: 100%; min-width: 0; }
+  .area { padding: 0 14px 0; }
+  .foot { padding: 12px 0 14px; }
+  .foot .go { width: 100%; }
+}
+.source { display: flex; align-items: center; gap: 8px; margin: 0 0 10px; font-size: var(--fs-14); font-weight: 600; word-break: break-all; }
+.source svg { flex: none; }
+.hint { margin: 0 0 12px; font-size: var(--fs-14); line-height: 1.4; font-weight: 600; color: var(--mute); }

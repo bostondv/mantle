@@ -1,0 +1,15 @@
+.pop { position: fixed; z-index: 60; width: 320px; max-height: calc(100vh - 16px); overflow-y: auto; background: var(--surface); border-radius: var(--r-l); box-shadow: 0 12px 48px rgba(30, 27, 24, .18), 0 0 0 1px var(--line); padding: 8px; }
+.hd { padding: 8px 12px 6px; font-size: var(--fs-12); font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--mute); }
+.menu, .picks { display: flex; flex-direction: column; gap: 2px; }
+.seg { margin: 4px 4px 8px; align-self: stretch; }
+.seg > * { flex: 1; }
+.opt { display: flex; align-items: center; gap: 12px; padding: 8px 12px; border-radius: 12px; min-height: 56px; width: 100%; font: inherit; color: inherit; text-align: left; cursor: pointer; }
+.opt:hover { background: var(--surface-2); }
+.ic { width: 38px; height: 38px; border-radius: 12px; display: grid; place-items: center; font-size: var(--fs-20); background: var(--bg); flex: none; overflow: hidden; }
+.ic img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.opt b { display: block; font-size: var(--fs-15); line-height: 1.2; overflow-wrap: anywhere; }
+.opt small { font-size: var(--fs-12); color: var(--mute); font-weight: 600; }
+.form { display: flex; flex-direction: column; gap: 10px; padding: 4px; }
+.back { align-self: flex-start; }
+.none { color: var(--mute); font-weight: 600; padding: 8px 12px; }
+.picks { max-height: 340px; overflow-y: auto; overscroll-behavior: contain; }

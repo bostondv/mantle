@@ -1,0 +1,35 @@
+/* The task sheet (sheets/TaskSheet.tsx). The sheet's own header keeps the close button; the star (and, wide, the list chip)
+   sit over that header, so the title text is visually hidden (it is still the dialog's name). */
+.task :global(.fd-sheet-panel) { position: relative; }
+.task :global(.fd-sheet-ttl) { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+.body { display: flex; flex-direction: column; gap: 18px; }
+.title { --input-fs: var(--fs-24); display: block; min-height: var(--hit); font-size: var(--fs-24); font-weight: 600; line-height: 1.25; overflow-wrap: break-word; cursor: text; }
+.title[contenteditable] { outline: 0; caret-color: var(--focus); }
+.field { display: flex; flex-direction: column; gap: 8px; align-items: flex-start; }
+.delete { color: var(--bad) !important; margin-right: auto; }
+.star { position: absolute; z-index: 1; color: var(--mute); }
+.starOn { color: var(--warn); }
+.starOn svg { fill: var(--warn); stroke: var(--warn); }
+.listPick { display: flex; }
+
+/* wide: list chip and star in the modal's header row, left of the close button */
+@media (min-width: 701px) {
+  .star { top: 28px; right: 92px; }
+  .listPick { position: absolute; z-index: 1; top: 28px; left: 28px; max-width: 50%; }
+}
+/* phone: close left, star right; the list chip is the first thing in the body */
+@media (max-width: 700px) {
+  .star { top: 17px; right: 20px; }
+}
+@media (min-width: 701px) {
+  .task :global(.fd-sheet-head) { justify-content: flex-end; }
+}
+
+/* the docked pane (Lists, 1000 px and up): the same details in its own card to the right of the list */
+.pane { display: flex; flex-direction: column; gap: 18px; min-width: 0; padding: 22px 24px; background: var(--surface); border-radius: var(--r-l); box-shadow: var(--shadow); }
+.paneHead { display: flex; align-items: center; gap: 4px; }
+.paneList { display: flex; min-width: 0; max-width: 100%; }
+.sp { flex: 1; }
+.paneHead .star { position: relative; top: auto; right: auto; }
+.paneFoot { display: flex; align-items: center; gap: 10px; margin-top: auto; }
+.paneFoot > :last-child { flex: 1; min-width: 0; }

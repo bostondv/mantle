@@ -1,0 +1,32 @@
+/* Notes grid (screens/notes/Notes.tsx) and the note text (NoteText.tsx). */
+.wrap { display: flex; flex-direction: column; gap: 14px; min-height: 100%; }
+.toolbar { display: flex; gap: 10px; align-items: center; }
+.grid { display: grid; grid-template-columns: 1fr; gap: 12px; align-items: start; }
+@media (min-width: 701px) { .grid { grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 16px; } }
+
+.card { position: relative; border-radius: var(--r-l); box-shadow: var(--shadow); min-width: 0; overflow: hidden; }
+/* the whole card opens the note; the text above it is not interactive, except checkboxes and links */
+.stretch { position: absolute; inset: 0; z-index: 0; border-radius: var(--r-l); }
+.stretch:focus-visible { outline-offset: -3px; }
+.inner { position: relative; z-index: 1; pointer-events: none; padding: 16px 18px 14px; display: flex; flex-direction: column; gap: 6px; min-height: 120px; max-height: 360px; overflow: hidden; }
+.card::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 40px; pointer-events: none; background: linear-gradient(transparent, var(--card-bg, var(--surface))); }
+.pin { width: 16px; height: 16px; color: var(--ink-2); }
+.title { font-size: var(--fs-19); font-weight: 600; line-height: 1.2; overflow-wrap: anywhere; }
+.meta { margin-top: auto; padding-top: 6px; font-size: var(--fs-12); font-weight: 600; color: var(--mute); }
+
+/* text */
+.text { display: flex; flex-direction: column; gap: 4px; font-size: var(--fs-16); line-height: 1.4; color: var(--ink); overflow-wrap: anywhere; white-space: pre-wrap; }
+.line { min-height: 1.4em; }
+.gap { height: 8px; }
+.bullet { display: grid; grid-template-columns: 14px minmax(0, 1fr); gap: 4px; }
+/* a row is a real --hit tall: the box's 44 px hit area (components.css) would otherwise overlap the next row's */
+.check { display: grid; grid-template-columns: 30px minmax(0, 1fr); gap: 8px; align-items: center; min-height: var(--hit); }
+.box {
+  pointer-events: auto; width: 26px; height: 26px; margin-top: 1px; border-radius: 10px; display: grid; place-items: center;
+  background: var(--surface); box-shadow: inset 0 0 0 2px var(--line-2); color: var(--vellum-ink); cursor: pointer;
+}
+.box svg { width: 18px; height: 18px; }
+.boxOn { background: var(--good); box-shadow: none; }
+.box:disabled { cursor: default; }
+.done { color: var(--mute); text-decoration: line-through; }
+.link { pointer-events: auto; color: var(--focus); font-weight: 600; text-decoration: underline; text-underline-offset: 2px; word-break: break-all; }

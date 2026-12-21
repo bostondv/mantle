@@ -1,0 +1,6 @@
+.days { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; margin-bottom: 14px; }
+.days button { min-height: var(--hit); padding: 7px 0; text-align: center; border-radius: 12px; font: 600 var(--fs-11) var(--font); color: var(--mute); background: var(--surface-2); box-shadow: inset 0 0 0 1px var(--line-2); cursor: pointer; }
+.days button b { display: block; font-size: var(--fs-17); color: var(--ink); }
+.days .on { background: var(--accent); color: rgba(247, 244, 236, .8); box-shadow: none; }
+.days .on b { color: var(--vellum-ink); }
+.seg { margin-bottom: 8px; }

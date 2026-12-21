@@ -1,0 +1,19 @@
+/* The New list and Edit list dialogs (sheets/ListSheet.tsx). The sheet chrome comes from @fd/ui. */
+.stack { display: flex; flex-direction: column; gap: 14px; }
+.name { display: flex; align-items: center; gap: 12px; }
+.emoji { width: 54px; height: 54px; flex: none; border-radius: 18px; background: var(--surface-2); border: 0; text-align: center; font-size: var(--fs-28); box-shadow: inset 0 0 0 1px var(--line-2); color: inherit; }
+.emoji:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+.name > :last-child { flex: 1; min-width: 0; }
+.hint { font-size: var(--fs-14); font-weight: 600; color: var(--mute); line-height: 1.4; }
+.err { font-size: var(--fs-14); font-weight: 600; color: var(--bad); }
+
+.syncRow { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+.syncRow span { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.syncRow b { font: 600 var(--fs-16) var(--font); color: var(--ink); }
+.syncRow small { font: 500 var(--fs-14) var(--font); color: var(--mute); }
+
+.emojis { display: flex; flex-wrap: wrap; gap: 6px; }
+.emojiOpt { width: 44px; height: 44px; border-radius: 12px; font-size: var(--fs-22); background: var(--surface-2); box-shadow: inset 0 0 0 1px var(--line-2); cursor: pointer; }
+.emojiOn { box-shadow: inset 0 0 0 2.5px var(--focus); background: var(--surface); }
+
+.archive.archive { color: var(--bad); margin-right: auto; flex: none; }

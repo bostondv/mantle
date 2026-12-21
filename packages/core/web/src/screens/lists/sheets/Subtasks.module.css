@@ -1,0 +1,43 @@
+/* The Subtasks block and the "Subtask of" picker of the task sheet and pane (Subtasks.tsx). */
+.block, .group { display: flex; flex-direction: column; gap: 8px; align-items: stretch; }
+.lbl { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+.count { font-size: var(--fs-13); font-weight: 600; color: var(--mute); }
+
+.box { position: relative; margin: 0; padding: 0 6px 0 14px; list-style: none; border-radius: var(--r-m); background: var(--surface-2); box-shadow: inset 0 0 0 1px var(--line-2); }
+.row { position: relative; display: flex; align-items: center; gap: 12px; min-height: var(--hit); border-bottom: 1px solid var(--line); }
+.row:last-child { border-bottom: 0; }
+.row :global(.fd-check) { width: 24px; height: 24px; }
+.row :global(.fd-check svg) { width: 14px; height: 14px; }
+.title { flex: 1; min-width: 0; padding: 10px 0; font-size: var(--fs-16); font-weight: 500; line-height: 1.3; overflow-wrap: anywhere; }
+.done .title { color: var(--mute); text-decoration: line-through; }
+.handle { flex: none; display: grid; place-items: center; width: 28px; height: 36px; padding: 0; border: 0; background: transparent; color: var(--placeholder); cursor: grab; }
+.handle svg { width: 18px; height: 18px; }
+.handle:focus-visible { outline: 3px solid var(--focus); outline-offset: -2px; border-radius: 10px; color: var(--ink-2); }
+.rm { flex: none; color: var(--placeholder); }
+.lifted { opacity: .4; }
+.lineBefore::after, .lineAfter::after { content: ''; position: absolute; left: 0; right: 0; height: 3px; border-radius: 2px; background: var(--accent); pointer-events: none; z-index: 2; }
+.lineBefore::after { top: -2px; }
+.lineAfter::after { bottom: -2px; }
+
+.unsaved { color: var(--mute); }
+.unsaved > svg { flex: none; width: 18px; height: 18px; }
+.unsavedTitle { flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: flex-start; padding: 8px 0; border: 0; background: transparent; font: 500 var(--fs-16) var(--font); color: var(--ink); text-align: left; cursor: pointer; }
+.unsavedTitle small { font-size: var(--fs-13); font-weight: 600; color: var(--bad); }
+
+.add { display: flex; align-items: center; gap: 10px; min-height: 52px; padding: 0 8px 0 14px; border-radius: var(--r-m); background: var(--surface-2); box-shadow: inset 0 0 0 1px var(--line-2); color: var(--mute); cursor: text; }
+.add:focus-within { box-shadow: inset 0 0 0 2.5px var(--focus); }
+.add > svg { flex: none; }
+.addInput { flex: 1; min-width: 0; height: 50px; padding: 0; border: 0; outline: 0; background: transparent; font: 600 var(--fs-16) var(--font); color: var(--ink); caret-color: var(--focus); appearance: none; -webkit-appearance: none; }
+.addInput::placeholder { color: var(--placeholder); font-weight: 500; }
+.hint { margin: 0; padding-left: 2px; font-size: var(--fs-13); font-weight: 600; color: var(--mute); }
+
+.pick { display: flex; align-items: center; gap: 10px; min-height: 52px; padding: 0 14px; border: 0; border-radius: var(--r-m); background: var(--surface-2); box-shadow: inset 0 0 0 1px var(--line-2); font: 600 var(--fs-16) var(--font); color: var(--ink); text-align: left; cursor: pointer; }
+.pick > span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pick > svg { flex: none; color: var(--mute); }
+.pick:focus-visible { outline: 0; box-shadow: inset 0 0 0 2.5px var(--focus); }
+.none { color: var(--mute); }
+.chips { display: flex; flex-wrap: wrap; gap: 8px; }
+
+/* the parent chip at the top of a subtask's sheet or pane: tap to go to the parent */
+.parentChip { align-self: flex-start; max-width: 100%; }
+.parentChip svg { color: var(--mute); }

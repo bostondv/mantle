@@ -1,0 +1,1 @@
+ALTER TABLE `pairings` ADD `next_path` text;

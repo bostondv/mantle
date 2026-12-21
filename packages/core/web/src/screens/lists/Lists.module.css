@@ -1,0 +1,221 @@
+/* Lists and groceries (design/mocks/lists-full.html, lists-single-column.html). Wide: picker sidebar, then the list, always one
+   column. From 1000 px a third column sits beside the list: a shopping list's Buy again + In the cart (.withAside), or the open
+   task's pane (.withPane). Phone (700 px and below): the lists are chips above one column. */
+
+.lists { --row-h: 52px; --star: var(--warn); display: grid; grid-template-columns: 250px minmax(0, 1fr); gap: 20px; }
+.withAside { grid-template-columns: 250px minmax(0, 1fr) 300px; }
+.withPane { grid-template-columns: 250px minmax(0, 1fr) 330px; }
+/* the list's panel and right column are the grid's own cells; this wrapper only holds the rows' drag lookup */
+.fill { display: contents; }
+
+/* ---- picker */
+.side { display: flex; flex-direction: column; gap: 4px; padding: 14px 10px; min-width: 0; background: var(--surface); border-radius: var(--r-l); box-shadow: var(--shadow); }
+.rail { display: flex; flex-direction: column; gap: 4px; margin: 0; padding: 0; list-style: none; }
+.row { display: flex; align-items: center; min-width: 0; border-radius: var(--r-m); }
+.pick { flex: 1; display: flex; align-items: center; gap: 12px; padding: 12px; border-radius: var(--r-m); font-size: var(--fs-17); font-weight: 600; color: var(--ink); text-decoration: none; min-width: 0; }
+.pick.on { background: var(--bg); }
+.name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.n { font-size: var(--fs-14); font-weight: 600; color: var(--mute); font-variant-numeric: tabular-nums; }
+.starPick { flex: none; }
+.starIcon svg, .starChip svg { fill: var(--star); stroke: var(--star); }
+.starIcon svg { width: 20px; height: 20px; }
+.sep { height: 1px; margin: 6px 12px; background: var(--line); }
+
+/* ---- panel */
+.panel { display: flex; flex-direction: column; min-width: 0; min-height: 0; padding: 22px 26px; background: var(--surface); border-radius: var(--r-l); box-shadow: var(--shadow); }
+.ph { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; margin-bottom: 12px; }
+.ph > h2 { flex: 1 1 8em; min-width: 0; font-size: var(--fs-28); font-weight: 600; overflow-wrap: break-word; }
+.ph > h2 small { margin-left: 8px; font-size: var(--fs-16); font-weight: 600; color: var(--mute); }
+.starTitle svg { width: 26px; height: 26px; vertical-align: -3px; fill: var(--star); stroke: var(--star); }
+
+/* ---- items: one column on every screen */
+.items { list-style: none; margin: 0; padding: 0; }
+.item { position: relative; display: flex; align-items: flex-start; gap: 12px; min-height: var(--row-h); border-bottom: 1px solid var(--line); font-size: var(--fs-17); font-weight: 600; min-width: 0; }
+.item:last-child { border-bottom: 0; }
+.item > :first-child, .item > .grip + :global(.fd-check) { margin-top: calc((var(--row-h) - 30px) / 2); }
+.mid { flex: 1; min-width: 0; padding-bottom: 0; }
+.hasMeta .mid { padding-bottom: 4px; }
+
+/* the title is the only thing that edits: the same element reading and editing, so it wraps and sits the same either way.
+   Padding (not a box) makes it a finger-sized target; the caret is the only sign it is being edited. */
+.title { --input-fs: var(--fs-17); display: block; min-height: var(--hit); padding: 13px 0 12px; line-height: 1.25; overflow-wrap: break-word; word-break: break-word; cursor: text; outline-offset: 0; }
+/* with a description or date below, the title hugs it: its box is shorter than --hit, and its hit area (the shared ::after, grown evenly)
+   sits above the details button where they meet; the details button is 4 px taller to keep its own 44 px clear of that */
+.hasMeta .title { min-height: 0; padding-bottom: 2px; z-index: 1; }
+.title[contenteditable] { outline: 0; -webkit-user-select: text; user-select: text; -webkit-touch-callout: default; cursor: text; caret-color: var(--focus); }
+.done .title { color: var(--mute); text-decoration: line-through; cursor: default; }
+.done .title[contenteditable] { color: var(--ink); text-decoration: none; }
+
+.note { display: block; max-width: 100%; padding: 0; text-align: left; font-size: var(--fs-14); font-weight: 500; line-height: 1.4; color: var(--mute); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.metaBtn { display: flex; flex-direction: column; align-items: flex-start; justify-content: flex-start; width: 100%; min-height: calc(var(--hit) + 4px); padding: 4px 0 8px; text-align: left; font: inherit; color: inherit; cursor: pointer; }
+.meta { display: flex; gap: 6px; margin-top: 6px; }
+.due { display: inline-flex; align-items: center; gap: 5px; height: 26px; padding: 0 10px; border-radius: 999px; font-size: var(--fs-13); font-weight: 600; background: var(--line); color: var(--ink-2); cursor: pointer; }
+.due svg { width: 14px; height: 14px; }
+.due.late { color: var(--bad-tx); background: var(--bad-soft); }
+.due.today { color: var(--good-tx); background: var(--good-soft); }
+
+.act { flex: none; display: flex; align-items: center; justify-content: flex-end; min-width: calc(var(--hit) * var(--slots, 1)); height: var(--row-h); margin-right: -6px; }
+/* real 44 px buttons: star and chevron sit side by side, so their hit areas must not overlap */
+.act > button { width: var(--hit); height: var(--hit); }
+.star, .chev { color: var(--mute); }
+.chev { color: var(--placeholder); }
+.starOn svg { fill: var(--star); stroke: var(--star); }
+.starOn { color: var(--star); }
+.trash { color: var(--bad); }
+
+/* the add row: a list row with a plus, no box. Shopping types right in it; to-do opens the add sheet. */
+.addLi { list-style: none; }
+.addRow { display: flex; align-items: center; gap: 12px; width: 100%; min-height: var(--row-h); border-bottom: 1px solid var(--line); color: var(--mute); font: 600 var(--fs-17) var(--font); text-align: left; cursor: pointer; }
+.ring { display: grid; place-items: center; flex: none; width: 30px; height: 30px; color: var(--ink-2); }
+.ring svg { width: 22px; height: 22px; }
+.addInput { flex: 1; min-width: 0; height: var(--row-h); padding: 0; border: 0; outline: 0; background: transparent; font: 600 var(--fs-17) var(--font); color: var(--ink); caret-color: var(--focus); appearance: none; -webkit-appearance: none; cursor: text; }
+.addInput::placeholder { color: var(--mute); font-weight: 600; }
+form.addRow { cursor: text; padding-right: 2px; }
+
+.donehead { display: flex; align-items: center; justify-content: space-between; padding: 8px 0 2px; }
+.donehead > button { min-height: var(--hit); }
+/* the Done / In the cart heading with a chevron: it folds the ticked rows under it (Clear stays in view) */
+.doneToggle { display: flex; align-items: center; gap: 6px; padding: 0; border: 0; background: transparent; text-align: left; cursor: pointer; }
+.doneToggle svg { flex: none; width: 16px; height: 16px; color: var(--mute); }
+.sect { display: flex; align-items: center; gap: 8px; padding: 16px 0 4px; }
+.sectEmoji { font-size: var(--fs-17); }
+.hint { padding: 16px 2px; text-align: center; font-size: var(--fs-14); font-weight: 500; color: var(--mute); }
+
+/* the task open in the docked pane: the row's background reaches past its edges (box-shadow, so nothing moves) */
+.selected { background: var(--bg); box-shadow: -10px 0 0 var(--bg), 10px 0 0 var(--bg); border-radius: var(--r-s, 8px); }
+
+/* ---- the right column of a shopping list (1000 px and up): Buy again, then In the cart. Under 1000 px the same two sections
+   follow the list inside its panel. */
+.aside { display: flex; flex-direction: column; gap: 14px; min-width: 0; padding: 22px 24px; background: var(--surface); border-radius: var(--r-l); box-shadow: var(--shadow); }
+.buy { display: flex; flex-direction: column; gap: 10px; padding-top: 18px; }
+.aside .buy { padding: 0 0 14px; border-bottom: 1px solid var(--line); }
+.chipsWrap { display: flex; flex-wrap: wrap; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.chipsWrap > li { min-width: 0; max-width: 100%; }
+.sug { max-width: 100%; }
+.sug svg { flex: none; }
+.sug { height: auto; min-height: var(--hit); padding-top: 6px; padding-bottom: 6px; border-radius: var(--r-m); text-align: left; }
+.sugText { display: flex; flex-direction: column; min-width: 0; line-height: 1.2; }
+.sugTitle, .sugWhy { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sugWhy { font-size: var(--fs-12); font-weight: 600; color: var(--mute); }
+.chipsWrap + :global(.fd-label), .chipsWrap + * { margin-top: 6px; }
+.cartHead { padding-top: 0; }
+.cart > .hint { text-align: left; padding: 8px 0; }
+
+/* the grip handle reorders: press and hold (touch) or drag (mouse) */
+.drags a { -webkit-user-drag: none; }
+.drags { -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
+/* the grip handle: the only place a drag starts, the same on every device. A 22 px column before the tick, with the row's 12 px gap to
+   it, so the tick's own 44 px target (the shared ::after reaches 9 px past its edge) is not covered. Its hit area (::after) is 44 px wide
+   and as tall as the row, reaching out into the panel's padding and not over the tick. Touch holds on it (press-drag.ts) and it takes
+   no scroll; a mouse gets a grab hand. A row that can't be dragged keeps the column, empty (.gripOff). */
+.grip { position: relative; z-index: 3; flex: none; display: flex; align-items: center; justify-content: center; width: 22px; height: var(--row-h); margin: 0; color: var(--mute); opacity: .65; cursor: grab; touch-action: none; }
+.grip::after { content: ''; position: absolute; top: 0; bottom: 0; left: -22px; right: 0; }
+.grip svg { width: 22px; height: 22px; }
+.item .grip { margin-top: 0; }
+.gripOff { visibility: hidden; pointer-events: none; }
+.gripOff::after { content: none; }
+@media (hover: hover) { .item:hover > .grip { opacity: 1; } }
+.drags:active > .grip, .rowLifted > .grip { cursor: grabbing; }
+/* the drag: the row folds away from where it was and a gap the height of a row opens where it will land (margin, so the rows move aside);
+   the rows are measured as they were before the lift (data-measure: row back, gap closed), so the gap can't shift what is under the pointer. */
+.rowLifted { height: 0; min-height: 0; overflow: hidden; border-bottom-width: 0; visibility: hidden; }
+.rowHole { margin-bottom: var(--drag-h, 0); }
+.rowBefore { margin-top: var(--drag-h, 0); }
+.rowAfter { margin-bottom: var(--drag-h, 0); }
+:global([data-measure]) .rowHole, :global([data-measure]) .rowBefore, :global([data-measure]) .rowAfter { margin-top: 0; margin-bottom: 0; }
+:global([data-measure]) .rowLifted { height: auto; min-height: var(--row-h); overflow: visible; border-bottom-width: 1px; }
+/* the lifted copy of the row that rides the pointer */
+.ghostRow { position: fixed; left: 0; top: 0; z-index: 300; padding: 0; background: var(--surface); border-radius: var(--r-m); box-shadow: 0 12px 30px rgba(30, 27, 24, .28), 0 0 0 1px var(--line-2); pointer-events: none; will-change: transform; font-size: var(--fs-17); }
+.ghostCopy { border-bottom: 0 !important; background-image: none !important; padding-right: 8px; }
+.ghostRow small { position: absolute; right: 10px; top: -12px; padding: 3px 8px; border-radius: 10px; background: var(--accent); color: var(--vellum-ink); font-size: var(--fs-12); font-weight: 600; line-height: 1.2; white-space: nowrap; }
+.rowBefore::after, .rowAfter::after { content: ''; position: absolute; left: 0; right: 0; height: calc(var(--drag-h, 52px) - 10px); border-radius: var(--r-m); background: var(--line); box-sizing: border-box; border: 2px dashed var(--accent); pointer-events: none; z-index: 2; }
+.rowBefore::after { top: calc(-1 * var(--drag-h, 52px) + 5px); }
+.rowAfter::after { bottom: calc(-1 * var(--drag-h, 52px) + 5px); }
+.rowIn::after { left: 36px; }
+/* the dragged row's own spot while nothing else is chosen: the same dashed box, drawn over the space it keeps */
+.rowHole { overflow: visible; }
+.rowHole::after { content: ''; position: absolute; left: 0; right: 0; top: 5px; height: calc(var(--drag-h, 52px) - 10px); border-radius: var(--r-m); background: var(--line); box-sizing: border-box; border: 2px dashed var(--accent); visibility: visible; pointer-events: none; z-index: 2; }
+.kid.rowHole::after { left: 36px; }
+.lifted { opacity: .35; }
+.lineBefore, .lineAfter { border-radius: 0; }
+.lineBefore::after, .lineAfter::after { content: ''; position: absolute; left: 0; right: 0; height: 3px; border-radius: 2px; background: var(--accent); pointer-events: none; z-index: 2; }
+.lineBefore::after { top: -2px; }
+.lineAfter::after { bottom: -2px; }
+/* dropping as a subtask: the line starts where a subtask's text does */
+.lineIn::after { left: 40px; }
+
+/* ---- subtasks (docs/design/subtasks.md, design/mocks/lists-subtasks.html): one indent level with a guide line, smaller check and
+   title; a parent shows a progress bar + "N of M" and a chevron that folds its subtasks; done subtasks stay muted at the bottom of
+   their parent */
+.kid { --row-h: 46px; padding-left: 36px; font-size: var(--fs-16); font-weight: 500; }
+/* a subtask's divider starts where its text does (40 px), like the guide: the row's own border goes transparent (same 1 px of height)
+   and a 1 px background line is drawn in that border strip, so no pseudo-element is used up (drop lines use ::after) */
+.kid { border-bottom-color: transparent; background-image: linear-gradient(var(--line), var(--line)); background-repeat: no-repeat; background-size: calc(100% - 36px) 1px; background-position: 36px 100%; background-origin: border-box; background-clip: border-box; }
+.kid:last-child { background-image: none; }
+.kid::before { content: ''; position: absolute; left: 28px; top: 0; bottom: 0; width: 2px; background: var(--line); }
+.kid > :first-child:not(.grip), .kid > .grip + :global(.fd-check) { margin-top: 11px; }
+.kid :global(.fd-check) { width: 24px; height: 24px; }
+/* the check's 44 px hit area ends 2 px above the row's bottom edge, where the next parent's title (z-index 1, its own hit area grows
+   a few px above its box) starts: the check sits above it so a finger at the bottom of the last subtask still lands on the check */
+.kid :global(.fd-check) { z-index: 2; }
+.kid :global(.fd-check svg) { width: 14px; height: 14px; }
+.kid .title { --input-fs: var(--fs-16); padding: 11px 0 10px; }
+/* a parent's own bottom rule gives way to its subtasks' guide while they are shown */
+.parentOpen { border-bottom-color: transparent; }
+/* the progress / parent-name line under the title: the title hugs it, like a description */
+.hasSub .title { min-height: 0; padding-bottom: 2px; z-index: 1; }
+.hasSub .mid { padding-bottom: 10px; }
+.prog { display: flex; align-items: center; gap: 6px; margin-top: 2px; font-size: var(--fs-13); font-weight: 600; color: var(--mute); line-height: 1.3; }
+.bar { display: inline-block; flex: none; width: 46px; height: 5px; border-radius: 3px; overflow: hidden; background: var(--line); }
+.bar i { display: block; height: 100%; background: var(--c, var(--accent)); }
+.fold { color: var(--placeholder); }
+/* a drag of a parent folds its subtasks into the lifted row; nothing else moves */
+
+/* ---- By aisle (shopping): headings with an emoji, the aisle's name, its open count and a chevron; tap collapses, press and hold lifts */
+.aisle { position: relative; }
+.aisleH { margin: 0; font-size: inherit; font-weight: inherit; }
+.aisleHead { display: flex; align-items: center; gap: 8px; width: 100%; min-height: var(--hit); padding: 8px 0 4px; border-radius: var(--r-s, 8px); text-align: left; font: inherit; color: var(--mute); cursor: pointer; }
+.aisleHead svg { flex: none; width: 18px; height: 18px; margin-left: auto; }
+.aisleEmoji { font-size: var(--fs-17); }
+.aisleName { font-size: var(--fs-13); font-weight: 600; letter-spacing: .08em; text-transform: uppercase; }
+.aisleN { font-size: var(--fs-13); font-weight: 600; font-variant-numeric: tabular-nums; }
+.aisle:first-of-type .aisleHead { padding-top: 4px; }
+/* an item dragged over another aisle's heading (or its rows): the heading lights up; an empty aisle only shows while dragging */
+.aisleTarget { background: var(--bg); box-shadow: -8px 0 0 var(--bg), 8px 0 0 var(--bg); color: var(--ink); }
+.aisleEmpty { opacity: .7; }
+/* aisle drag: the slot the heading will land in, a dashed line (no layout shift) */
+.slotBefore::before, .slotAfter::after { content: ''; position: absolute; left: 0; right: 0; height: 0; border-top: 3px dashed var(--accent); pointer-events: none; }
+.slotBefore::before { top: -2px; }
+.slotAfter::after { bottom: -2px; }
+
+.loading { display: grid; gap: 14px; padding: 8px 2px; }
+.skeletonRows { display: flex; flex-direction: column; }
+.skeletonRow { display: flex; align-items: center; gap: 12px; height: var(--row-h); border-bottom: 1px solid var(--line); }
+
+@media (prefers-reduced-motion: reduce) { .next, .prev { animation: none; } }
+
+/* ---- phone: the lists as chips */
+.chips { display: none; }
+@media (max-width: 700px) {
+  .lists { grid-template-columns: minmax(0, 1fr); gap: 8px; }
+  .chips { display: flex; gap: 8px; margin: 0 -14px; padding: 0 14px 4px; overflow-x: auto; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+  .chips::-webkit-scrollbar { display: none; }
+  .chip { flex: none; min-height: var(--hit); text-decoration: none; }
+  .chipEmoji { font-size: var(--fs-17); margin-right: -2px; }
+  .chip .n { font-size: var(--fs-13); font-weight: 600; color: var(--mute); }
+  .chip:global(.on) .n { color: rgba(247, 244, 236, .7); }
+  .starChip svg { width: 18px; height: 18px; }
+  .moreChip { min-width: var(--hit); background: transparent !important; box-shadow: inset 0 0 0 1px var(--line-2); padding: 0 12px; }
+  .moreChip svg { width: 18px; height: 18px; }
+  .panel { padding: 4px 14px 14px; }
+}
+
+.unsaved { align-items: center; }
+.unsaved > :first-child { margin-top: 0; }
+.unsaved svg { width: 22px; height: 22px; flex: none; color: var(--mute); }
+.unsavedTitle { flex: 1; min-width: 0; display: flex; flex-direction: column; justify-content: center; min-height: var(--hit); text-align: left; font: inherit; color: inherit; overflow-wrap: break-word; cursor: pointer; }
+.unsavedTitle:disabled { cursor: default; }
+.unsavedTitle small { display: block; font-size: var(--fs-12); font-weight: 600; color: var(--ink-2); }
+
+.railEmoji { flex: none; width: 24px; font-size: var(--fs-18); text-align: center; }
+.titleEmoji { margin-right: 8px; }

@@ -1,0 +1,61 @@
+/* Rewards (design/mocks/rewards.html). Each kid's card takes the person colour from personStyle (--c, --soft). */
+.wrap { display: flex; flex-direction: column; gap: 14px; min-height: 0; }
+.toolbar { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.grow { flex: 1; }
+.muted { font-size: var(--fs-14); font-weight: 600; color: var(--mute); }
+
+.kids { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; }
+.kid { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+.kh { display: flex; align-items: center; gap: 16px; }
+.who { flex: 1; min-width: 0; }
+.who b { font-size: var(--fs-24); display: block; }
+.who small { font-size: var(--fs-14); color: var(--mute); font-weight: 600; }
+.bal { text-align: right; }
+.bal b { font-size: var(--fs-40); font-weight: 600; letter-spacing: -.02em; display: flex; align-items: center; gap: 6px; justify-content: flex-end; line-height: 1; }
+.bal b svg { width: 32px; height: 32px; color: var(--warn); }
+.bal small { font-size: var(--fs-13); color: var(--mute); font-weight: 600; }
+.adjust { align-self: flex-end; }
+.wkLabel { font-size: var(--fs-11); }
+
+.week { display: flex; gap: 6px; padding: 2px 0 6px; }
+.week > div { flex: 1; text-align: center; font-size: var(--fs-12); font-weight: 600; color: var(--mute); }
+.week span { display: grid; place-items: center; height: 34px; border-radius: 10px; background: var(--line); margin-bottom: 4px; font-size: var(--fs-13); font-weight: 600; color: var(--tx); }
+.week .full { background: var(--soft); box-shadow: inset 0 0 0 2px var(--c); }
+.week .part { background: var(--soft); }
+.week .plain { color: var(--mute); }
+
+.rw { display: flex; align-items: center; gap: 14px; padding: 12px 14px; border-radius: var(--r-m); background: var(--surface-2); box-shadow: inset 0 0 0 1px var(--line); }
+.rw.ready { background: var(--soft); box-shadow: inset 0 0 0 2px var(--c); }
+.em { width: 48px; height: 48px; border-radius: 12px; background: var(--surface); box-shadow: inset 0 0 0 1px var(--line); display: grid; place-items: center; font-size: var(--fs-26); flex: none; }
+.tx { flex: 1; min-width: 0; }
+.tx b { font-size: var(--fs-17); display: block; }
+.tx small { font-size: var(--fs-13); font-weight: 600; color: var(--mute); }
+.prog { height: 8px; border-radius: 999px; background: var(--line); margin-top: 7px; overflow: hidden; }
+.prog i { display: block; height: 100%; background: var(--warn); border-radius: 999px; }
+.cost { font-size: var(--fs-14); font-weight: 600; color: var(--warn-tx); white-space: nowrap; display: flex; align-items: center; gap: 3px; }
+.cost svg { width: 14px; height: 14px; color: var(--warn); }
+/* a tint with the person's text colour: reads on every household colour (white on amber does not) */
+.redeem { background: var(--soft); color: var(--tx); box-shadow: inset 0 0 0 1px var(--edge); }
+.none { font-size: var(--fs-14); font-weight: 600; color: var(--mute); padding: 6px 2px; }
+
+.activity { display: flex; flex-direction: column; gap: 10px; }
+.list { list-style: none; display: flex; flex-direction: column; }
+.item { display: flex; align-items: center; gap: 10px; padding: 9px 0; border-bottom: 1px solid var(--line); font-size: var(--fs-15); color: var(--ink-2); }
+.item:last-child { border-bottom: 0; }
+.what { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.what b { color: var(--ink); }
+.plus { font-weight: 600; color: var(--good); }
+.minus { font-weight: 600; color: var(--bad); }
+.when { font-size: var(--fs-13); font-weight: 600; color: var(--mute); white-space: nowrap; }
+
+@media (max-width: 700px) {
+  .kids { grid-template-columns: 1fr; gap: 14px; }
+  .muted { display: none; }
+  .kid { padding: 16px; }
+  .bal b { font-size: var(--fs-32); }
+  /* the name takes the row; the cost and Redeem drop to a line of their own, under the name */
+  .rw { flex-wrap: wrap; row-gap: 8px; }
+  .rw .tx { flex: 1 1 200px; }
+  .rw .cost { margin-left: 62px; }
+  .rw .redeem { margin-left: auto; }
+}

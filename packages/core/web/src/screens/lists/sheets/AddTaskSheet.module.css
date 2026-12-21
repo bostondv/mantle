@@ -1,0 +1,10 @@
+/* The Add task sheet (sheets/AddTaskSheet.tsx). Sheet chrome and fields come from @fd/ui. */
+.form { display: flex; flex-direction: column; gap: 14px; }
+.chips { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.starOn svg { fill: var(--warn); stroke: var(--warn); }
+.added { display: flex; flex-direction: column; margin: 12px 0 0; padding: 0; list-style: none; }
+.added li { display: flex; align-items: center; gap: 10px; min-height: 40px; border-bottom: 1px solid var(--line); font-size: var(--fs-16); font-weight: 600; }
+.added li:last-child { border-bottom: 0; }
+.added svg { flex: none; width: 20px; height: 20px; color: var(--mute); }
+.added span { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.added small { font-size: var(--fs-13); font-weight: 600; color: var(--bad); }

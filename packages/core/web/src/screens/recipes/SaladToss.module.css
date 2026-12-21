@@ -1,0 +1,31 @@
+.svg { width: 200px; height: 170px; max-width: 60vw; overflow: visible; }
+.bowlWrap { animation: bowl 1.7s ease-in-out infinite; }
+.bit { transform-box: fill-box; transform-origin: center; animation: toss 1.7s infinite; animation-delay: var(--d); opacity: 0; }
+.shadow { transform-box: fill-box; transform-origin: center; animation: shadow 1.7s ease-in-out infinite; }
+
+@keyframes bowl {
+  0% { transform: translateY(0); }
+  12% { transform: translateY(7px); }
+  30% { transform: translateY(-5px); }
+  48% { transform: translateY(0); }
+  100% { transform: translateY(0); }
+}
+@keyframes toss {
+  0% { opacity: 1; transform: translate(0, 0) rotate(0deg); animation-timing-function: cubic-bezier(0.2, 0.7, 0.4, 1); }
+  42% { opacity: 1; transform: translate(var(--dx), -82px) rotate(var(--r)); animation-timing-function: cubic-bezier(0.55, 0, 0.9, 0.5); }
+  78% { opacity: 1; transform: translate(calc(var(--dx) * 0.15), 4px) rotate(calc(var(--r) * 1.6)); }
+  100% { opacity: 1; transform: translate(0, 4px) rotate(calc(var(--r) * 1.6)); }
+}
+@keyframes shadow {
+  0%, 48%, 100% { transform: scaleX(1); }
+  30% { transform: scaleX(0.9); }
+}
+@keyframes calm {
+  0%, 100% { opacity: 0.55; transform: translate(0, -2px); }
+  50% { opacity: 1; transform: translate(0, -8px); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bowlWrap, .shadow { animation: none; }
+  .bit { animation: calm 3s ease-in-out infinite; animation-delay: var(--d); opacity: 1; }
+}

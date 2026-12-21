@@ -1,0 +1,1 @@
+ALTER TABLE `recipes` ADD `heads_up` text;

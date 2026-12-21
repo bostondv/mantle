@@ -1,0 +1,40 @@
+#!/bin/sh
+# Pre-push gate: pushing to main runs the fast checks (typecheck, lint, feature map, boundary grep; a few seconds), unless
+# every file the push changes is outside the web app and Worker (see docs_only). The full `npm run verify` (tests,
+# build, size, e2e, quality bar; ~10 min) is run by hand before pushing runtime changes (AGENTS.md). Other refs
+# (feature branches, tags) are not gated. Emergency only: SKIP_VERIFY=1 git push
+# Enabled by `npm install` (the "prepare" script sets core.hooksPath to .githooks).
+# Workers Builds still runs ci:build (typecheck, lint, tests, build, size, check:dist) before every deploy.
+
+zero=0000000000000000000000000000000000000000
+
+# Changes that verify can't catch anything in: Markdown (except the quality bar, which the feature map check
+# reads), the design mocks, the Android frame app, and these hooks.
+docs_only() {
+  git diff --name-only "$1" "$2" | grep -vE '\.md$|^design/|^apps/frame/|^\.githooks/' | grep -q . && return 1
+  git diff --name-only "$1" "$2" | grep -qE '^docs/quality/' && return 1
+  return 0
+}
+
+gate=0
+while read -r local_ref local_sha remote_ref remote_sha; do
+  [ "$remote_ref" = "refs/heads/main" ] || continue
+  [ "$local_sha" = "$zero" ] && continue # deleting the remote branch: nothing to verify
+  # A known remote tip and only docs-style changes since it: nothing for verify to check.
+  if [ "$remote_sha" != "$zero" ] && git cat-file -e "$remote_sha^{commit}" 2>/dev/null && docs_only "$remote_sha" "$local_sha"; then
+    echo "pre-push: only docs, mocks, the frame app or hooks changed, skipping the checks." >&2
+    continue
+  fi
+  gate=1
+done
+
+[ "$gate" = 1 ] || exit 0
+
+if [ -n "$SKIP_VERIFY" ]; then
+  echo "pre-push: SKIP_VERIFY is set, pushing to main WITHOUT the checks (emergency use only)." >&2
+  exit 0
+fi
+
+echo "pre-push: pushing to main, running typecheck, lint, the feature map check, the boundary grep and the PII scan (the full npm run verify is manual)..." >&2
+cd "$(git rev-parse --show-toplevel)" || exit 1
+npm run typecheck && npm run lint && npm run features -- check && npm run check:boundary && npm run check:pii

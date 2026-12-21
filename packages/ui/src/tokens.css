@@ -1,0 +1,137 @@
+/* Design tokens: the locked mantle system (design/DESIGN.md is the contract; design/design.json and the renders agree with it).
+   Warm mineral neutrals, Kiln Terracotta for action, and the five household person colours. Chrome 106 safe: no nesting,
+   color-mix, oklch, dvh, subgrid. Translucent colours are rgba(), never #rrggbbaa. No #FFF or #000 anywhere. */
+
+/* Baskervville 400 is the only web font: headings and the few serif moments (date, Now headline, dish, temperature, memory caption).
+   Latin subset, self-hosted; UI text uses the system sans stack below. */
+@font-face { font-family: 'Baskervville'; font-weight: 400; font-style: normal; font-display: swap; src: url('/fonts/baskervville-latin-ext-400-normal.woff2') format('woff2'); unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF; }
+@font-face { font-family: 'Baskervville'; font-weight: 400; font-style: normal; font-display: swap; src: url('/fonts/baskervville-latin-400-normal.woff2') format('woff2'); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+
+:root {
+  /* Mineral ladder: canvas, rail, cards, nested surfaces, hairlines, ink */
+  --bg: #F2EDE3;          /* limestone-linen: the app canvas behind every card */
+  --rail-bg: #EAE4D7;     /* plaster-shelf: the wide rail */
+  --surface: #FAF8F3;     /* warm-vellum: cards, sheets, fields */
+  --surface-2: #F5F1E8;   /* hearth-cream: card heads, nested fields, hover rests */
+  --line: #E5DFD2;        /* mortar-hairline: 1 px card edges, section rules, ring tracks */
+  --line-2: #D6CEC0;      /* carved-stone: stronger borders, checkboxes, secondary outlines */
+  --ink: #1E1B18;         /* charcoal-hearth: primary text (15.4:1 on vellum) */
+  --ink-2: #4A443D;       /* aged-walnut: secondary text, times */
+  --mute: #635B51;        /* weathered-slate: captions, labels, metadata (5.1:1 on every neutral) */
+  --soot: #26221E;        /* soot-surface: dark buttons, the offline banner */
+  --vellum-ink: #F7F4EC;  /* text and icons on terracotta, soot and photo scrims */
+  --placeholder: #A9A094; /* field placeholders only */
+
+  /* Kiln Terracotta: primary actions, the active rail icon, live time (the now-line) */
+  --accent: #AB4929;
+  --accent-deep: #8B381D; /* hover and pressed, text on terracotta wash */
+  --brand-soft: #F6E5DD;  /* terracotta-wash: countdown pills, the active phone tab */
+  --brand-line: rgba(171, 73, 41, .24);
+  --focus: #B85332;       /* the focus ring (2.5 px, 2 px offset) */
+
+  /* Semantic: done and positive, prep and sun, rain, overdue */
+  --good: #1D8A5E;        /* garden-sage: ticked chores and to-dos */
+  --good-soft: #E1F3EA;
+  --good-tx: #115D3E;     /* the deepest sage, text on garden-sage washes */
+  --good-line: rgba(29, 138, 94, .22);
+  --warn: #C97E12;        /* hearth-ochre: prep tasks, sun, stars */
+  --warn-soft: #FBF0D9;
+  --warn-tx: #7F4C05;
+  --warn-line: rgba(201, 126, 18, .26);
+  --rain: #2F63C9;        /* slate-cobalt: rain heads-up, precipitation */
+  --rain-soft: #E4EEFB;
+  --rain-tx: #1B408F;
+  --rain-line: rgba(47, 99, 201, .22);
+  --bad: #C43B34;         /* brick-red: overdue, destructive confirmations */
+  --bad-soft: #FBE7E5;
+  --bad-tx: #A82D27;
+  --bad-line: rgba(196, 59, 52, .22);
+  --star: var(--warn);
+  --plum: #6E52D9;        /* family-plum: night and storm weather */
+  --plum-soft: #EDE9FC;   /* the Family tones: shared events, all-day reminders */
+  --plum-tx: #432D9B;
+  --plum-line: rgba(110, 82, 217, .22);
+
+  /* Corners: card 18, inner 12, chip 10, pill, fab 20; sheets 26 */
+  --r-xl: 26px;
+  --r-l: 18px;
+  --r-m: 12px;
+  --r-s: 10px;
+  --r-fab: 20px;
+  --r-pill: 999px;
+
+  /* Elevation: quiet, warm, never black or glassy */
+  --shadow: 0 1px 2px rgba(30, 27, 24, .04), 0 6px 20px rgba(30, 27, 24, .045);
+  --shadow-lift: 0 2px 6px rgba(30, 27, 24, .06), 0 10px 26px rgba(30, 27, 24, .08);
+  --shadow-brand: 0 4px 14px rgba(30, 27, 24, .18), 0 1px 3px rgba(30, 27, 24, .10);
+  --shadow-lg: 0 14px 44px rgba(30, 27, 24, .16), 0 2px 6px rgba(30, 27, 24, .08);
+
+  /* Type: Baskervville for headings, the system sans (400 to 600) for everything else */
+  --font: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+  --display: 'Baskervville', 'Baskerville', Georgia, serif;
+
+  /* spacing scale */
+  --s1: 4px; --s2: 8px; --s3: 12px; --s4: 16px; --s5: 24px; --s6: 32px;
+  /* layout: the wide rail, the phone's floating tab bar, the 44 px hit floor */
+  --rail-w: 96px;
+  --tabbar-h: 64px;
+  --tabbar-off: max(12px, env(safe-area-inset-bottom)); /* its lift from the bottom edge */
+  --tap: 48px;
+
+  /* default person tokens; person classes or personStyle() override them (the family colour) */
+  --c: #6E52D9; --soft: #EDE9FC; --tx: #432D9B; --edge: rgba(110, 82, 217, .24);
+}
+
+/* The household palette: each person's solid colour, its soft fill, the text that reads on it and the edge of an event (--edge, 1 px). person.ts maps the
+   colours stored before this palette (old hex values) to these, so nobody's colour changes hue family. */
+.p-morgan { --c: #2F67D8; --soft: #E4EDFB; --tx: #1B408F; --edge: rgba(47, 103, 216, .24); }
+.p-jamie { --c: #BF3970; --soft: #FAE5EE; --tx: #8F2350; --edge: rgba(191, 57, 112, .24); }
+.p-nora { --c: #1C8E60; --soft: #E0F4EB; --tx: #115D3E; --edge: rgba(28, 142, 96, .24); }
+.p-felix { --c: #DC8A14; --soft: #FDF0D5; --tx: #7F4C05; --edge: rgba(220, 138, 20, .26); }
+.p-fam { --c: #6E52D9; --soft: #EDE9FC; --tx: #432D9B; --edge: rgba(110, 82, 217, .24); }
+
+/* Type scale. Every font-size in the app is one of these tokens, named for its size (--fs-15 = 15px). One scale for every device and width:
+   styling follows the viewport only, so the wall frame looks like a tablet or laptop of the same size. The hierarchy is DESIGN.md's:
+   display 35 (Now headline), headline 27 (date title), card heading 22 (dish), body 14.5 to 15, label 11 (uppercase), clock 23. */
+:root {
+  --fs-10: 10px;
+  --fs-10-5: 10.5px;
+  --fs-11: 11px;
+  --fs-11-5: 11px;
+  --fs-12: 12px;
+  --fs-12-5: 12.5px;
+  --fs-13: 13px;
+  --fs-13-5: 13.5px;
+  --fs-14: 14px;
+  --fs-14-5: 14.5px;
+  --fs-15: 15px;
+  --fs-16: 16px;
+  --fs-17: 17px;
+  --fs-18: 18px;
+  --fs-19: 19px;
+  --fs-20: 20px;
+  --fs-21: 21px;
+  --fs-22: 22px;
+  --fs-23: 23px;
+  --fs-24: 24px;
+  --fs-25: 25px;
+  --fs-26: 26px;
+  --fs-27: 27px;
+  --fs-28: 28px;
+  --fs-30: 30px;
+  --fs-32: 32px;
+  --fs-34: 34px;
+  --fs-35: 35px;
+  --fs-38: 38px;
+  --fs-40: 40px;
+  --fs-42: 42px;
+  --fs-44: 44px;
+  --fs-46: 46px;
+  --fs-54: 54px;
+  --fs-56: 56px;
+  --fs-glance: 38px;
+  --fs-glance-xl: 56px;
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; scroll-behavior: auto !important; }
+}

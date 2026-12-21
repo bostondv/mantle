@@ -1,0 +1,17 @@
+{
+  "extends": "../../../tsconfig.base.json",
+  "compilerOptions": {
+    "composite": true,
+    "emitDeclarationOnly": true,
+    "noEmit": false,
+    "declaration": true,
+    "outDir": "../../../node_modules/.cache/tsc/worker",
+    "tsBuildInfoFile": "../../../node_modules/.cache/tsc/worker.tsbuildinfo",
+    "lib": ["ES2023"],
+    "types": ["@cloudflare/workers-types"],
+    "jsx": "react-jsx",
+    "jsxImportSource": "hono/jsx"
+  },
+  "include": ["src", "drizzle.config.ts", "migrations/*.ts"],
+  "references": [{ "path": "../../shared" }]
+}

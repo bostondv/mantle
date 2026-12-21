@@ -1,0 +1,88 @@
+{
+  "name": "mantle",
+  "type": "module",
+  "workspaces": [
+    "apps/self",
+    "apps/frame",
+    "packages/shared",
+    "packages/ui",
+    "packages/featuremap",
+    "packages/core/*"
+  ],
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "build:self": "npm run icons -w @fd/web && vite build --config apps/self/vite.config.ts && rm -f apps/self/dist/*/.dev.vars",
+    "test": "vitest run --config packages/core/worker/vitest.config.ts",
+    "test:scripts": "tsx --test scripts/seed.test.ts scripts/setup.test.ts scripts/lib/layout.test.ts",
+    "typecheck": "tsc -b tsconfig.self.json && tsc -p packages/core/worker/test && tsc -p scripts && tsc -p e2e",
+    "lint": "eslint .",
+    "check:boundary": "tsx scripts/check-boundary.ts",
+    "check:pii": "tsx --test scripts/check-pii.test.ts && tsx scripts/check-pii.ts",
+    "db:generate": "npm run db:generate -w @fd/worker",
+    "size": "size-limit",
+    "app-icons": "tsx scripts/icons.ts",
+    "check:dist": "tsx scripts/check-dist.ts",
+    "ladle": "npm run icons -w @fd/web && npm run ladle -w @fd/ui",
+    "frame:build": "npm run build -w @fd/frame",
+    "frame:install": "npm run install-apk -w @fd/frame",
+    "chrome113": "tsx scripts/chrome113.ts",
+    "e2e": "tsx scripts/e2e.ts",
+    "features": "tsx scripts/features.ts",
+    "verify": "tsx scripts/verify.ts",
+    "prepare": "tsx scripts/dev-vars.ts && (git rev-parse --git-dir >/dev/null 2>&1 && git config core.hooksPath .githooks || true)",
+    "quality": "tsx scripts/quality.ts",
+    "quality:runs": "tsx e2e/quality/runs.ts",
+    "signin-link": "tsx scripts/signin-link.ts",
+    "setup": "tsx scripts/setup.ts",
+    "deploy:self": "tsx scripts/deploy-self.ts",
+    "household:import": "tsx scripts/household-import.ts",
+    "reparse-ingredients": "tsx scripts/reparse-ingredients.ts",
+    "dev": "tsx scripts/dev-vars.ts && npm run icons -w @fd/web && CLOUDFLARE_ENV=local vite dev --config apps/self/vite.config.ts",
+    "build": "npm run icons -w @fd/web && vite build --config apps/self/vite.config.ts && rm -f apps/self/dist/*/.dev.vars",
+    "preview": "vite preview --config apps/self/vite.config.ts",
+    "db:seed": "tsx scripts/seed.ts --entry self",
+    "db:reset": "tsx scripts/seed.ts --entry self --reset",
+    "typecheck:self": "tsc -b tsconfig.self.json && tsc -p packages/core/worker/test && tsc -p scripts && tsc -p e2e",
+    "ci": "npm run typecheck && npm run lint && npm run features -- check && npm run check:boundary && npm run check:pii && npm test && npm run test:scripts && npm run build:self && npm run size && npm run check:dist"
+  },
+  "devDependencies": {
+    "@babel/core": "^7.29.7",
+    "@cloudflare/vite-plugin": "^1.63.2",
+    "@cloudflare/vitest-plugin": "^1.4.1",
+    "@cloudflare/workers-types": "^5.20261013.1",
+    "@ladle/react": "^5.1.1",
+    "@playwright/test": "^1.64.0",
+    "@preact/preset-vite": "^2.10.6",
+    "@size-limit/file": "^14.2.0",
+    "@size-limit/preset-app": "^14.2.0",
+    "@types/node": "^26.6.5",
+    "browserslist": "^4.29.3",
+    "drizzle-kit": "^0.31.11",
+    "eslint": "^10.12.0",
+    "eslint-plugin-compat": "^7.0.2",
+    "lightningcss": "^1.33.0",
+    "lucide-static": "^1.56.0",
+    "react": "^19.3.0",
+    "react-dom": "^19.3.0",
+    "sharp": "^0.35.5",
+    "size-limit": "^14.2.0",
+    "tsx": "^4.23.15",
+    "typescript": "^5.9.3",
+    "typescript-eslint": "^8.71.2",
+    "vite": "^6.4.4",
+    "vitest": "^4.1.11",
+    "wrangler": "^4.150.0"
+  },
+  "browserslist": [
+    "chrome >= 106"
+  ],
+  "private": true,
+  "license": "FSL-1.1-ALv2",
+  "overrides": {
+    "@cloudflare/vitest-plugin": {
+      "zod": "4.6.7"
+    }
+  }
+}

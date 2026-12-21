@@ -1,0 +1,56 @@
+.dayview {
+  flex: 1; min-height: 0; display: flex; flex-direction: column; overflow: auto;
+  background: var(--surface); border-radius: var(--r-l); box-shadow: var(--shadow);
+}
+.board { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+.row { display: grid; flex: none; }
+
+.colhead {
+  display: flex; align-items: center; gap: 10px; min-width: 0; padding: 12px 10px 10px;
+  font-size: var(--fs-17); font-weight: 600; border-left: 1px solid var(--line);
+}
+.colhead span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.alld {
+  display: flex; flex-direction: column; gap: 4px; min-width: 0; min-height: 20px;
+  padding: 0 8px 10px; border-left: 1px solid var(--line);
+}
+
+.tasks { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 6px; padding: 0 8px 10px 64px; border-top: 1px solid var(--line); padding-top: 8px; }
+@media (max-width: 700px) { .tasks { padding-left: 8px; } }
+.body { position: relative; flex: 1; min-height: 560px; display: grid; border-top: 1px solid var(--line); }
+.gutter { position: relative; }
+.hour {
+  position: absolute; left: 0; width: 56px; transform: translateY(-50%);
+  text-align: right; font-size: var(--fs-12); font-weight: 600; color: var(--mute);
+}
+.lane {
+  position: relative; min-width: 0; border-left: 1px solid var(--line);
+  background-image: linear-gradient(var(--line) 1px, transparent 1px); background-repeat: repeat-y;
+}
+.block {
+  position: absolute; overflow: hidden; text-align: left; font: inherit; cursor: pointer;
+  padding: 4px 8px 4px 22px; border: 0; border-radius: var(--r-s); background: var(--soft); color: var(--tx); box-shadow: inset 0 0 0 1px var(--edge);
+}
+/* the leading dot is the person's colour; the 1 px edge carries the tint (no side bar) */
+.block::before { content: ''; position: absolute; left: 9px; top: 10px; width: 7px; height: 7px; border-radius: 50%; background: var(--c); }
+.block b { display: block; font-size: var(--fs-14); color: var(--ink); line-height: 1.25; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.block small { display: block; font-size: var(--fs-12); font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.past { opacity: .5; }
+/* "+N": the events of a pile-up that did not get a column, at the top right of the pile. */
+.more {
+  position: absolute; right: 2px; z-index: 1; width: 48px; min-height: var(--hit); padding: 0; border: 0; border-radius: var(--r-s);
+  background: var(--ink); color: var(--vellum-ink); font: 600 var(--fs-13) var(--font); cursor: pointer;
+}
+
+.now { position: absolute; left: 64px; right: 0; height: 2px; background: var(--accent); z-index: 2; pointer-events: none; }
+.now::before {
+  content: ''; position: absolute; left: -5px; top: -4px; width: 10px; height: 10px; border-radius: 50%; background: var(--accent);
+}
+
+@media (max-width: 700px) {
+  /* the columns keep a readable width and the board scrolls sideways */
+  /* 88 px an hour (14 h): a half-hour event is a 44 px target */
+  .dayview { flex: none; height: 1232px; }
+  .board { min-width: 700px; }
+  .body { min-height: 0; }
+}

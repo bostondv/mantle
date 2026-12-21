@@ -1,0 +1,16 @@
+{
+  "name": "featuremap",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "description": "A script-driven feature map: describe what an app does as data, generate e2e tests, select by feature or changed files, check coverage against the code. Needs @playwright/test (resolved from the host project; deliberately not declared here so a workspace install keeps it a dev dependency).",
+  "types": "./src/index.ts",
+  "exports": {
+    ".": "./src/index.ts",
+    "./suite": "./src/suite.ts",
+    "./run": "./src/run.ts"
+  },
+  "bin": {
+    "featuremap": "./src/bin.ts"
+  }
+}

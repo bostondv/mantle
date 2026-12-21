@@ -1,0 +1,16 @@
+/* One note (screens/notes/Note.tsx): a full-height writing surface on the note's colour. */
+.wrap { display: flex; flex-direction: column; gap: 10px; min-height: 100%; border-radius: var(--r-xl); padding: 14px 16px 18px; box-shadow: var(--shadow); background: var(--surface); }
+.bar { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.grow { flex: 1; min-width: 0; }
+/* 34 px dots at a 44 px pitch: each dot's 44 px hit area (components.css) ends where the next one starts */
+.swatches { display: flex; gap: 10px; align-items: center; }
+.swatch { width: 34px; height: 34px; border-radius: 50%; box-shadow: inset 0 0 0 1px var(--line-2); }
+.swOn { box-shadow: inset 0 0 0 1px var(--line-2), 0 0 0 3px var(--surface), 0 0 0 5px var(--ink); }
+.status { font-size: var(--fs-13); font-weight: 600; color: var(--mute); display: inline-flex; align-items: center; gap: 8px; min-width: 64px; justify-content: flex-end; }
+.retry { font: inherit; font-weight: 600; color: var(--bad); text-decoration: underline; min-height: 40px; padding: 0 4px; }
+.titleIn { width: 100%; border: 0; outline: 0; background: transparent; font: 600 var(--fs-26)/1.2 var(--font); color: var(--ink); padding: 6px 0; appearance: none; -webkit-appearance: none; }
+.titleIn::placeholder { color: var(--mute); }
+.bodyIn { width: 100%; min-height: 240px; border: 0; outline: 0; resize: none; background: transparent; font: 500 var(--fs-17)/1.5 var(--font); color: var(--ink); padding: 4px 0; overflow: hidden; appearance: none; -webkit-appearance: none; }
+.bodyIn::placeholder { color: var(--mute); }
+.meta { font-size: var(--fs-13); font-weight: 600; color: var(--mute); }
+.confirm { font-size: var(--fs-16); font-weight: 600; color: var(--ink-2); line-height: 1.4; }

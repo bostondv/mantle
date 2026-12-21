@@ -1,0 +1,1 @@
+{"extends":"../../tsconfig.base.json","compilerOptions":{"composite":true,"emitDeclarationOnly":true,"noEmit":false,"declaration":true,"outDir":"../../node_modules/.cache/tsc/shared","tsBuildInfoFile":"../../node_modules/.cache/tsc/shared.tsbuildinfo","lib":["ES2022"],"types":[]},"include":["src"]}

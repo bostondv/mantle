@@ -1,0 +1,6 @@
+/* The ghost of a dragged list or item (lib/press-drag.ts pillGhost): a compact pill that rides the pointer. */
+.ghost { position: fixed; left: 0; top: 0; z-index: 300; display: flex; align-items: center; gap: 8px; max-width: 300px; padding: 10px 16px; border-radius: 999px; background: var(--surface); box-shadow: 0 10px 28px rgba(30, 27, 24, .3), 0 0 0 1px var(--line-2); pointer-events: none; will-change: transform; }
+.ghost span { flex: none; font-size: var(--fs-19); }
+.ghost b { min-width: 0; font-size: var(--fs-15); font-weight: 600; line-height: 1.2; color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+/* a hint riding on the pill ("Subtask of Dad", "+ 3 subtasks") */
+.ghost small { flex: none; padding: 3px 8px; border-radius: 10px; background: var(--accent); color: var(--vellum-ink); font-size: var(--fs-12); font-weight: 600; line-height: 1.2; white-space: nowrap; }

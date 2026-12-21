@@ -1,0 +1,58 @@
+/* design/mocks/weather.html. Phones (<= 700 px): one column, the hour strip scrolls sideways. */
+.wx { display: grid; grid-template-columns: 420px 1fr; grid-template-rows: 1fr auto; gap: 20px; height: 100%; }
+
+.now { grid-row: span 2; padding: 28px; display: flex; flex-direction: column; background: linear-gradient(170deg, var(--rain-soft) 0%, var(--surface) 60%); }
+.where { font-size: var(--fs-16); font-weight: 600; color: var(--mute); display: flex; gap: 6px; align-items: center; }
+.where svg { width: 18px; height: 18px; }
+.big { display: flex; align-items: center; gap: 10px; margin: 18px 0 4px; }
+.big svg { width: 120px; height: 120px; }
+.big b { font-family: var(--display); font-size: 112px; font-weight: 400; letter-spacing: -.03em; line-height: 1; font-variant-numeric: lining-nums; }
+.cond { font-size: var(--fs-26); font-weight: 600; }
+.hl { font-size: var(--fs-18); color: var(--mute); font-weight: 600; margin-top: 4px; }
+.say { margin-top: 22px; padding: 16px 18px; border-radius: var(--r-m); background: var(--surface); box-shadow: var(--shadow); font-size: var(--fs-17); line-height: 1.45; color: var(--ink-2); }
+.say b { color: var(--ink); }
+.stats { margin-top: auto; display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+.stat { background: var(--surface); border-radius: var(--r-m); padding: 12px 14px; box-shadow: var(--shadow); }
+.stat small { font-size: var(--fs-12); font-weight: 600; color: var(--mute); text-transform: uppercase; letter-spacing: .06em; display: flex; gap: 5px; align-items: center; }
+.stat small svg { width: 14px; height: 14px; }
+.stat b { font-size: var(--fs-22); display: block; margin-top: 2px; }
+
+.hourly { padding: 22px 24px 18px; display: flex; flex-direction: column; }
+.hourly h2, .daily h2 { font-size: var(--fs-20); font-weight: 600; margin-bottom: 12px; }
+.hourly h2 { display: flex; justify-content: space-between; }
+.hourly h2 span { font-size: var(--fs-14); font-weight: 600; color: var(--mute); }
+.chart { position: relative; flex: 1; }
+.hrs { display: grid; grid-template-columns: repeat(12, 1fr); text-align: center; position: relative; height: 100%; }
+.hrs > div { display: flex; flex-direction: column; align-items: center; gap: 10px; font-size: var(--fs-14); font-weight: 600; color: var(--mute); }
+.hrs svg { width: 34px; height: 34px; }
+.hrs b { color: var(--ink); font-size: var(--fs-18); }
+.pop { font-size: var(--fs-12); color: var(--rain); font-weight: 600; height: 14px; }
+.hrs > .nowH { color: var(--ink); }
+.bw { margin-top: auto; height: 96px; display: flex; align-items: flex-end; }
+.bar { width: 22px; border-radius: 6px 6px 3px 3px; background: var(--rain-soft); }
+.hi { background: var(--rain); }
+
+.daily { padding: 20px 24px 14px; }
+.days { display: grid; grid-template-columns: repeat(7, 1fr); gap: 8px; }
+.d { text-align: center; padding: 10px 4px; border-radius: var(--r-m); font-weight: 600; font-size: var(--fs-15); }
+.today { background: var(--bg); }
+.d svg { width: 38px; height: 38px; margin: 6px auto; display: block; }
+.t { font-size: var(--fs-17); }
+.t span { color: var(--mute); font-weight: 600; }
+
+@media (max-width: 700px) {
+  .wx { display: flex; flex-direction: column; gap: 14px; height: auto; }
+  .now { padding: 20px; }
+  .big svg { width: 84px; height: 84px; }
+  .big b { font-size: 80px; }
+  .stats { margin-top: 16px; }
+  .stat { padding: 10px 10px; }
+  .stat b { font-size: var(--fs-18); white-space: nowrap; }
+  .chart { overflow-x: auto; }
+  .hrs { min-width: 640px; height: 250px; }
+  .days { gap: 2px; }
+  .d { font-size: var(--fs-12); padding: 8px 0; }
+  .d svg { width: 28px; height: 28px; }
+  .t { font-size: var(--fs-13); }
+  .daily { padding: 16px 12px 12px; }
+}

@@ -1,0 +1,80 @@
+/* Chores board (design/mocks/chores.css). Colours come from the column's personStyle (--c, --soft, --tx). */
+.wrap { display: grid; grid-template-rows: auto minmax(0, 1fr); gap: 14px; min-height: 0; }
+.toolbar { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.grow { flex: 1; }
+.when { font-size: var(--fs-20); font-weight: 600; margin-left: 6px; }
+.rewardsBtn svg { color: var(--warn); }
+.lbl { display: inline; }
+.tabs { display: none; }
+
+.board { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); grid-template-rows: minmax(0, 1fr); gap: 12px; min-height: 0; }
+.col { background: var(--surface); border-radius: var(--r-l); box-shadow: var(--shadow); padding: 14px 10px 10px; display: flex; flex-direction: column; gap: 6px; min-height: 0; overflow: hidden; position: relative; }
+.house { background: var(--surface-2); }
+.body { display: flex; flex-direction: column; gap: 6px; flex: 1; min-height: 0; overflow-x: hidden; overflow-y: auto; overscroll-behavior: contain; padding: 0 2px 2px; }
+.ch { display: flex; align-items: center; gap: 10px; padding: 0 4px 8px; }
+.who { flex: 1; min-width: 0; }
+.who b { font-size: var(--fs-18); display: block; }
+.who small { font-size: var(--fs-13); color: var(--mute); font-weight: 600; white-space: nowrap; }
+.houseAv { width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; font-size: var(--fs-22); background: var(--surface); box-shadow: inset 0 0 0 2px var(--line-2); flex: none; }
+.stars { display: inline-flex; flex: none; align-items: center; gap: 4px; padding: 5px 10px 5px 8px; border-radius: 999px; background: var(--warn-soft); color: var(--warn-tx); font-weight: 600; font-size: var(--fs-14); }
+.stars svg { width: 15px; height: 15px; color: var(--warn); }
+.bar { height: 7px; border-radius: 999px; background: var(--line); margin: 0 4px 6px; overflow: hidden; flex: none; }
+.bar i { display: block; height: 100%; background: var(--c); border-radius: 999px; }
+
+.sec { font-size: var(--fs-11); font-weight: 600; letter-spacing: .09em; text-transform: uppercase; color: var(--mute); padding: 6px 6px 0; display: flex; align-items: center; gap: 6px; }
+.secBtn { font-size: var(--fs-11); font-weight: 600; letter-spacing: .09em; text-transform: uppercase; color: var(--mute); padding: 6px 6px 0; display: flex; align-items: center; gap: 6px; width: 100%; min-height: var(--hit); text-align: left; }
+.flip { transform: rotate(180deg); }
+.part { display: flex; align-items: center; gap: 8px; width: 100%; min-height: var(--hit); padding: 8px 10px; border-radius: 12px; background: var(--surface-2); box-shadow: inset 0 0 0 1px var(--line); font-size: var(--fs-14); font-weight: 600; color: var(--ink-2); text-align: left; }
+.house .part { background: var(--surface); }
+.part .n { margin-left: auto; color: var(--mute); font-weight: 600; font-size: var(--fs-13); }
+.part.partDone { background: var(--soft); box-shadow: none; color: var(--tx); }
+.part.partDone .n { color: var(--tx); }
+.part svg { width: 16px; height: 16px; }
+.none { font-size: var(--fs-14); font-weight: 600; color: var(--mute); padding: 10px 6px; }
+
+.task { display: flex; align-items: center; gap: 9px; padding: 8px 8px 8px 7px; border-radius: var(--r-m); background: var(--surface-2); box-shadow: inset 0 0 0 1px var(--line); min-height: 56px; }
+.house .task { background: var(--surface); }
+.em { width: 38px; height: 38px; border-radius: 12px; display: grid; place-items: center; font-size: var(--fs-21); background: var(--soft); flex: none; }
+.tx { flex: 1; min-width: 0; align-self: stretch; display: flex; flex-direction: column; justify-content: center; text-align: left; padding: 2px 0; }
+.tx b { font-size: var(--fs-15); font-weight: 600; display: block; line-height: 1.2; overflow-wrap: anywhere; }
+.tx small { font-size: var(--fs-12); font-weight: 600; color: var(--mute); display: block; margin-top: 1px; }
+.s { color: var(--warn-tx); display: inline-flex; align-items: center; gap: 2px; }
+.s svg { width: 11px; height: 11px; color: var(--warn); }
+.task.done { background: var(--soft); box-shadow: none; }
+.task.done .em { background: rgba(247, 244, 236, .7); }
+.task.done .tx b { text-decoration: line-through; color: var(--tx); opacity: .7; }
+.task.late { box-shadow: inset 0 0 0 1px var(--bad-line); background: var(--bad-soft); }
+.lt { color: var(--bad); font-weight: 600; }
+
+.pick { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; padding: 2px 8px 6px; font-size: var(--fs-13); font-weight: 600; color: var(--mute); }
+.pickBtn { border-radius: 50%; padding: 4px; }
+.pickBtn:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+
+.party { margin-top: auto; text-align: center; padding: 16px 10px 14px; border-radius: var(--r-m); background: var(--soft); color: var(--tx); font-weight: 600; font-size: var(--fs-16); }
+.big { font-size: var(--fs-34); display: block; line-height: 1.1; }
+.party small { display: block; font-weight: 600; font-size: var(--fs-13); margin-top: 2px; opacity: .85; }
+
+/* a tablet held upright: five columns would be slivers, so each keeps a readable width and the board scrolls sideways */
+@media (min-width: 701px) and (max-width: 900px) {
+  .board { grid-template-columns: repeat(5, minmax(210px, 1fr)); overflow-x: auto; }
+}
+
+@media (max-width: 700px) {
+  .wrap { display: flex; flex-direction: column; gap: 12px; height: auto; }
+  /* the person strip always fits (360 px and up): names share the width and ellipsize, Household is the house icon alone
+     (its name stays for screen readers), so nothing scrolls sideways */
+  .tabs { display: flex; gap: 4px; padding: 2px 0; }
+  .tabs .tab { flex: 1 1 auto; min-width: 0; padding: 0 7px; font-size: var(--fs-14); }
+  .tabs .tabIcon { flex: none; min-width: var(--hit); padding: 0 8px; } /* a full target: a smaller one would grow a hit area past the strip and make it scroll */
+  .nm { display: block; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .nmHidden { position: absolute; left: 0; top: 0; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  .tabs .fd-chip svg { width: 18px; height: 18px; }
+  .board { display: flex; gap: 12px; overflow-x: auto; scroll-snap-type: x mandatory; margin: 0 -14px; padding: 0 14px 6px; scrollbar-width: none; align-items: flex-start; position: relative; }
+  .board::-webkit-scrollbar { display: none; }
+  .col { flex: 0 0 84%; scroll-snap-align: center; overflow: visible; }
+  /* one person per screen: the task lists of the columns two or more screens away are not laid out or painted until they scroll
+     into view (the first open of the board was one long frame). Headers (name, progress, stars) always render; the columns do not
+     share a height (align-items: flex-start), so a list filling in as it arrives shifts nothing. */
+  .body { flex: none; overflow: visible; content-visibility: auto; }
+  .task { min-height: 60px; }
+}

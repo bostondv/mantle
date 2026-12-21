@@ -1,0 +1,4 @@
+<resources>
+    <!-- Kiln Terracotta (#AB4929), the ground of the launcher icon (design/brand/mantle/mantle-app-icon-terracotta.svg). -->
+    <color name="ic_launcher_background">#AB4929</color>
+</resources>

@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- mantle monogram (Kiln Terracotta #AB4929, design/brand/mantle/mantle-monogram-terracotta.svg), cropped to the mark. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="96dp"
+    android:height="55.7dp"
+    android:viewportWidth="212"
+    android:viewportHeight="123">
+  <group
+      android:translateX="-22"
+      android:translateY="-64.5">
+    <path
+        android:fillColor="#AB4929"
+        android:pathData="M22 67.85 H89.92 V86.38 C98.16 71.97 110.5 64.77 125.94 64.77 C141.38 64.77 151.67 71.97 157.84 85.35 C166.08 71.97 178.43 64.77 193.86 64.77 C216.5 64.77 229.88 80.2 229.88 109.02 C229.88 135.78 230.91 164.59 234 187.23 H200.04 C202.1 164.59 203.13 137.83 203.13 111.08 C203.13 90.5 195.92 81.23 183.57 81.23 C171.22 81.23 161.96 91.52 161.96 111.08 C161.96 137.83 162.99 164.59 165.05 187.23 H131.09 C133.15 164.59 134.17 137.83 134.17 111.08 C134.17 90.5 126.97 81.23 114.62 81.23 C102.27 81.23 90.95 91.52 90.95 111.08 C90.95 137.83 91.98 164.59 94.04 187.23 H59.05 C62.14 164.59 63.17 137.83 63.17 109.02 C63.17 87.41 50.82 81.23 30.23 81.23 L22 73 Z" />
+  </group>
+</vector>

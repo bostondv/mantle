@@ -1,0 +1,26 @@
+.week { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 10px; flex: 1; min-height: 0; }
+.day {
+  background: var(--surface); border-radius: var(--r-l); box-shadow: var(--shadow); padding: 12px 10px;
+  display: flex; flex-direction: column; gap: 6px; min-height: 0; min-width: 0; overflow-x: hidden; overflow-y: auto;
+}
+.weekend { background: var(--surface-2); }
+.dh { display: flex; align-items: center; gap: 8px; padding: 2px 4px 8px; }
+.dh span { font-size: var(--fs-14); font-weight: 600; color: var(--mute); text-transform: uppercase; letter-spacing: .06em; }
+.dh b {
+  font-size: var(--fs-22); font-weight: 600; width: 38px; height: 38px; flex: none; display: grid; place-items: center; border-radius: 50%;
+}
+.more { display: flex; align-items: center; justify-content: center; min-height: 48px; flex: none; border-radius: var(--r-s); font-size: var(--fs-14); font-weight: 600; color: var(--mute); text-decoration: none; }
+.today .dh b { background: var(--accent); color: var(--vellum-ink); }
+.today .dh span { color: var(--accent); }
+
+@media (max-width: 700px) {
+  .week { display: flex; flex-direction: column; gap: 10px; flex: none; }
+  .day { overflow: visible; padding: 12px; }
+  .dh { padding: 0 2px 4px; }
+}
+
+/* portrait tablet: the column head stacks the weekday over the date so "WED" isn't clipped */
+@media (min-width: 701px) and (max-width: 1000px) {
+  .dh { flex-direction: column-reverse; gap: 2px; padding: 2px 0 8px; }
+  .dh span { font-size: var(--fs-12); }
+}

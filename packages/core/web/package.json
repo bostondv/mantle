@@ -1,0 +1,15 @@
+{
+  "name": "@fd/web",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "scripts": {
+    "icons": "node scripts/icons.mjs"
+  },
+  "dependencies": {
+    "@fd/shared": "*",
+    "@fd/ui": "*",
+    "@preact/signals": "^2.11.3",
+    "preact": "^11.0.1"
+  }
+}

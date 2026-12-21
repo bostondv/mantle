@@ -1,0 +1,567 @@
+{
+  "shape": "Each entry in \"captions\" is { file, match_contains, draft }. The mock RecipeExtractor picks the entry whose match_contains (case-insensitive) occurs in the pasted caption, or whose file text equals it, and returns draft. draft shape: { title: string, servings: number|null, prep_minutes: number|null, cook_minutes: number|null, tags: string[], ingredients: [{ raw, qty: number|null, unit: string|null, item: string|null, note: string|null, grp: string|null, flag?: \"guessed\"|\"missing\"|\"unparsed\" }], steps: string[], source_url?: string, source_site?: string }. flag \"guessed\" = amount inferred by the model, \"missing\" = no amount given in the caption, \"unparsed\" = could not split the line.",
+  "captions": [
+    {
+      "file": "instagram-tuscan-chicken.txt",
+      "match_contains": "Creamy Tuscan garlic chicken",
+      "draft": {
+        "title": "Creamy Tuscan garlic chicken",
+        "servings": 4,
+        "prep_minutes": 10,
+        "cook_minutes": 20,
+        "tags": [
+          "Weeknight",
+          "One pan",
+          "Chicken"
+        ],
+        "ingredients": [
+          {
+            "raw": "4 chicken breasts, sliced thin",
+            "qty": 4,
+            "unit": null,
+            "item": "chicken breasts",
+            "note": "sliced thin",
+            "grp": null
+          },
+          {
+            "raw": "2 tbsp olive oil",
+            "qty": 2,
+            "unit": "tbsp",
+            "item": "olive oil",
+            "note": null,
+            "grp": null
+          },
+          {
+            "raw": "4 cloves garlic, minced",
+            "qty": 4,
+            "unit": null,
+            "item": "garlic cloves",
+            "note": "minced",
+            "grp": null
+          },
+          {
+            "raw": "1 cup heavy cream",
+            "qty": 1,
+            "unit": "cup",
+            "item": "heavy cream",
+            "note": null,
+            "grp": null
+          },
+          {
+            "raw": "1/2 cup chicken broth",
+            "qty": 0.5,
+            "unit": "cup",
+            "item": "chicken broth",
+            "note": null,
+            "grp": null
+          },
+          {
+            "raw": "1/2 cup sun-dried tomatoes, chopped",
+            "qty": 0.5,
+            "unit": "cup",
+            "item": "sun-dried tomatoes",
+            "note": "chopped",
+            "grp": null
+          },
+          {
+            "raw": "2 cups baby spinach",
+            "qty": 2,
+            "unit": "cups",
+            "item": "baby spinach",
+            "note": null,
+            "grp": null
+          },
+          {
+            "raw": "1/2 cup grated parmesan",
+            "qty": 0.5,
+            "unit": "cup",
+            "item": "parmesan",
+            "note": "grated",
+            "grp": null
+          },
+          {
+            "raw": "1 tsp Italian seasoning",
+            "qty": 1,
+            "unit": "tsp",
+            "item": "italian seasoning",
+            "note": null,
+            "grp": null
+          },
+          {
+            "raw": "salt",
+            "qty": null,
+            "unit": null,
+            "item": "salt",
+            "note": null,
+            "grp": null,
+            "flag": "missing"
+          },
+          {
+            "raw": "pepper",
+            "qty": null,
+            "unit": null,
+            "item": "black pepper",
+            "note": null,
+            "grp": null,
+            "flag": "missing"
+          },
+          {
+            "raw": "pasta or rice, to serve",
+            "qty": null,
+            "unit": null,
+            "item": "pasta or rice",
+            "note": "to serve",
+            "grp": null,
+            "flag": "missing"
+          }
+        ],
+        "steps": [
+          "Season the chicken and sear in the olive oil, 5 minutes per side. Set aside.",
+          "In the same pan, cook the garlic for 30 seconds, then add the cream, broth, parmesan and Italian seasoning. Simmer 5 minutes until thick.",
+          "Add the sun-dried tomatoes and spinach until the spinach wilts.",
+          "Return the chicken to the pan and spoon the sauce over.",
+          "Serve over pasta or rice."
+        ]
+      }
+    },
+    {
+      "file": "tiktok-smashed-potatoes.txt",
+      "match_contains": "crispy smashed potatoes",
+      "draft": {
+        "title": "Crispy smashed potatoes",
+        "servings": null,
+        "prep_minutes": null,
+        "cook_minutes": null,
+        "tags": [
+          "Side dish",
+          "Quick"
+        ],
+        "ingredients": [
+          {
+            "raw": "baby potatoes",
+            "qty": null,
+            "unit": null,
+            "item": "baby potatoes",
+            "note": null,
+            "grp": null,
+            "flag": "missing"
+          },
+          {
+            "raw": "olive oil",
+            "qty": null,
+            "unit": null,
+            "item": "olive oil",
+            "note": null,
+            "grp": null,
+            "flag": "missing"
+          },
+          {
+            "raw": "salt",
+            "qty": null,
+            "unit": null,
+            "item": "salt",
+            "note": null,
+            "grp": null,
+            "flag": "missing"
+          },
+          {
+            "raw": "pepper",
+            "qty": null,
+            "unit": null,
+            "item": "black pepper",
+            "note": null,
+            "grp": null,
+            "flag": "missing"
+          },
+          {
+            "raw": "garlic powder",
+            "qty": null,
+            "unit": null,
+            "item": "garlic powder",
+            "note": null,
+            "grp": null,
+            "flag": "missing"
+          },
+          {
+            "raw": "a handful of parmesan",
+            "qty": 0.25,
+            "unit": "cup",
+            "item": "parmesan",
+            "note": "a handful",
+            "grp": null,
+            "flag": "guessed"
+          },
+          {
+            "raw": "sour cream",
+            "qty": null,
+            "unit": null,
+            "item": "sour cream",
+            "note": "for dipping",
+            "grp": null,
+            "flag": "missing"
+          },
+          {
+            "raw": "chives",
+            "qty": null,
+            "unit": null,
+            "item": "chives",
+            "note": "for dipping",
+            "grp": null,
+            "flag": "missing"
+          }
+        ],
+        "steps": [
+          "Boil the baby potatoes until soft.",
+          "Smash them flat on a tray.",
+          "Drizzle with olive oil and season with salt, pepper and garlic powder. Top with parmesan.",
+          "Bake at 450\u00b0F until very crispy.",
+          "Dip in sour cream and chives."
+        ]
+      }
+    },
+    {
+      "file": "youtube-description-lemon-chicken.txt",
+      "match_contains": "Sheet pan lemon chicken",
+      "draft": {
+        "title": "Sheet pan lemon chicken",
+        "servings": 4,
+        "prep_minutes": 10,
+        "cook_minutes": 35,
+        "tags": [
+          "Weeknight",
+          "One pan",
+          "Chicken"
+        ],
+        "ingredients": [
+          {
+            "raw": "chicken thighs",
+            "qty": null,
+            "unit": null,
+            "item": "chicken thighs",
+            "note": null,
+            "grp": null,
+            "flag": "missing"
+          },
+          {
+            "raw": "lemon",
+            "qty": null,
+            "unit": null,
+            "item": "lemon",
+            "note": null,
+            "grp": null,
+            "flag": "missing"
+          },
+          {
+            "raw": "garlic",
+            "qty": null,
+            "unit": null,
+            "item": "garlic",
+            "note": null,
+            "grp": null,
+            "flag": "missing"
+          },
+          {
+            "raw": "olive oil",
+            "qty": null,
+            "unit": null,
+            "item": "olive oil",
+            "note": null,
+            "grp": null,
+            "flag": "missing"
+          },
+          {
+            "raw": "dried oregano",
+            "qty": null,
+            "unit": null,
+            "item": "dried oregano",
+            "note": null,
+            "grp": null,
+            "flag": "missing"
+          },
+          {
+            "raw": "paprika",
+            "qty": null,
+            "unit": null,
+            "item": "paprika",
+            "note": null,
+            "grp": null,
+            "flag": "missing"
+          },
+          {
+            "raw": "salt",
+            "qty": null,
+            "unit": null,
+            "item": "salt",
+            "note": null,
+            "grp": null,
+            "flag": "missing"
+          },
+          {
+            "raw": "black pepper",
+            "qty": null,
+            "unit": null,
+            "item": "black pepper",
+            "note": null,
+            "grp": null,
+            "flag": "missing"
+          },
+          {
+            "raw": "honey",
+            "qty": null,
+            "unit": null,
+            "item": "honey",
+            "note": null,
+            "grp": null,
+            "flag": "missing"
+          }
+        ],
+        "steps": [
+          "Heat the oven to 220 degrees.",
+          "Toss everything on one sheet pan and roast for 35 minutes until the chicken is cooked through."
+        ]
+      }
+    },
+    {
+      "file": "youtube-transcript-lemon-chicken.txt",
+      "match_contains": "two tablespoons of honey",
+      "draft": {
+        "title": "Lemon honey chicken traybake",
+        "servings": 4,
+        "prep_minutes": 15,
+        "cook_minutes": 35,
+        "tags": [
+          "Weeknight",
+          "One pan",
+          "Chicken"
+        ],
+        "ingredients": [
+          {
+            "raw": "8 bone-in chicken thighs",
+            "qty": 8,
+            "unit": null,
+            "item": "chicken thighs",
+            "note": "bone-in",
+            "grp": null
+          },
+          {
+            "raw": "2 tbsp honey",
+            "qty": 2,
+            "unit": "tbsp",
+            "item": "honey",
+            "note": null,
+            "grp": null
+          },
+          {
+            "raw": "2 tbsp olive oil",
+            "qty": 2,
+            "unit": "tbsp",
+            "item": "olive oil",
+            "note": null,
+            "grp": null
+          },
+          {
+            "raw": "1 tsp smoked paprika",
+            "qty": 1,
+            "unit": "tsp",
+            "item": "smoked paprika",
+            "note": null,
+            "grp": null
+          },
+          {
+            "raw": "1 lemon, zested and juiced",
+            "qty": 1,
+            "unit": null,
+            "item": "lemon",
+            "note": "zested and juiced",
+            "grp": null
+          },
+          {
+            "raw": "3 cloves garlic, minced",
+            "qty": 3,
+            "unit": null,
+            "item": "garlic cloves",
+            "note": "minced",
+            "grp": null
+          },
+          {
+            "raw": "1 tsp dried oregano",
+            "qty": 1,
+            "unit": "tsp",
+            "item": "dried oregano",
+            "note": null,
+            "grp": null
+          },
+          {
+            "raw": "1/2 tsp chili flakes",
+            "qty": 0.5,
+            "unit": "tsp",
+            "item": "chili flakes",
+            "note": null,
+            "grp": null
+          },
+          {
+            "raw": "1 lb baby potatoes",
+            "qty": 1,
+            "unit": "lb",
+            "item": "baby potatoes",
+            "note": null,
+            "grp": null
+          },
+          {
+            "raw": "1 red onion, cut in wedges",
+            "qty": 1,
+            "unit": null,
+            "item": "red onion",
+            "note": "cut in wedges",
+            "grp": null
+          },
+          {
+            "raw": "1 cup chicken stock",
+            "qty": 1,
+            "unit": "cup",
+            "item": "chicken stock",
+            "note": null,
+            "grp": null
+          },
+          {
+            "raw": "Salt",
+            "qty": null,
+            "unit": null,
+            "item": "salt",
+            "note": null,
+            "grp": null,
+            "flag": "missing"
+          },
+          {
+            "raw": "Black pepper",
+            "qty": null,
+            "unit": null,
+            "item": "black pepper",
+            "note": null,
+            "grp": null,
+            "flag": "missing"
+          },
+          {
+            "raw": "Fresh parsley",
+            "qty": null,
+            "unit": null,
+            "item": "parsley",
+            "note": null,
+            "grp": null,
+            "flag": "missing"
+          }
+        ],
+        "steps": [
+          "Season the chicken thighs with salt and black pepper.",
+          "Whisk the honey, olive oil, paprika, lemon zest and juice, garlic, oregano and chili flakes, then toss it with the chicken.",
+          "Arrange the chicken and potatoes and onion wedges on a tray with the stock, and roast at 220 degrees for 35 minutes.",
+          "Finish with chopped parsley."
+        ]
+      }
+    },
+    {
+      "file": "blog-gnocchi-page-text.txt",
+      "match_contains": "Crispy Skillet Gnocchi with Sausage",
+      "draft": {
+        "title": "Crispy Skillet Gnocchi with Sausage",
+        "servings": 4,
+        "prep_minutes": null,
+        "cook_minutes": null,
+        "tags": [
+          "Weeknight",
+          "One pan"
+        ],
+        "ingredients": [
+          {
+            "raw": "500 g potato gnocchi",
+            "qty": 500,
+            "unit": "g",
+            "item": "potato gnocchi",
+            "note": null,
+            "grp": null
+          },
+          {
+            "raw": "3 Italian sausages, casings removed",
+            "qty": 3,
+            "unit": null,
+            "item": "italian sausages",
+            "note": "casings removed",
+            "grp": null
+          },
+          {
+            "raw": "2 cups baby spinach",
+            "qty": 2,
+            "unit": "cup",
+            "item": "baby spinach",
+            "note": null,
+            "grp": null
+          },
+          {
+            "raw": "1 tbsp olive oil",
+            "qty": 1,
+            "unit": "tbsp",
+            "item": "olive oil",
+            "note": null,
+            "grp": null
+          },
+          {
+            "raw": "1/2 cup grated parmesan",
+            "qty": 0.5,
+            "unit": "cup",
+            "item": "parmesan",
+            "note": "grated",
+            "grp": null
+          }
+        ],
+        "steps": [
+          "Brown the sausage in the oil, then push it aside.",
+          "Add the gnocchi and cook until crisp and golden, about 8 minutes.",
+          "Stir in the spinach until wilted and finish with the parmesan."
+        ]
+      }
+    },
+    {
+      "file": "pasted-message-soup.txt",
+      "match_contains": "Grandma's lentil soup",
+      "draft": {
+        "title": "Grandma's lentil soup",
+        "servings": 6,
+        "prep_minutes": null,
+        "cook_minutes": null,
+        "tags": [
+          "Soup"
+        ],
+        "ingredients": [
+          {
+            "raw": "1 cup red lentils",
+            "qty": 1,
+            "unit": "cup",
+            "item": "red lentils",
+            "note": null,
+            "grp": null
+          },
+          {
+            "raw": "1 onion, diced",
+            "qty": 1,
+            "unit": null,
+            "item": "onion",
+            "note": "diced",
+            "grp": null
+          },
+          {
+            "raw": "4 cups stock",
+            "qty": 4,
+            "unit": "cup",
+            "item": "stock",
+            "note": null,
+            "grp": null
+          }
+        ],
+        "steps": [
+          "Simmer everything for 25 minutes.",
+          "Blend and season."
+        ]
+      }
+    }
+  ]
+}

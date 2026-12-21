@@ -1,0 +1,159 @@
+/* The document scrolls (html/body are the scroll container). Phone: the top bar is sticky, the tab bar fixed at the
+   bottom. Wide: the rail is fixed on the left and the content is offset by its width. Bare screens are a fixed viewport.
+   The chrome is the mantle system: the Plaster Shelf rail, the limestone canvas, the vellum tab bar (DESIGN.md "Shell"). */
+.app { min-height: 100%; background: var(--bg); color: var(--ink); font-family: var(--font); }
+.main { min-width: 0; }
+.content { min-width: 0; padding: 16px 24px 20px 22px; position: relative; overflow-x: clip; }
+.bare { position: fixed; inset: 0; overflow: hidden; }
+.bare .main { height: 100%; display: flex; flex-direction: column; }
+.bare .content { flex: 1; min-height: 0; padding: 0; overflow: hidden; }
+@media (min-width: 701px) { .main { margin-left: var(--rail-w); } .bare .main { margin-left: 0; } }
+/* fill screens (usePageHeader({ fill: true })), wide only: the main column is the viewport tall, the top bar keeps its height and the
+   content is a flex column whose one child takes the rest and shrinks below its content (the screen scrolls inside). */
+@media (min-width: 701px) {
+  .app[data-fill] .main { height: 100vh; display: flex; flex-direction: column; }
+  .app[data-fill] .content { flex: 1 1 0; min-height: 0; display: flex; flex-direction: column; overflow-y: auto; }
+  .app[data-fill] .content > * { flex: 1 1 0; min-height: 0; }
+}
+
+/* ---- rail: the Plaster Shelf, 96 px. The active item is a vellum container with a terracotta icon. */
+.rail {
+  position: fixed; top: 0; bottom: 0; left: 0; z-index: 30; width: var(--rail-w); flex: none; display: flex; flex-direction: column; align-items: center; gap: 2px;
+  padding: 14px 0 12px; overflow-y: auto; scrollbar-width: none; background: var(--rail-bg); box-shadow: inset -1px 0 0 rgba(30, 27, 24, .065);
+}
+.rail::-webkit-scrollbar { display: none; }
+.brand {
+  width: 50px; height: 50px; border-radius: 12px; margin-bottom: 8px; flex: none; display: grid; place-items: center; color: var(--accent);
+  background: var(--surface); box-shadow: var(--shadow), inset 0 0 0 1px var(--line); transition: transform .16s var(--sheet-ease), box-shadow .16s;
+}
+.brand:hover { transform: translateY(-1px); box-shadow: var(--shadow-lift), inset 0 0 0 1px var(--line); }
+.brand svg { width: 32px; height: 32px; }
+.nav {
+  width: 78px; padding: 6px 0 6px; border: 1px solid transparent; border-radius: 12px; display: flex; flex-direction: column; align-items: center; gap: 3px;
+  color: var(--mute); font: 500 var(--fs-12) var(--font); text-decoration: none; cursor: pointer; flex: none;
+  transition: background-color .16s var(--sheet-ease), color .16s var(--sheet-ease), border-color .16s var(--sheet-ease);
+}
+.nav svg { width: 22px; height: 22px; }
+.nav:hover { background: var(--surface-2); color: var(--ink); }
+.on { background: var(--surface); color: var(--ink); font-weight: 600; border-color: var(--line); box-shadow: var(--shadow); }
+.rail .on svg { color: var(--accent); }
+.spacer { flex: 1; min-height: 8px; }
+.addBtn {
+  width: 66px; height: 64px; border-radius: var(--r-fab); margin: 4px 0 6px; flex: none;
+  background: var(--accent); color: var(--vellum-ink); box-shadow: var(--shadow-brand);
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; font: 600 var(--fs-12) var(--font); letter-spacing: .01em; cursor: pointer;
+  transition: background-color .16s var(--sheet-ease), transform .12s;
+}
+.addBtn:hover { background: var(--accent-deep); }
+.addBtn:active { transform: scale(.96); }
+.addBtn svg { width: 24px; height: 24px; }
+
+/* ---- top bar: 70 px on wide, a 1 px hairline under it. The date is Baskervville; the wordmark sits beside it on Today. */
+.topbar { position: sticky; top: 0; z-index: 20; background: var(--bg); display: flex; align-items: center; gap: 16px; height: 70px; flex: none; padding: 0 26px 0 22px; border-bottom: 1px solid rgba(30, 27, 24, .06); }
+.topbar h1 { font-family: var(--display); font-weight: 400; font-size: var(--fs-27); letter-spacing: -.01em; line-height: 1.1; color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; display: block; }
+.topbar h1 svg { display: block; }
+.topbar h1 small { font-family: var(--font); font-weight: 500; color: var(--mute); font-size: var(--fs-16); margin-left: 10px; }
+.sep { width: 1px; height: 20px; background: var(--line-2); flex: none; }
+.mark { color: var(--mute); opacity: .92; flex: none; display: block; }
+.grow { flex: 1; }
+.wxChip {
+  display: flex; align-items: center; gap: 10px; padding: 8px 16px 8px 12px; min-height: 48px; flex: none;
+  background: var(--surface); border-radius: 999px; box-shadow: var(--shadow), inset 0 0 0 1px var(--line); font-weight: 600; font-size: var(--fs-20); color: inherit; text-decoration: none;
+}
+/* narrow wide screens (tablet portrait): the weather chip yields so a title next to several actions keeps room */
+@media (min-width: 701px) and (max-width: 1000px) { .wxChip { display: none; } }
+.wxChip svg { width: 28px; height: 28px; }
+.wxChip span { font-weight: 500; color: var(--mute); font-size: var(--fs-15); }
+/* the wall clock: tabular figures, a terracotta dot for "live" */
+.clock { display: inline-flex; align-items: baseline; gap: 5px; font-size: var(--fs-23); font-weight: 500; letter-spacing: -.015em; font-variant-numeric: tabular-nums; white-space: nowrap; color: var(--ink); }
+.clock span { font-size: var(--fs-13-5); color: var(--mute); margin-left: 0; font-weight: 500; letter-spacing: .03em; }
+.clockDot { width: 7px; height: 7px; border-radius: 50%; background: var(--accent); align-self: center; margin-right: 4px; }
+.tabbar { display: none; }
+
+/* ---- loading and errors */
+.loading { padding: 8px 6px; display: grid; gap: 14px; opacity: 0; animation: show .2s .15s forwards; }
+@keyframes show { to { opacity: 1; } }
+.busy { position: fixed; left: 0; right: 0; top: 0; height: 3px; z-index: 100; overflow: hidden; background: var(--line); }
+.busy::after { content: ''; position: absolute; inset: 0; background: var(--accent); transform: translateX(-100%); animation: busy 1s infinite ease-in-out; }
+@keyframes busy { to { transform: translateX(100%); } }
+
+/* ---- add menu */
+.tiles { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.tile {
+  display: flex; align-items: center; gap: 12px; padding: 14px; min-height: 64px; border-radius: var(--r-l); text-align: left;
+  background: var(--surface-2); box-shadow: inset 0 0 0 1px var(--line); color: inherit; cursor: pointer; font-family: var(--font);
+}
+.tile .ic { width: 50px; height: 50px; border-radius: var(--r-m); display: grid; place-items: center; flex: none; color: var(--accent); background: var(--surface); box-shadow: inset 0 0 0 1px var(--line); }
+.tile .ic svg { width: 26px; height: 26px; }
+.tile b { font-size: var(--fs-17); display: block; font-weight: 600; }
+.tile small { font-size: var(--fs-12); color: var(--mute); font-weight: 500; display: block; }
+.ctx { margin-top: 12px; padding: 10px 12px; border-radius: var(--r-m); background: var(--bg); font-size: var(--fs-13); font-weight: 500; color: var(--ink-2); }
+.qr { display: flex; flex-direction: column; align-items: center; gap: 14px; text-align: center; padding: 6px 0; }
+.qr img { width: 220px; height: 220px; background: var(--surface); border-radius: var(--r-m); box-shadow: inset 0 0 0 1px var(--line-2); padding: 6px; }
+.qr p { font-size: var(--fs-15); font-weight: 500; color: var(--ink-2); line-height: 1.4; max-width: 30ch; }
+
+/* ---- not found */
+.nf { display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 60%; }
+
+@media (max-width: 700px) {
+  .content { padding: 4px 14px calc(24px + var(--tabbar-h) + var(--tabbar-off)); }
+  /* standalone on iPhone: the page draws under the status bar, so the header clears it (0 in a browser tab) */
+  .topbar { height: auto; min-height: 60px; padding: calc(10px + env(safe-area-inset-top)) 14px 8px; gap: 10px; }
+  .topbar h1 { font-size: var(--fs-26); }
+  .topbar h1 small { display: none; }
+  /* the home header: the wordmark is the title (22 px tall, as rendered); the h1 keeps the screen's name for screen readers */
+  .srTitle { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  .brandMark { display: block; flex: none; }
+  /* Collapsing bar: the bar's background is a layer so it can fade; collapsed, only the leading button stays, as a floating chip. */
+  .topbar { background: transparent; isolation: isolate; }
+  .topbar::before { content: ''; position: absolute; inset: 0; z-index: -1; background: var(--bg); transition: opacity .2s ease; }
+  .topbar > h1, .topbar > .brandMark, .topbar > .phoneActs { transition: opacity .2s ease, transform .2s ease; }
+  .topbar > :first-child { transition: transform .2s ease, box-shadow .2s ease, background-color .2s ease; }
+  .topbar[data-collapsed] { pointer-events: none; }
+  .topbar[data-collapsed]::before { opacity: 0; }
+  .topbar[data-collapsed] > h1, .topbar[data-collapsed] > .brandMark { opacity: 0; transform: translateY(-8px); }
+  .topbar[data-collapsed] > .phoneActs { opacity: 0; transform: translateY(-8px); pointer-events: none; }
+  .topbar[data-collapsed] > :first-child {
+    pointer-events: auto; background: var(--surface); box-shadow: var(--shadow-brand);
+    transform: translateY(calc(max(10px, env(safe-area-inset-top) + 6px) - 10px - env(safe-area-inset-top)));
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .topbar::before, .topbar > h1, .topbar > .brandMark, .topbar > .phoneActs, .topbar > :first-child { transition: none; }
+  }
+  /* trailing actions (PageHeader.phoneActions), and the home weather pill */
+  .phoneActs { display: flex; align-items: center; gap: 6px; flex: none; }
+  .act { position: relative; display: block; }
+  .actDot { position: absolute; top: 4px; right: 4px; width: 10px; height: 10px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 0 2px var(--surface); pointer-events: none; }
+  .wxPill {
+    display: inline-flex; align-items: center; gap: 6px; min-height: 40px; padding: 0 12px 0 10px; border-radius: 999px; flex: none;
+    background: var(--surface); box-shadow: inset 0 0 0 1px var(--line); font-size: var(--fs-14); font-weight: 600; color: var(--ink); font-variant-numeric: tabular-nums; text-decoration: none;
+  }
+  .wxPill svg { width: 18px; height: 18px; }
+  /* the floating tab bar: a vellum pill inset from the edges, a terracotta + in the middle, the active tab in terracotta wash */
+  .tabbar {
+    display: grid; position: fixed; left: 14px; right: 14px; bottom: var(--tabbar-off); z-index: 25; grid-template-columns: repeat(5, 1fr); align-items: center; gap: 2px; height: var(--tabbar-h);
+    padding: 6px; border-radius: 32px; background: var(--surface); border: 1px solid var(--line-2);
+    box-shadow: var(--shadow-lift);
+  }
+  .tabbar a, .tabbar button { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; font: 600 var(--fs-11) var(--font); color: var(--mute); text-decoration: none; height: 100%; border-radius: 26px; padding: 0; }
+  .tabbar svg { width: 21px; height: 21px; }
+  .tabbar .on { background: var(--brand-soft); box-shadow: none; color: var(--accent-deep); }
+  .tabbar .tabAdd { width: 50px; height: 50px; justify-self: center; border-radius: 50%; background: var(--accent); color: var(--vellum-ink); box-shadow: var(--shadow-brand); }
+  .tabbar .tabAdd svg { width: 24px; height: 24px; }
+  .tiles { gap: 8px; }
+  .tile { padding: 10px; gap: 8px; }
+  .tile .ic { width: 40px; height: 40px; }
+  .tile .ic svg { width: 22px; height: 22px; }
+  .tile b { font-size: var(--fs-14); }
+  .tile small { font-size: var(--fs-11); }
+  .ctx { display: none; }
+}
+
+/* ---- offline banner */
+.offline {
+  position: fixed; z-index: 90; left: 50%; top: calc(env(safe-area-inset-top, 0px) + 8px); transform: translateX(-50%);
+  display: flex; align-items: center; gap: 8px; max-width: calc(100% - 32px); padding: 8px 14px; border-radius: 999px;
+  background: var(--soot); color: var(--vellum-ink); font-weight: 600; font-size: var(--fs-14); line-height: 1.2; text-align: center;
+  box-shadow: var(--shadow); pointer-events: none;
+}
+.offline svg { width: 18px; height: 18px; flex: none; }
