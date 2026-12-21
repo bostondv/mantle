@@ -1,6 +1,6 @@
 # Mantle
 
-Private family dashboard (calendar, chores, lists, meals, photos) as one web app for phones, tablets, and wall frames, built on Cloudflare Workers.
+Family dashboard (calendar, chores, lists, meals, photos) as one web app for phones, tablets, and wall frames, built on Cloudflare Workers.
 
 - Self-hosted entry: `apps/self/`
 - Wall frame Android kiosk app: [`apps/frame/README.md`](apps/frame/README.md)
