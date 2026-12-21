@@ -30,8 +30,4 @@ You provide your Contributions as is, without warranties, and you do not have to
 
 ## How to sign
 
-Post this sentence as a comment on your pull request:
-
-> I have read the CLA and I agree to it.
-
-We record your GitHub account, the date, the comment and the version of this document in the `signatures` branch. One signature covers your later pull requests until this document changes.
+[CLA Assistant](https://cla-assistant.io) checks every pull request. Open the link it posts on yours, sign in with GitHub and agree. It records your GitHub account, the date and the version of this document. One signature covers your later pull requests until this document changes.
