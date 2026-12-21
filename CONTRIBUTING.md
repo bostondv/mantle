@@ -18,3 +18,4 @@ npm run ci
 ## Security
 
 Do not open an issue for a vulnerability. See [`SECURITY.md`](SECURITY.md).
+
