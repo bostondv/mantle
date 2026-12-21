@@ -15,7 +15,7 @@
   "scripts": {
     "build:self": "npm run icons -w @fd/web && vite build --config apps/self/vite.config.ts && rm -f apps/self/dist/*/.dev.vars",
     "test": "vitest run --config packages/core/worker/vitest.config.ts",
-    "test:scripts": "tsx --test scripts/seed.test.ts scripts/setup.test.ts scripts/lib/layout.test.ts",
+    "test:scripts": "tsx --test scripts/seed.test.ts scripts/setup.test.ts scripts/lib/layout.test.ts scripts/cla.test.ts",
     "typecheck": "tsc -b tsconfig.self.json && tsc -p packages/core/worker/test && tsc -p scripts && tsc -p e2e",
     "lint": "eslint .",
     "check:boundary": "tsx scripts/check-boundary.ts",

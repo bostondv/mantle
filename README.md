@@ -6,6 +6,10 @@ Family dashboard (calendar, chores, lists, meals, photos) as one web app for pho
 - Wall frame Android kiosk app: [`apps/frame/README.md`](apps/frame/README.md)
 - iOS recipe-import Shortcut: [`docs/ios-shortcut.md`](docs/ios-shortcut.md)
 
+## Contributing
+
+See [`CONTRIBUTING.md`](CONTRIBUTING.md). Pull requests need the [CLA](CLA.md).
+
 ## License
 
 This code is licensed under the Functional Source License, Version 1.1, Apache 2.0 Future License (`FSL-1.1-ALv2` / `FSL-1.1-Apache-2.0`). See [`LICENSE`](LICENSE) for full terms.

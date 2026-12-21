@@ -1,0 +1,27 @@
+name: CLA
+on:
+  pull_request_target:
+    types: [opened, reopened, synchronize]
+  issue_comment:
+    types: [created]
+permissions:
+  contents: write # the signatures branch
+  pull-requests: write # the how-to-sign comment
+  issues: write
+  statuses: write
+jobs:
+  cla:
+    # Only a signing comment counts, so other comments cannot push a signature out of the queue.
+    if: github.event_name == 'pull_request_target' || (github.event.issue.pull_request && contains(github.event.comment.body, 'I have read the CLA and I agree to it.'))
+    # One writer of the signatures file at a time.
+    concurrency:
+      group: cla-signatures
+      cancel-in-progress: false
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      # The default branch only. Never check out the pull request here: this job can write.
+      - uses: actions/checkout@v4
+      - run: node .github/scripts/cla.mjs
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
