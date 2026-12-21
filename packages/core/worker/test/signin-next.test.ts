@@ -150,7 +150,9 @@ describe('next: Google sign-in', () => {
     // the cookie is valid (so its next is trusted) but Google sent no code
     const res = await run(`/api/auth/google/callback?state=${state}`, { headers: { cookie } });
     expect(res.headers.get('location')).toBe(`/signin?next=${enc(WANT)}&error=google`);
-    const tampered = await run(`/api/auth/google/callback?state=${state}`, { headers: { cookie: cookie.slice(0, -2) + 'aa' } });
+    // Change a signature character that always carries bits: overwriting the last two can leave the same bytes.
+    const bad = cookie.slice(0, -5) + (cookie.at(-5) === 'a' ? 'b' : 'a') + cookie.slice(-4);
+    const tampered = await run(`/api/auth/google/callback?state=${state}`, { headers: { cookie: bad } });
     expect(tampered.headers.get('location')).toBe('/signin?error=google');
   });
 });
