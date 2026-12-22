@@ -418,9 +418,10 @@ export const meals: Feature[] = [
         about: 'phone: when the day cannot be loaded the screen says so and Try again fetches it',
         layouts: phone,
         ops: [
+          // 500, not an aborted connection (see week-load-error: going offline refreshes behind the test's back and takes Try again away)
           // the failure below is a network op: on phone it runs without the service worker (shell.withoutServiceWorker says why)
           { do: { name: 'shell.withoutServiceWorker' } },
-          { network: { match: '/\\/api\\/meals\\?/', abort: true } },
+          { network: { match: '/\\/api\\/meals\\?/', fulfill: { status: 500 } } },
           { goto: '/meals?day=2026-10-12&meal=dinner' },
           { visible: { text: 'Couldn’t load this meal' } },
           { network: { match: '/\\/api\\/meals\\?/', off: true } },
