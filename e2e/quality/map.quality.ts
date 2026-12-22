@@ -44,7 +44,13 @@ const qualityAdapter = (profile: Profile, frameCookies: Parameters<BrowserContex
 const fmt = (os: Offender[], n = 4) => os.slice(0, n).map((o) => `${o.label || o.sel} ${o.w}×${o.h}${o.font ? ` ${o.font}px` : ''}`).join('; ');
 
 async function check(q: Recorder, page: Page, profile: Profile, label: string, step: string, details: unknown[]) {
-  const r = await scan(page, { touchPx: BUDGETS.touchTargetPx, inputPx: BUDGETS.inputFontPx, floorPx: 0, bodyPx: 0 });
+  const measure = () => scan(page, { touchPx: BUDGETS.touchTargetPx, inputPx: BUDGETS.inputFontPx, floorPx: 0, bodyPx: 0 });
+  let r = await measure();
+  // a sheet can be measured before it has finished opening: a miss is measured once more, and a real one still fails
+  if (r.smallTargets.length || r.smallInputs.length || r.overflowPx > BUDGETS.overflowPx) {
+    await page.waitForTimeout(600);
+    r = await measure();
+  }
   const J = `Scan: ${label}`;
   q.check(J, step, `touch targets < ${BUDGETS.touchTargetPx}px (count of ${r.interactive})`, r.smallTargets.length, 0, { unit: '', note: fmt(r.smallTargets) });
   q.check(J, step, `inputs < ${BUDGETS.inputFontPx}px font (iOS focus zoom)`, r.smallInputs.length, 0, { unit: '', note: fmt(r.smallInputs) });
