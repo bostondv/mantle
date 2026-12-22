@@ -15,6 +15,7 @@
  */
 import { type ChildProcess, spawn, spawnSync } from 'node:child_process';
 import fs from 'node:fs';
+import os from 'node:os';
 import path from 'node:path';
 import type { Readable } from 'node:stream';
 import { changedFiles, select, selectChanged, splitPatterns, unmatchedPatterns, type Feature } from 'featuremap';
@@ -188,6 +189,8 @@ if (pass1Tasks.length) {
 }
 
 if (pass2Task) {
+  // timings are only comparable when nothing else competes for the CPU, and the steps before this one (e2e, the scans) just did
+  await quietMachine();
   const partOut = partOutOf(pass2Task.name);
   const p2 = await spawnPlaywright(pass2Task.name, pass2Task.argv, { ...pass2Task.env, QUALITY_OUT: partOut }, false);
   results.push({ ...p2, partOut });
@@ -204,6 +207,15 @@ if (results.length > 1) {
 }
 
 process.exit(results.some((r) => r.status !== 0) ? 1 : 0);
+
+/** Waits for the load to drop under half the cores, five minutes at most (then measures anyway and lets the budgets judge). */
+async function quietMachine(): Promise<void> {
+  const limit = os.cpus().length / 2;
+  for (let i = 0; i < 30 && os.loadavg()[0]! >= limit; i++) {
+    if (i === 0) console.log(`quality: waiting for a quiet machine before the timed checks (load under ${limit})`);
+    await new Promise((r) => setTimeout(r, 10_000));
+  }
+}
 
 function spawnPlaywright(name: string, argv: string[], childEnv: NodeJS.ProcessEnv, prefixOutput: boolean) {
   return new Promise<{ name: string; status: number; seconds: number }>((resolve) => {
