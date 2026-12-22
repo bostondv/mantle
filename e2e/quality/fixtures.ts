@@ -58,6 +58,15 @@ export interface Recorder {
 export const isFrameProfile = (p: Profile) => p === 'frame';
 export const isPhoneProfile = (p: Profile) => p !== 'frame';
 
+// The wall frame is Android: no Apple fonts. Chrome 113 on a Mac spends ~250 ms of the first layout looking up
+// `BlinkMacSystemFont` / `system-ui`, which the frame never does, so its profile gets the frame's fonts.
+const FRAME_FONTS = 'Roboto, Helvetica, Arial, sans-serif';
+function frameFonts(fonts: string): void {
+  const set = () => document.documentElement?.style.setProperty('--font', fonts, 'important');
+  if (document.documentElement) set();
+  else new MutationObserver((_, o) => { if (document.documentElement) { set(); o.disconnect(); } }).observe(document, { childList: true });
+}
+
 export const test = base.extend<
   { q: Recorder; profileName: Profile; cdp: CDPSession | null; gotoApp: (path: string) => Promise<void>; throttleCpu: boolean },
   { authState: Awaited<ReturnType<import('@playwright/test').BrowserContext['storageState']>> }
@@ -109,8 +118,9 @@ export const test = base.extend<
   },
 
   // The probe goes in before any app script runs, in every page of the test's context.
-  context: async ({ context }, use) => {
+  context: async ({ context, profileName }, use) => {
     await context.addInitScript(probeSource());
+    if (profileName === 'frame') await context.addInitScript(frameFonts, FRAME_FONTS);
     await use(context);
   },
 
