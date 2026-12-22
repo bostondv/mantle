@@ -24,7 +24,7 @@ export const THROTTLE = {
   cpu: { phone: 1, 'phone-throttled': 4, frame: Number(process.env.QUALITY_FRAME_CPU ?? 4) } satisfies Record<Profile, number>,
 };
 
-const BAR = {
+export const BUDGETS = {
   /** Tap (click event) to the first frame that shows the response, ms. Optimistic updates must meet this without the network. */
   tapToFeedbackMs: 100,
   /** Click to a sheet / route being fully settled (animations done, content, no skeleton), ms. */
@@ -64,10 +64,3 @@ const BAR = {
   /** A second device's edit must appear within this long after the other device refreshes (the app polls every 60 s; refresh = reload), ms. */
   refreshVisibleMs: 2000,
 };
-
-// QUALITY_SLACK multiplies the time budgets for a run on a busy or slow machine (the deploy gate sets it). 1 is the bar.
-const slack = Number(process.env.QUALITY_SLACK ?? 1);
-export const BUDGETS: typeof BAR = Object.fromEntries(
-  // slowNetworkDelayMs is the latency the checks inject, not a budget
-  Object.entries(BAR).map(([k, v]) => [k, k.endsWith('Ms') && k !== 'slowNetworkDelayMs' ? v * slack : v]),
-) as typeof BAR;
