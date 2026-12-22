@@ -168,6 +168,7 @@ export function authFrontRoutes(): Hono<FrontEnv> {
         google={identity.id === 'google' && oauthConfigured(c.env)}
         email={emailSignInOn(c.env)}
         signUpOpen={f.options.signUpOpen === true}
+        privateSite={f.fixed !== null}
         error={c.req.query('error')}
         notSetUp={notSetUp}
         next={next}
