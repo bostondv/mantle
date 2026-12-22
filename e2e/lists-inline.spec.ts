@@ -51,6 +51,8 @@ test('Enter saves the row and opens a blank one; three Enters give three items i
     await page.keyboard.press('Enter');
     await page.keyboard.type('bread');
     await page.keyboard.press('Enter');
+    await expect(titleOf(page, 'bread')).toBeVisible();
+    await expect(blank).toBeFocused(); // the next blank row, or the Enter below goes nowhere
     await page.keyboard.press('Enter'); // on the empty row: ends
     await expect(page.locator('li[data-draft]')).toHaveCount(0);
     await expect.poll(() => titles(page, id)).toEqual(['A', 'milk', 'eggs', 'bread', 'Z']);
