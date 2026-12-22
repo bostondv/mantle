@@ -38,7 +38,7 @@ input.otp{font-size:28px;font-weight:600;letter-spacing:.3em;text-align:center;p
 .pair-r{border-top:1px solid var(--hair);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;background:var(--page)}
 .steps{list-style:none;display:grid;gap:12px;margin-top:16px}
 .steps li{display:flex;gap:12px;align-items:flex-start;font-size:15px;color:var(--ink)}
-.steps b{width:28px;height:28px;border-radius:50%;background:var(--wash);color:var(--danger);display:grid;place-items:center;flex:none;font-size:14px;font-weight:600}
+.steps li > b{width:28px;height:28px;border-radius:50%;background:var(--wash);color:var(--danger);display:grid;place-items:center;flex:none;font-size:14px;font-weight:600}
 .qr{width:112px;height:112px;background:#fff;border-radius:12px;padding:6px;margin-top:20px}
 .qr svg{width:100%;height:100%;display:block}
 .waiting{margin-top:16px;display:flex;align-items:center;gap:10px;padding:10px 16px;border-radius:999px;background:var(--card);border:1px solid var(--line);font-size:14px;color:var(--muted)}
