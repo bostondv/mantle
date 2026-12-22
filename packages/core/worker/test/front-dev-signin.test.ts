@@ -18,8 +18,8 @@ const post = (send: Send, body: unknown): Promise<Response> =>
 const devSignIn = (body: unknown): Promise<Response> => workerFetch('/api/auth/dev-signin', { method: 'POST', body: JSON.stringify(body) });
 
 /** The front as the hosted entry runs it: no fixed household, dev sign-in into `devHousehold`. */
-function hostedFetch(devHousehold: string | null): Send {
-  const front = createFront({ fixedHousehold: null, devHousehold, directory: new SingleDirectory(async () => null), operatorSetup: true });
+function hostedFetch(devHousehold: string | null, signUpOpen = false): Send {
+  const front = createFront({ fixedHousehold: null, devHousehold, signUpOpen, directory: new SingleDirectory(async () => null), operatorSetup: true });
   const ctx = { waitUntil() {}, passThroughOnException() {} } as never;
   return async (request) => front.fetch(request, env as unknown as Env, ctx);
 }
@@ -105,5 +105,33 @@ describe('the hosted entry (no fixed household) signs into its dev household', (
     expect(res.status).toBe(200);
     expect(res.headers.get('set-cookie')).toMatch(new RegExp(`^session=${HOME}\\.`));
     expect(await (await send(requestFor('/signin'))).text()).toContain('data-dev-member="morgan"');
+  });
+
+  it('redirects /signup to /signin and shows the closed sign-up message while sign-up is closed', async () => {
+    const send = hostedFetch(HOME, false);
+    const signup = await send(requestFor('/signup'));
+    expect(signup.status).toBe(302);
+    expect(signup.headers.get('location')).toBe('/signin');
+
+    const html = await (await send(requestFor('/signin'))).text();
+    const text = html.replace(/&#39;/g, "'");
+    expect(text).toContain("Sign-up isn't available right now. Already have an account? Sign in.");
+    expect(text).not.toContain('Private site. Only family members can sign in.');
+  });
+
+  it('hides both closed messages when sign-up is open', async () => {
+    const send = hostedFetch(HOME, true);
+    const html = await (await send(requestFor('/signin'))).text();
+    const text = html.replace(/&#39;/g, "'");
+    expect(text).not.toContain("Sign-up isn't available right now.");
+    expect(text).not.toContain('Private site. Only family members can sign in.');
+  });
+});
+
+describe('the self-hosted entry (fixed household) keeps the private site wording', () => {
+  it('shows Private site on /signin when sign-up is closed', async () => {
+    const html = await (await workerFetch('/signin')).text();
+    expect(html).toContain('Private site. Only family members can sign in.');
+    expect(html.replace(/&#39;/g, "'")).not.toContain("Sign-up isn't available right now.");
   });
 });

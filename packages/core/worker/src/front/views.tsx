@@ -57,6 +57,8 @@ export interface SignInProps {
   /** Email sign-in is on (MAILER set). */
   email: boolean;
   signUpOpen: boolean;
+  /** True for a single fixed household (self-hosted); false when the front serves many households. */
+  privateSite?: boolean;
   error?: string;
   /** No household is set up here yet: nobody can sign in, so the page only says how to set one up. */
   notSetUp?: boolean;
@@ -99,7 +101,7 @@ const SignInTabs: FC<{ mode: 'signin' | 'signup'; next: string }> = ({ mode, nex
   );
 };
 
-const SignInMethods: FC<SignInProps> = ({ devMembers, google, email, error, next = '/', email_value, signUpOpen, mode }) => (
+const SignInMethods: FC<SignInProps> = ({ devMembers, google, email, error, next = '/', email_value, signUpOpen, privateSite = true, mode }) => (
   <>
     {devMembers && mode !== 'signup' && (
       <section class="stack" aria-label="Local development sign-in">
@@ -133,7 +135,13 @@ const SignInMethods: FC<SignInProps> = ({ devMembers, google, email, error, next
       {error ? ERRORS[error] ?? '' : ''}
     </p>
     {/* where anyone may start a household, the page is not private */}
-    {!signUpOpen && <p class="note">Private site. Only family members can sign in.</p>}
+    {!signUpOpen && (
+      <p class="note">
+        {privateSite
+          ? 'Private site. Only family members can sign in.'
+          : "Sign-up isn't available right now. Already have an account? Sign in."}
+      </p>
+    )}
   </>
 );
 
