@@ -8,8 +8,10 @@
 # bash build.sh test runs the rule tests on this machine (npm run test -w @fd/frame). A failing test stops the build.
 # MANTLE_DEFAULT_URL=https://family.example.com bash build.sh pre-fills the setup screen's address. Empty by default.
 #
-# Signed with ~/.android/debug.keystore. Keep that file: an update signed with another key won't
+# Signed with ~/.android/debug.keystore, or with the key in MANTLE_KEYSTORE (password in MANTLE_KEYSTORE_PASSWORD,
+# alias in MANTLE_KEY_ALIAS, default "mantle"). Keep the key you use: an update signed with another key won't
 # install over the old one, and uninstalling wipes the frame's session and saved server.
+# release.sh builds the published APK (docs/releasing.md).
 set -euo pipefail
 cd "$(dirname "$0")"
 
@@ -22,7 +24,16 @@ if [ -n "${JAVA_HOME:-}" ]; then export PATH="$JAVA_HOME/bin:$PATH"; fi
 # point BUILD_TOOLS at a newer version, e.g. BUILD_TOOLS=$ANDROID_HOME/build-tools/36.1.0
 BT="${BUILD_TOOLS:-$ANDROID_HOME/build-tools/34.0.0}"
 JAR="$ANDROID_HOME/platforms/android-34/android.jar"
-KS="$HOME/.android/debug.keystore"
+if [ -n "${MANTLE_KEYSTORE:-}" ]; then
+  KS="$MANTLE_KEYSTORE"
+  KS_ALIAS="${MANTLE_KEY_ALIAS:-mantle}"
+  export KS_PASS="${MANTLE_KEYSTORE_PASSWORD:?Set MANTLE_KEYSTORE_PASSWORD for MANTLE_KEYSTORE}"
+  [ -f "$KS" ] || { echo "MANTLE_KEYSTORE not found: $KS" >&2; exit 1; }
+else
+  KS="$HOME/.android/debug.keystore"
+  KS_ALIAS=androiddebugkey
+  export KS_PASS=android
+fi
 PKG=src/app/mantle/frame
 VERSION_CODE=3
 VERSION_NAME=2.0
@@ -76,5 +87,5 @@ if [ ! -f "$KS" ]; then
   keytool -genkeypair -keystore "$KS" -storepass android -keypass android -alias androiddebugkey \
     -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Android Debug,O=Android,C=US" >/dev/null 2>&1
 fi
-"$BT/apksigner" sign --ks "$KS" --ks-pass pass:android --key-pass pass:android --out build/frame.apk build/aligned.apk
+"$BT/apksigner" sign --ks "$KS" --ks-key-alias "$KS_ALIAS" --ks-pass env:KS_PASS --out build/frame.apk build/aligned.apk
 echo "Built apps/frame/build/frame.apk"

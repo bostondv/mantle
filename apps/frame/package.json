@@ -4,6 +4,7 @@
   "description": "Android kiosk app for the wall frame (not part of the web build)",
   "scripts": {
     "build": "bash build.sh",
+    "release": "bash release.sh",
     "test": "bash build.sh test",
     "install-apk": "adb install -r build/frame.apk"
   }

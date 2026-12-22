@@ -8,8 +8,9 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { layout, ROOT } from './lib/layout.ts';
 
-export const LOCAL_BUILD_DIR = path.join(layout.entryDir, 'dist', layout.workerName);
-/** Where the build lands, from the repo root: apps/cloud/dist/mantle (or <core>/apps/self/dist/mantle-self). */
+/** The Cloudflare Vite plugin names the folder after the Worker, with _ for -. */
+export const LOCAL_BUILD_DIR = path.join(layout.entryDir, 'dist', layout.workerName.replaceAll('-', '_'));
+/** Where the build lands, from the repo root: apps/cloud/dist/mantle (or <core>/apps/self/dist/mantle_self). */
 const BUILD_REL = path.relative(ROOT, LOCAL_BUILD_DIR);
 const DIST_REL = path.relative(ROOT, path.dirname(LOCAL_BUILD_DIR));
 

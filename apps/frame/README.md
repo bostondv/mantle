@@ -8,6 +8,19 @@ Adapted from Wes Bos's Home HQ kiosk ([wesbos/photo-frame-dashboard](https://git
 Not part of the web build. Tested frame: VESWWE DP100 listing that reports `DP101` (Allwinner A133,
 Android 10, WebView 113, 2 GB). Wes's notes for it: `docs/veswwe-dp101.md` in his repo.
 
+## Install a released build
+
+Download `mantle-frame.apk` from the [latest release](https://github.com/bostondv/mantle/releases/latest), then:
+
+```sh
+shasum -a 256 -c mantle-frame.apk.sha256    # optional, with the .sha256 file in the same folder
+adb install -r mantle-frame.apk
+```
+
+A build you made yourself is signed with another key, so Android refuses to replace it with a released one.
+Run `adb uninstall app.mantle.frame` first. That clears the saved server and session: connect and pair the
+frame again, and repeat Boot into the dashboard if you used it.
+
 ## Build and install
 
 Needs JDK 17, Android build-tools 34 and platform 34 (see the top of `build.sh`), and `adb`
@@ -23,7 +36,8 @@ MANTLE_DEFAULT_URL=https://family.example.com npm run frame:build   # optional: 
 `MANTLE_DEFAULT_URL` is only the starting value of the address field, and it is empty by default. It must be
 an origin with no path; `build.sh` refuses anything else.
 
-The APK is signed with `~/.android/debug.keystore`. Keep that file: an update signed with another key won't
+Your own build is signed with `~/.android/debug.keystore`, or with `MANTLE_KEYSTORE` (see
+[releasing](../../docs/releasing.md)). Keep that file: an update signed with another key won't
 install over the old one, and uninstalling wipes the frame's session cookie and saved server.
 
 ## Upgrading from an earlier package

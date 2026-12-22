@@ -4,7 +4,12 @@ Family dashboard (calendar, chores, lists, meals, photos) as one web app for pho
 
 - Self-hosted entry: `apps/self/`
 - Wall frame Android kiosk app: [`apps/frame/README.md`](apps/frame/README.md)
+- Releases, with the wall frame app ready to install: [latest](https://github.com/bostondv/mantle/releases/latest)
 - iOS recipe-import Shortcut: [`docs/ios-shortcut.md`](docs/ios-shortcut.md)
+
+## Releasing
+
+See [`docs/releasing.md`](docs/releasing.md).
 
 ## Contributing
 
