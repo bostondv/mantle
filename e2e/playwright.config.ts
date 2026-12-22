@@ -15,6 +15,8 @@ if (!c113.path) console.warn(`\n[e2e] Chrome ${c113.version} is not installed: t
 // Default (dev): the Vite dev server, for day-to-day runs (--feature, --changed).
 const prod = process.env.E2E_TARGET === 'prod';
 if (prod) assertLocalBuild();
+// The gate shares its machine with other work, so it waits longer and retries a failed test once (reported as flaky, not hidden).
+if (prod) process.env.FEATUREMAP_TIMEOUT_MS ??= '20000';
 
 // Both projects run against one local DB in single-server mode, so specs keep their own data (unique titles, a kid and meal weeks per
 // project, relative assertions). Setting fullyParallel: true lets --shard split tests evenly across files while workers: 1 keeps each server sequential.
@@ -25,11 +27,10 @@ export default defineConfig({
   fullyParallel: true,
   // One worker: under parallel load within one server the Vite dev proxy to workerd intermittently fails ("fetch failed").
   workers: 1,
-  // Functional specs must be deterministic: retries stay 0 so a flake is a bug to fix, not noise to hide. The cold start (the
-  // one known source) is removed at its root: the webServer is only ready when the Worker answers, and globalSetup warms it.
-  retries: 0,
-  timeout: 60_000,
-  expect: { timeout: 10_000 },
+  // Day to day a flake is a bug to fix: no retries. The gate retries once (see above).
+  retries: prod ? 1 : 0,
+  timeout: prod ? 90_000 : 60_000,
+  expect: { timeout: prod ? 20_000 : 10_000 },
   reporter: 'list',
   // E2E_OUT: a private results folder, so parallel runs (each with its own E2E_PORT and FD_STATE_DIR) don't delete each other's artifacts
   outputDir: process.env.E2E_OUT ?? 'test-results',

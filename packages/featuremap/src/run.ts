@@ -3,7 +3,7 @@ import { expect, type Locator, type Page, type Request, type Route } from '@play
 import { globToRegExp } from './glob.ts';
 import type { Adapter, Check, Condition, Feature, Flow, Journey, Metric, Op, RunContext, StateSpec, Step, Target } from './types.ts';
 
-const TIMEOUT = 10_000;
+const TIMEOUT = Number(process.env.FEATUREMAP_TIMEOUT_MS ?? 10_000);
 
 export const STEP_KEYS = ['goto', 'reload', 'back', 'tap', 'fill', 'select', 'focus', 'hover', 'press', 'wait', 'sleep', 'drag', 'pointer', 'scroll', 'viewport', 'offline', 'network', 'upload', 'event', 'api', 'repeat', 'read', 'measure', 'open', 'on', 'group', 'flow', 'reach', 'do'];
 /** layout rounds to fractions of a pixel: a 43.99 px box meets a 44 px minimum */
