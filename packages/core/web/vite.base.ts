@@ -1,5 +1,6 @@
 import { createHash } from 'node:crypto';
 import fs from 'node:fs';
+import { createRequire } from 'node:module';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { cloudflare } from '@cloudflare/vite-plugin';
@@ -41,6 +42,23 @@ const spriteVersion = fs.existsSync(spriteFile)
 // The frame's Android WebView is Chrome 106: both esbuild and Lightning CSS target it.
 const targets = browserslistToTargets(browserslist('chrome >= 106'));
 
+/**
+ * A new connection for every request from the local dev and preview server to the local Worker. Reused ones are now and then
+ * closed by the Worker just as the next request goes out (`fetch failed`, ECONNRESET), which failed browser tests at random.
+ */
+function noConnectionReuse(): void {
+  const fromMiniflare = createRequire(createRequire(import.meta.url).resolve('miniflare'));
+  const undici = fromMiniflare('undici') as { Pool: (new (origin: unknown, options?: object) => object) & { fresh?: true } };
+  const Pool = undici.Pool;
+  if (Pool.fresh) return;
+  undici.Pool = class extends Pool {
+    static override fresh = true as const;
+    constructor(origin: unknown, options?: object) {
+      super(origin, { ...options, pipelining: 0 });
+    }
+  };
+}
+
 export interface AppConfigOptions {
   /** The entry's folder: Vite's root (its index.html and src/main.tsx), and where dist/ is built. */
   appDir: string;
@@ -51,6 +69,7 @@ export interface AppConfigOptions {
 }
 
 export function appConfig({ appDir, configPath, stateDir = '.wrangler/state' }: AppConfigOptions) {
+  noConnectionReuse();
   return defineConfig({
     root: appDir,
     publicDir: path.join(here, 'public'),
