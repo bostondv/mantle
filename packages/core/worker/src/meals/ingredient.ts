@@ -123,7 +123,8 @@ export function parseIngredient(rawLine: string): ParsedIngredient {
   // "For the sauce:" headings
   if (/:$/.test(raw) && raw.length <= 60) return { ...base, heading: raw.replace(/:$/, '').replace(/^for (the )?/i, '').trim(), flag: undefined };
 
-  let rest = raw.replace(/^[-*•·▢☐□]\s*/, '');
+  // "unit(s)", "tomato(es)": the plural suffix is part of the word, not a note
+  let rest = raw.replace(/^[-*•·▢☐□]\s*/, '').replace(/([a-z])\((?:s|es)\)/gi, '$1');
   let qty: number | null = null;
   let flag: DraftFlag | undefined;
   const notes: string[] = [];
@@ -169,6 +170,8 @@ export function parseIngredient(rawLine: string): ParsedIngredient {
     } else if (first && words.length > 1) {
       unit = first;
       rest = words.slice(1).join(' ');
+    } else if (/^units?$/i.test(words[0]!) && words.length > 1) {
+      rest = words.slice(1).join(' '); // meal kits count with "unit": it is just the count
     }
     rest = rest.replace(/^of\s+/i, '');
     while ((lead = /^\(([^()]*)\)\s*/.exec(rest))) {
