@@ -1,5 +1,5 @@
 import path from 'node:path';
-import { expect, type Locator, type Page, type Route } from '@playwright/test';
+import { expect, type Locator, type Page, type Request, type Route } from '@playwright/test';
 import { globToRegExp } from './glob.ts';
 import type { Adapter, Check, Condition, Feature, Flow, Journey, Metric, Op, RunContext, StateSpec, Step, Target } from './types.ts';
 
@@ -29,6 +29,8 @@ export interface Env {
   /** uncaught page errors per page name ('main' and each `open`ed page) */
   errors: Map<string, string[]>;
   routes: Map<string, { match: RegExp | string; handler: (route: Route) => Promise<void> }>;
+  /** non-GET requests of the main page that have not finished */
+  writes: Set<Request>;
   features: Feature[];
   journeys: Journey[];
   /** where we are, for error messages */
@@ -514,6 +516,11 @@ const tagFor = () => Math.random().toString(36).slice(2, 6);
 export function makeEnv(page: Page, adapter: Adapter, ctx: RunContext, features: Feature[], journeys: Journey[] = [], aroundOp?: Env['aroundOp']): Env {
   const errors = new Map<string, string[]>([['main', []]]);
   page.on('pageerror', (e) => errors.get('main')!.push(e.message));
+  // writes still on their way (an optimistic screen shows them first): cleanup waits for them, see `writesDone`
+  const writes = new Set<Request>();
+  page.on('request', (r) => r.method() !== 'GET' && writes.add(r));
+  page.on('requestfinished', (r) => writes.delete(r));
+  page.on('requestfailed', (r) => writes.delete(r));
   return {
     page,
     adapter,
@@ -523,6 +530,7 @@ export function makeEnv(page: Page, adapter: Adapter, ctx: RunContext, features:
     peers: new Map(),
     errors,
     routes: new Map(),
+    writes,
     features,
     journeys,
     where: '',
@@ -531,11 +539,18 @@ export function makeEnv(page: Page, adapter: Adapter, ctx: RunContext, features:
   };
 }
 
+/** Waits until no write has been in flight for 250 ms (10 s at most), so an undo cannot run ahead of what it undoes. */
+async function writesDone(env: Env): Promise<void> {
+  const end = Date.now() + 10_000;
+  for (let quiet = 0; quiet < 5 && Date.now() < end; quiet = env.writes.size ? 0 : quiet + 1) await new Promise((r) => setTimeout(r, 50));
+}
+
 async function teardown(env: Env): Promise<void> {
   const errors: string[] = [];
   await env.page.context().setOffline(false).catch(() => undefined);
   for (const r of env.routes.values()) await env.page.context().unroute(r.match, r.handler).catch(() => undefined);
   env.routes.clear();
+  if (env.undo.length) await writesDone(env);
   // undo ops run in reverse order of registration (each op's own list was pushed reversed, so popping gives last-registered first)
   while (env.undo.length) {
     const op = env.undo.pop()!;
