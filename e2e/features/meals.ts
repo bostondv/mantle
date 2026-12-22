@@ -211,6 +211,9 @@ export const meals: Feature[] = [
           { tap: { role: 'button', name: '/^Leftovers/' } },
           { tap: { role: 'button', name: '/Sheet-pan chicken fajitas/', in: addDialog, nth: 0 } },
           { visible: { role: 'link', name: 'Leftovers: Sheet-pan chicken fajitas' } },
+          // both rows show before they are saved: the cleanup above must not run ahead of the writes
+          { api: { path: '/api/meals?from={planWeek+3d}&to={planWeek+3d}', pick: 'entries', count: 1 } },
+          { api: { path: '/api/meals?from={planWeek+4d}&to={planWeek+4d}', pick: 'entries', count: 1 } },
         ],
       },
       {
