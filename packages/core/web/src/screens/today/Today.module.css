@@ -5,8 +5,8 @@
    viewport lets the content area scroll instead of squashing its cards. No side bars: an event is a tinted row with a 1 px
    edge and a leading dot (DESIGN.md). Serif only for the Now headline, the dish, the temperature and the memory caption. */
 .home { display: grid; gap: 16px; align-items: stretch; min-height: 0; }
-.cols3 { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) clamp(260px, 24vw, 300px); grid-template-rows: minmax(min-content, 1fr); }
-.cols2 { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-rows: minmax(min-content, 1fr); }
+.cols3 { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) clamp(260px, 24vw, 300px); grid-template-rows: minmax(min-content, 1fr); min-height: min-content; }
+.cols2 { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-rows: minmax(min-content, 1fr); min-height: min-content; }
 .cols1 { display: flex; flex-direction: column; gap: 12px; }
 .col { display: flex; flex-direction: column; gap: 16px; min-width: 0; min-height: 0; }
 .cols1 > * { flex: none; }
