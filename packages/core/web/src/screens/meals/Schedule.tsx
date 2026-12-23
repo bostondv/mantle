@@ -77,32 +77,113 @@ export function Schedule(props: ScheduleProps) {
   // the third week (drawn a slot after the first two) is fetched alongside them: asked for only when its block mounts, its skeleton
   // would sit on screen for a whole extra round trip
   useQuery<MealsResponse>(weekKey(addDays(base, 14)));
-  const scrollTo = (day: string, smooth: boolean) => {
+  const targetTop = (day: string) => {
     const sc = scroller.current;
     const row = sc?.querySelector<HTMLElement>(`[data-day="${day}"]`);
-    if (!sc || !row) return;
+    if (!sc || !row) return null;
     const head = row.closest('section')?.querySelector<HTMLElement>('[data-wk]');
+    const headH = head?.offsetHeight ?? 0;
     if (doc) {
       // the page scrolls: the day lands just under the top bar and the sticky week header
-      const stick = parseFloat(getComputedStyle(sc).getPropertyValue('--stick')) || 0;
-      scrollPageTo(window.scrollY + row.getBoundingClientRect().top - stick - (head?.offsetHeight ?? 0), smooth);
+      const bar = document.querySelector('header');
+      const stick = bar ? bar.getBoundingClientRect().height : parseFloat(getComputedStyle(sc).getPropertyValue('--stick')) || 0;
+      return {
+        sc,
+        row,
+        top: Math.max(0, window.scrollY + row.getBoundingClientRect().top - stick - headH),
+        max: Math.max(0, document.documentElement.scrollHeight - window.innerHeight),
+        cur: window.scrollY,
+      };
+    }
+    return {
+      sc,
+      row,
+      top: Math.max(0, sc.scrollTop + row.getBoundingClientRect().top - sc.getBoundingClientRect().top - headH),
+      max: Math.max(0, sc.scrollHeight - sc.clientHeight),
+      cur: sc.scrollTop,
+    };
+  };
+  const scrollTo = (day: string, smooth: boolean) => {
+    const pos = targetTop(day);
+    if (!pos) return;
+    if (doc) {
+      scrollPageTo(pos.top, smooth);
       return;
     }
-    const top = sc.scrollTop + row.getBoundingClientRect().top - sc.getBoundingClientRect().top - (head?.offsetHeight ?? 0);
-    sc.scrollTo({ top: Math.max(0, top), behavior: smooth && !NO_MOTION() ? 'smooth' : 'auto' });
+    pos.sc.scrollTo({ top: pos.top, behavior: smooth && !NO_MOTION() ? 'smooth' : 'auto' });
   };
   const did = useRef(false);
+  const cancelPin = useRef<(() => void) | null>(null);
   useLayoutEffect(() => {
     if (!ready || did.current) return;
     did.current = true;
     // the selected day from the URL wins (back from the recipe picker), else today or the asked-for week. A frame later:
     // the shell turns on its fill layout (usePageHeader) after this first commit, and until then the list can't scroll.
+    // Re-check briefly after layout settles (weeks above shifting, fonts, banner, or a late scroll reset) until the user interacts.
     const target = needDay ?? (anchorWeek === thisMonday ? now : anchorWeek);
-    const id = requestAnimationFrame(() => {
+    let stopped = false;
+    let raf = 0;
+    let follow = 0;
+    let settleTimer = 0;
+    let ro: ResizeObserver | null = null;
+    const align = () => {
+      if (stopped) return;
+      const pos = targetTop(target);
+      if (!pos) return;
+      const clamped = Math.min(pos.top, pos.max);
+      if (Math.abs(pos.cur - clamped) > 1) scrollTo(target, false);
+    };
+    const scheduleAlign = () => {
+      if (stopped || raf) return;
+      raf = requestAnimationFrame(() => {
+        raf = 0;
+        align();
+      });
+    };
+    const stop = () => {
+      if (stopped) return;
+      stopped = true;
+      cancelPin.current = null;
+      if (raf) cancelAnimationFrame(raf);
+      if (follow) cancelAnimationFrame(follow);
+      if (settleTimer) clearTimeout(settleTimer);
+      ro?.disconnect();
+      for (const ev of ['pointerdown', 'wheel', 'touchstart', 'keydown'] as const) {
+        window.removeEventListener(ev, stop, true);
+      }
+    };
+    cancelPin.current = stop;
+    for (const ev of ['pointerdown', 'wheel', 'touchstart', 'keydown'] as const) {
+      window.addEventListener(ev, stop, { passive: true, capture: true });
+    }
+    raf = requestAnimationFrame(() => {
+      raf = 0;
       scrollTo(target, false);
       setScrolled(true);
+      follow = requestAnimationFrame(() => {
+        follow = 0;
+        align();
+      });
     });
-    return () => cancelAnimationFrame(id);
+    if (typeof ResizeObserver !== 'undefined') {
+      const sc = scroller.current;
+      const section = sc?.querySelector<HTMLElement>(`[data-day="${target}"]`)?.closest('section');
+      ro = new ResizeObserver(scheduleAlign);
+      if (sc) ro.observe(sc);
+      if (doc) {
+        const bar = document.querySelector('header');
+        if (bar) ro.observe(bar);
+        ro.observe(document.body);
+      }
+      if (section) {
+        for (let prev = section.previousElementSibling; prev; prev = prev.previousElementSibling) ro.observe(prev);
+      }
+    }
+    if (typeof document !== 'undefined' && document.fonts?.ready) {
+      void document.fonts.ready.then(scheduleAlign);
+    }
+    settleTimer = window.setTimeout(stop, 1500);
+    return stop;
   }, [ready]);
 
   // Weeks are drawn a few at a time: two first, the third (which fills the screen under today) a slot later while a blank holds its
@@ -121,6 +202,7 @@ export function Schedule(props: ScheduleProps) {
   useEffect(() => {
     if (jumpToToday.value === seen.current) return;
     seen.current = jumpToToday.value;
+    cancelPin.current?.();
     scrollTo(now, true);
   }, [jumpToToday.value]);
 
