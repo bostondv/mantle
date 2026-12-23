@@ -215,4 +215,12 @@ export const MIGRATIONS: readonly Migration[] = [
       "ALTER TABLE `photos` ADD `bytes` integer DEFAULT 0 NOT NULL;",
     ],
   },
+  {
+    name: "0021_pantry_milk_oil_vinegar",
+    statements: [
+      "-- \"oil\" and \"vinegar\" (like \"mustard\") cover every variety; milk joins the staples. Additive only.\nINSERT OR IGNORE INTO pantry_staples (item) VALUES ('milk');",
+      "INSERT OR IGNORE INTO pantry_staples (item) VALUES ('oil');",
+      "INSERT OR IGNORE INTO pantry_staples (item) VALUES ('vinegar');",
+    ],
+  },
 ];

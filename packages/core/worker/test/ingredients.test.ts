@@ -285,6 +285,14 @@ describe('combineGroceries', () => {
     const lines = combineGroceries([L('A', '1 tsp ground cumin'), L('A', '1 tsp freshly ground coriander'), L('A', '1 cup peanut butter')], ['cumin', 'coriander', 'butter']);
     expect(lines.map((l) => l.pantry)).toEqual([true, true, false]); // peanut butter is not butter
   });
+  it('oil, vinegar and mustard cover every variety; butter and milk only their own kinds', () => {
+    const pantry = ['oil', 'vinegar', 'mustard', 'butter', 'milk', 'honey'];
+    const pantryOf = (raw: string) => combineGroceries([L('A', raw)], pantry)[0]!.pantry;
+    for (const raw of ['2 tbsp neutral oil', '1 tbsp white wine vinegar', '1 tsp whole grain mustard', '1/2 cup unsalted butter', '1 cup 2% milk', '1 cup whole milk', '1 tbsp honey']) {
+      expect(pantryOf(raw), raw).toBe(true);
+    }
+    for (const raw of ['1 cup peanut butter', '1 can coconut milk', '1 cup buttermilk', '1 bunch mustard greens']) expect(pantryOf(raw), raw).toBe(false);
+  });
   it('items already on the list are flagged and start unticked, quantities not merged', () => {
     const lines = combineGroceries([L('Fajitas', '3 limes'), L('Salmon', '2 limes'), L('A', '1 onion')], [], ['lime', 'Cheese']);
     const lime = lines.find((l) => l.item === 'limes')!;
