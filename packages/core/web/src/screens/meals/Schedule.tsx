@@ -12,7 +12,7 @@ import { openSheet } from '../../sheets.ts';
 import { scrollPageTo } from '../../shell/header.ts';
 import { drag, SLOT_ATTR, startPress } from './drag.ts';
 import styles from './Meals.module.css';
-import { addDays, dayNum, mealArt, mealHref, MEAL_LABEL, minutesText, moveEntries, weekDays, weekKey, weekRange, weekdayShort, weekStart } from './weeks.ts';
+import { addDays, dayLabel, dayNum, mealArt, mealHref, MEAL_LABEL, minutesText, moveEntries, weekDays, weekKey, weekRange, weekdayShort, weekStart } from './weeks.ts';
 
 /** Bumped by the toolbar's Today button. */
 export const jumpToToday = signal(0);
@@ -281,7 +281,7 @@ function WeekBlock({ monday, index, thisMonday, now, sel, adding, onAdd }: Sched
     const art = mealArt(e);
     const mins = minutesText(e.total_minutes);
     return (
-      <div key={e.id} class={`${styles.drags}${slotCls(e.date, e.meal)}${dragCls(e)}`} {...(e.position === 0 ? slotProps(e.date, e.meal) : {})} {...dragProps(e)}>
+      <div key={e.id} class={`${styles.drags}${slotCls(e.date, e.meal)}${dragCls(e)}`} {...(byCell.get(`${e.date}|${e.meal}`)?.[0] === e ? slotProps(e.date, e.meal) : {})} {...dragProps(e)}>
         <a class={`${styles.it}${big ? '' : ` ${styles.side}`}${on ? ` ${styles.sel}` : ''}`} href={mealHref(e.date, e.meal, e.position)} aria-current={on ? 'true' : undefined} aria-describedby={HINT_ID}>
           <span class={`${styles.thumb}${big ? '' : ` ${styles.thumbSm}`}`} style={{ background: art.background }}>
             {e.photo_url ? <img src={e.photo_url} alt="" loading="lazy" /> : emoji ? art.emoji : null}
@@ -305,6 +305,12 @@ function WeekBlock({ monday, index, thisMonday, now, sel, adding, onAdd }: Sched
         <div class={styles.dn}>
           <span>{weekdayShort(d)}</span>
           <b>{dayNum(d)}</b>
+          {/* a day with no dinner has "Add dinner" (its menu switches meal); one with dinner needs this to take more */}
+          {dinners.length && d >= now ? (
+            <button type="button" class={`${styles.more}${adding === `${d}|dinner` ? ` ${styles.addOn}` : ''}`} aria-label={`Add more on ${dayLabel(d)}`} onClick={(ev) => onAdd(d, 'dinner', ev.currentTarget)}>
+              ＋
+            </button>
+          ) : null}
         </div>
         <div class={styles.dishes}>
           {/* a second dinner is a small row like breakfast and lunch; a past day with nothing planned stays quiet */}
@@ -344,8 +350,9 @@ function WeekBlock({ monday, index, thisMonday, now, sel, adding, onAdd }: Sched
   const moveDish = async (e: MealEntry, slot: string) => {
     const [date, meal] = slot.split('|') as [string, MealType];
     if (date === e.date && meal === e.meal) return;
-    const there = (peek<MealsResponse>(weekKey(weekStart(date)))?.entries ?? []).find((x) => x.date === date && x.meal === meal && x.position === 0);
-    const req: MoveMealRequest = { from: { date: e.date, meal: e.meal, position: e.position, id: e.id }, to: { date, meal }, mode: there ? 'swap' : 'move' };
+    // the slot's first dish: not always position 0, since removing a dish leaves a gap
+    const there = (peek<MealsResponse>(weekKey(weekStart(date)))?.entries ?? []).filter((x) => x.date === date && x.meal === meal).sort((a, b) => a.position - b.position)[0];
+    const req: MoveMealRequest = { from: { date: e.date, meal: e.meal, position: e.position, id: e.id }, to: { date, meal, position: there?.position }, mode: there ? 'swap' : 'move' };
     try {
       const res = await sendMove(req);
       if (res.mode === 'noop') return;
