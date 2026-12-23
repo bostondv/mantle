@@ -567,6 +567,18 @@ export const calendar: Feature[] = [
         ],
       },
       {
+        name: 'a planned meal opens meal planning, not the event sheet',
+        about: 'A meal event links to its slot on the Meals screen.',
+        ops: [
+          { api: { method: 'PATCH', path: '/api/household', body: { meals_to_calendar: true, meals_calendar_slots: ['breakfast'] } }, undo: [{ api: { method: 'PATCH', path: '/api/household', body: { meals_to_calendar: false, meals_calendar_slots: ['dinner'] } } }] },
+          { api: { method: 'PUT', path: '/api/meals/2026-10-30/breakfast', body: { free_text: 'Waffles {tag}' }, status: 201 }, undo: [{ api: { method: 'DELETE', path: '/api/meals/2026-10-30/breakfast' } }] },
+          { goto: '/calendar/day?date=2026-10-30' },
+          { tap: eventButton('/Waffles {tag}/') },
+          { url: '/meals?day=2026-10-30&meal=breakfast' },
+          { notVisible: editSheet },
+        ],
+      },
+      {
         name: 'deleting a repeating event asks about every repeat; Cancel keeps it',
         layouts: phone,
         about: 'A weekly event: the sheet notes that changes apply to every repeat, and Delete asks "Delete every repeat of this event?".',

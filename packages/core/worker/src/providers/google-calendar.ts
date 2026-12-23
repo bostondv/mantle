@@ -1,7 +1,7 @@
 import type { CalendarEvent, CalendarWarning, CreateEventRequest, EventScope, HouseholdConfig, PatchEventRequest } from '@fd/shared';
 import { attribute, calendarMemberIds, calendarSet, readCalendars, sameMembers, writeCalendar, type CalendarSet } from '../calendar/calendars.ts';
 import { decodeEventId, eventMaster } from '../calendar/ids.ts';
-import { mergeSourced, publish, type Sourced } from '../calendar/model.ts';
+import { mealFields, mergeSourced, publish, type Sourced } from '../calendar/model.ts';
 import { gapi, GoogleApiError, gpaginate, seg } from '../google/api.ts';
 import type { Connection, GoogleEnv } from '../google/store.ts';
 import { GoogleNotConnected } from '../google/tokens.ts';
@@ -64,7 +64,7 @@ export function normalise(e: GEvent, calendarId: string, tz: string): Sourced {
   const day = allDay ? start : dayOf(Date.parse(e.start!.dateTime!), tz);
   const rrule = e.recurrence?.find((l) => l.startsWith('RRULE:'))?.slice('RRULE:'.length) ?? null;
   // a meal event (fd_meal, written by meals/calendar-sync.ts) is the family's: no members, its own colour
-  const meal = priv.fd_meal ? { kind: 'meal' as const, color: e.colorId } : {};
+  const meal = priv.fd_meal ? mealFields(priv.fd_meal, e.colorId) : {};
   return {
     calendarId,
     ical: e.iCalUID ?? null,

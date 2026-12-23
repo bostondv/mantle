@@ -2,7 +2,7 @@ import { Button, Icon, personStyle } from '@fd/ui';
 import { now, today } from '../../clock.ts';
 import { useCoarsePointer, useLayout } from '../../layout.ts';
 import { openSheet } from '../../sheets.ts';
-import { CalStatus, CalToolbar, EventButton, MealMark, TaskButton, useCalHeader } from './Common.tsx';
+import { CalStatus, CalToolbar, EventButton, MealMark, openEvent, TaskButton, useCalHeader } from './Common.tsx';
 import {
   addDays,
   birthdayName,
@@ -152,7 +152,7 @@ export default function Month() {
                           {label}
                         </span>
                       ) : (
-                        <button key={`${g.e.id}-${g.col}`} type="button" class={cls} style={pos} onClick={() => (task ? openSheet('list-task', { listId: task.list_id, itemId: task.id }) : openSheet('add-event', { eventId: g.e.id }))}>
+                        <button key={`${g.e.id}-${g.col}`} type="button" class={cls} style={pos} onClick={() => (task ? openSheet('list-task', { listId: task.list_id, itemId: task.id }) : openEvent(g.e))}>
                           {label}
                         </button>
                       );

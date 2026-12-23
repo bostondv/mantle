@@ -1,9 +1,8 @@
 import { Avatar } from '@fd/ui';
 import { useLayout } from '../../layout.ts';
 import { now, tick, today } from '../../clock.ts';
-import { openSheet } from '../../sheets.ts';
 import { navigate } from '../../router.ts';
-import { CalStatus, CalToolbar, EventButton, TaskButton, useCalHeader } from './Common.tsx';
+import { CalStatus, CalToolbar, EventButton, openEvent, TaskButton, useCalHeader } from './Common.tsx';
 import {
   bucket,
   calendarPeople,
@@ -196,7 +195,7 @@ export default function Day() {
                           left: `calc((100% - ${reserve ? MORE_W : 0}px) * ${col / n} + 4px)`,
                           width: `calc((100% - ${reserve ? MORE_W : 0}px) / ${n} - 8px)`,
                         }}
-                        onClick={() => openSheet('add-event', { eventId: e.id })}
+                        onClick={() => openEvent(e)}
                       >
                         <b>{e.title}</b>
                         {en - s >= 0.8 && e.location ? <small>{e.location}</small> : null}

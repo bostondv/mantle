@@ -1,4 +1,4 @@
-import type { CalendarEvent } from '@fd/shared';
+import type { CalendarEvent, MealType } from '@fd/shared';
 import { encodeEventId } from './ids.ts';
 
 /** An event as a provider read it: its raw ids, within `calendarId`. Ids go to the client only through publish. */
@@ -39,4 +39,10 @@ export function mergeSourced(items: Sourced[], family: string): CalendarEvent[] 
     out.push(publish(canonical, members));
   }
   return out.sort((a, b) => a.start.localeCompare(b.start));
+}
+
+/** What a meal event (marked '<date>:<meal>' by meals/calendar-sync.ts) adds to the event: its kind, colour and slot. */
+export function mealFields(key: string, color: string | null | undefined) {
+  const [date, meal] = key.split(':') as [string, MealType];
+  return { kind: 'meal' as const, color: color ?? undefined, meal_slot: { date, meal } };
 }

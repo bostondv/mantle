@@ -1,3 +1,5 @@
+import type { MealType } from './meals.ts';
+
 export interface CalendarEvent {
   id: string;
   calendar_id: string;
@@ -16,6 +18,8 @@ export interface CalendarEvent {
   created_by?: string | null;
   /** 'meal': a planned meal on the family calendar (its own styling; members are empty). Only set on meal events. */
   kind?: 'meal' | 'birthday';
+  /** meal events only: the planned slot it stands for. Meal events are read-only here: PATCH and DELETE answer 403 read_only. */
+  meal_slot?: { date: string; meal: MealType };
   /** meal events only: the Google colorId ('1'..'11'); the app maps it to a colour */
   color?: string;
   /** birthday events only: the age turned on this day. Birthdays are read-only, built from the members' birthdays (not in Google). */

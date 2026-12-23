@@ -236,7 +236,7 @@ describe('meal events on Google (stubbed Calendar API)', () => {
 
     const { events } = await new GoogleCalendarProvider(env, clock, household).listRange(TODAY, TODAY);
     const meal = events.find((e) => e.title === 'Leftovers')!;
-    expect(meal).toMatchObject({ kind: 'meal', color: '10', member_ids: [], start: '2026-10-12T17:30:00-04:00' });
+    expect(meal).toMatchObject({ kind: 'meal', meal_slot: { date: TODAY, meal: 'dinner' }, color: '10', member_ids: [], start: '2026-10-12T17:30:00-04:00' });
     const other = events.find((e) => e.title === 'Dentist')!;
     expect(other).not.toHaveProperty('kind');
     expect(other).not.toHaveProperty('color');
@@ -281,6 +281,18 @@ describe('meal events through the routes (mock calendar)', () => {
     expect(events.filter((e) => e.kind === 'meal')).toEqual([
       expect.objectContaining({ title: '🌮 Fajitas + Salad', color: '10', member_ids: [], start: '2026-10-12T17:30:00-04:00', end: '2026-10-12T18:05:00-04:00' }),
     ]);
+  });
+
+  it('names the slot of a meal event and refuses to edit or delete it as an event', async () => {
+    await as.patch('/api/household', { meals_to_calendar: true });
+    await as.put(`/api/meals/${TODAY}/dinner`, { free_text: 'Soup' });
+    const meal = (await dayEvents()).find((e) => e.kind === 'meal')!;
+    expect(meal.meal_slot).toEqual({ date: TODAY, meal: 'dinner' });
+
+    const url = `/api/calendar/events/${encodeURIComponent(meal.id)}`;
+    expect((await as.patch(url, { title: 'Nope' })).status).toBe(403);
+    expect((await as.del(url)).status).toBe(403);
+    expect((await dayEvents()).find((e) => e.id === meal.id)?.title).toBe(meal.title);
   });
 
   it('keeps the meal request successful when Google refuses the write', async () => {

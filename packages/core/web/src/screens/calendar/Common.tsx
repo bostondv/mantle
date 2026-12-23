@@ -9,9 +9,10 @@ import { today } from '../../clock.ts';
 import { useLayout } from '../../layout.ts';
 import { navigate } from '../../router.ts';
 import { openSheet } from '../../sheets.ts';
+import { mealHref } from '../meals/weeks.ts';
 import { ControlEnd, ControlRow, FilterSheet, MenuChip, SummaryChip, TextChip, type MenuOption } from '../../shell/ControlRow.tsx';
 import { usePageHeader } from '../../shell/header.ts';
-import { birthdayName, calHref, clearHidden, dayOfLabel, eventStyle, FAMILY, hiddenPeople, isBirthday, monthStart, shiftAnchor, startHHMM, timeLabel, togglePerson, weekStart, type Ev, type View } from './cal.ts';
+import { birthdayName, calHref, clearHidden, dayOfLabel, eventStyle, FAMILY, hiddenPeople, isBirthday, monthStart, shiftAnchor, startDay, startHHMM, timeLabel, togglePerson, weekStart, type Ev, type View } from './cal.ts';
 import { CalWarnings, UpdatedNote } from './Freshness.tsx';
 import { rememberCalendarView } from './lastView.ts';
 import styles from './Common.module.css';
@@ -162,13 +163,19 @@ export function BirthdayChip({ e }: { e: Ev }) {
   );
 }
 
-/** One event as a coloured card. Opens the sheet in edit mode; repeats are edited as a whole series. Birthdays are not editable. */
+/** A planned meal opens in meal planning (its slot, else that day's week); any other event opens the sheet in edit mode. */
+export function openEvent(e: Ev): void {
+  if (e.kind !== 'meal') openSheet('add-event', { eventId: e.id });
+  else navigate(e.meal_slot ? mealHref(e.meal_slot.date, e.meal_slot.meal) : `/meals?week=${startDay(e)}`);
+}
+
+/** One event as a coloured card. Opens as `openEvent` says; repeats are edited as a whole series. Birthdays are not editable. */
 export function EventButton({ e, past, day }: { e: Ev; past?: boolean; /** the day it is shown on: a multi-day event then says "Day 2/3" */ day?: string }) {
   if (isBirthday(e)) return <BirthdayChip e={e} />;
   const dayOf = day ? dayOfLabel(e, day) : null;
   const cls = [styles.ev, e.all_day ? styles.allday : '', past ? styles.past : ''].filter(Boolean).join(' ');
   return (
-    <button type="button" class={cls} style={eventStyle(e)} onClick={() => openSheet('add-event', { eventId: e.id })}>
+    <button type="button" class={cls} style={eventStyle(e)} onClick={() => openEvent(e)}>
       {e.all_day ? null : <small data-part="when">{day && e.start.slice(0, 10) < day ? 'Continues' : timeLabel(startHHMM(e))}</small>}
       {dayOf ? <small>{dayOf}</small> : null}
       <b>
