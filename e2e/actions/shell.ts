@@ -4,6 +4,19 @@ import type { AdapterAction } from 'featuremap';
 /** App-specific actions and assertions for the `shell` area, used from feature data as { do: { name: 'shell.<name>', args, as } }. Names must start with "shell.". */
 export const actions: Record<string, AdapterAction> = {
   /**
+   * Stands in for the on-screen keyboard: the visual viewport reports only `height` px (args.height), and says it resized.
+   * Without args.height the keyboard goes away again. A field must have focus for the app to treat it as a keyboard.
+   */
+  'shell.keyboard': async ({ page, args }) => {
+    await page.evaluate((height) => {
+      const vv = window.visualViewport!;
+      if (height) Object.defineProperty(vv, 'height', { configurable: true, get: () => height });
+      else delete (vv as unknown as { height?: number }).height;
+      vv.dispatchEvent(new Event('resize'));
+    }, Number(args.height ?? 0));
+  },
+
+  /**
    * The page layout rules on the current route: the document scrolls (main is not its own scroller), nothing scrolls sideways,
    * and a page that opts into fill mode (wide screens only) fills the viewport below the top bar without scrolling the document.
    */

@@ -21,10 +21,12 @@ const SWAP_MS = 400;
  *
  * `size="full"` is the edit/create surface: on a phone it fills the screen from just under the status bar down over the
  * tab bar; on wider screens it is a tall centred card (880 px). The header is only Close (left) and the title, the body
- * scrolls, and the footer is pinned to the bottom (safe-area padding included). While the on-screen keyboard is up
- * (`html.kb-open`, see shell/keyboard.ts) the footer is hidden and the body gets keyboard-height padding, so the focused
- * field can always scroll clear of the keyboard; iOS Safari keeps fixed elements on the layout viewport, so a pinned
- * footer would otherwise end up behind the keyboard. `phoneFull` makes a md/lg sheet a full sheet on phones only.
+ * scrolls, and the footer is pinned to the bottom (safe-area padding included). `phoneFull` makes a md/lg sheet a full
+ * sheet on phones only.
+ *
+ * While the on-screen keyboard is up (`html.kb-open`, see shell/keyboard.ts) every sheet shrinks to the area above it
+ * (iOS Safari keeps fixed elements on the layout viewport, behind the keyboard), and a full sheet on a phone hides its
+ * footer to leave the body the room.
  *
  * `dirty` guards user-initiated closes (Close button, Esc, scrim): a "Leave without saving?" confirm appears first.
  * Closing from code (after a save) calls the parent's own handler and is never guarded.
