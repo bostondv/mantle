@@ -25,6 +25,7 @@
 .dn b { font-size: var(--fs-20); line-height: 1.1; }
 .today .dn b { background: var(--accent); color: var(--vellum-ink); border-radius: 50%; width: 34px; height: 34px; display: inline-grid; place-items: center; font-size: var(--fs-17); }
 .today .dn span { color: var(--accent); }
+.more { position: relative; display: grid; place-items: center; width: 28px; height: 28px; margin: 6px auto 0; border: 2px dashed var(--line-2); border-radius: 10px; background: transparent; color: var(--mute); font: inherit; font-size: var(--fs-16); cursor: pointer; }
 .past { opacity: .5; }
 .past:hover, .past:focus-within { opacity: 1; }
 .dishes { display: flex; flex-direction: column; gap: 4px; min-width: 0; }

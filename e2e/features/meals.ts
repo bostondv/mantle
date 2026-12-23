@@ -37,7 +37,7 @@ export const meals: Feature[] = [
     id: 'meals',
     title: 'Meal plan',
     description:
-      'The plan as a schedule list of weeks (a dinner per day, smaller breakfast and lunch rows when planned, a dashed Add dinner when empty). Wide screens (tablet, frame) show the selected meal beside it; the phone shows the list and opens a meal as its own screen.',
+      'The plan as a schedule list of weeks (a dinner per day, smaller breakfast and lunch rows when planned, a dashed Add dinner when empty, and a + under the date to add more once dinner is planned). Wide screens (tablet, frame) show the selected meal beside it; the phone shows the list and opens a meal as its own screen.',
     routes: ['/meals'],
     owns: SRC,
     reach: [{ goto: '/meals' }],
@@ -67,6 +67,20 @@ export const meals: Feature[] = [
           { visible: shopChip('2026-10-12') },
           { visible: shopChip('2026-10-19') },
           { count: { ...shopChip('2026-10-05'), n: 0 } },
+        ],
+      },
+      {
+        name: 'several-recipes',
+        about: 'a day with dinner planned has a + under its date: it adds further recipes to the dinner slot, or to another meal',
+        ops: [
+          { api: { method: 'PUT', path: '/api/meals/{planWeek+3d}/dinner', body: { recipe_id: 'rcp-fajitas', position: 0 } }, undo: [{ api: { method: 'DELETE', path: '/api/meals/{planWeek+3d}/dinner' } }] },
+          { goto: '/meals?week={planWeek}' },
+          { tap: { role: 'button', name: '/^Add more on /', in: { css: `[data-day="${day(3)}"]` } } },
+          { tap: { role: 'button', name: '/^Recipe/' } },
+          { fill: { role: 'searchbox', name: 'Search recipes', value: 'Greek' } },
+          { tap: { role: 'button', name: '/Greek chicken bowls/' } },
+          { visible: { role: 'link', name: '/Greek chicken bowls/', nth: 0 } },
+          { api: { path: '/api/meals?from={planWeek+3d}&to={planWeek+3d}', pick: 'entries', count: 2 } },
         ],
       },
       {

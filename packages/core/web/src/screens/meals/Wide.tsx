@@ -36,7 +36,7 @@ export default function Wide() {
     selected = entries?.find((e) => e.date === selDay && e.meal === selMeal && e.position === pos);
   } else {
     for (const m of PICK_ORDER) {
-      selected = entries?.find((e) => e.date === now && e.meal === m && e.position === 0);
+      selected = entries?.find((e) => e.date === now && e.meal === m);
       if (selected) break;
     }
   }
