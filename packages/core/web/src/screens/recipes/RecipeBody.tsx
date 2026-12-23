@@ -5,7 +5,7 @@ import type { ComponentChildren } from 'preact';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import type { Recipe as RecipeT } from '@fd/shared';
 import { ApiError, api } from '../../api.ts';
-import { Button, Card, EmptyState, Icon, IconButton, Skeleton, Stepper, toast } from '@fd/ui';
+import { Button, Card, EmptyState, Icon, IconButton, Sheet, Skeleton, Stepper, toast } from '@fd/ui';
 import { mutate, useQuery, type Query } from '../../data.ts';
 import { useIsFrame } from '../../layout.ts';
 import { openSheet } from '../../sheets.ts';
@@ -110,6 +110,9 @@ export function RecipeBody({
 }) {
   const frame = useIsFrame();
   const { r, id, shown, q } = v;
+  const [qrOpen, setQrOpen] = useState(false);
+
+  useEffect(() => setQrOpen(false), [id]);
 
   if (!r) {
     const missing = q.error.value instanceof ApiError && q.error.value.status === 404;
@@ -145,6 +148,14 @@ export function RecipeBody({
       <Card pad={false} class={styles.hero}>
         <div class={styles.art} style={{ background: art.background }}>
           {r.photo_url ? <img src={r.photo_url} alt="" /> : art.emoji}
+          {source && frame ? (
+            <IconButton
+              icon="qr-code"
+              aria-label="Show QR code for the original recipe"
+              class={styles.qrBtn}
+              onClick={() => setQrOpen(true)}
+            />
+          ) : null}
         </div>
         <div class={styles.bd}>
           <h2>{r.title}</h2>
@@ -169,15 +180,6 @@ export function RecipeBody({
               <b>{shown}</b>
             </div>
           </div>
-          {source && frame ? (
-            <div class={styles.src}>
-              <img class={styles.qr} src={`/api/qr?recipe=${encodeURIComponent(id)}`} alt="QR code for the original recipe" width="72" height="72" />
-              <span>
-                <b>Open the original on your phone</b>
-                Scan to view on {siteOf(source)}
-              </span>
-            </div>
-          ) : null}
           {source && !frame && !column ? (
             <a class={`fd-btn fd-btn-secondary fd-btn-md ${styles.openOrig}`} href={source} target="_blank" rel="noopener noreferrer external">
               <Icon name="link" />
@@ -229,6 +231,23 @@ export function RecipeBody({
         ))}
         {r.notes ? <div class={styles.notes}>{r.notes}</div> : null}
       </Card>
+      {qrOpen && source && frame ? (
+        <Sheet
+          title={r.title}
+          onClose={() => setQrOpen(false)}
+          footer={
+            <Button size="lg" variant="ghost" onClick={() => setQrOpen(false)}>
+              Close
+            </Button>
+          }
+        >
+          <div class={styles.qrSheet}>
+            <img src={`/api/qr?recipe=${encodeURIComponent(id)}`} alt="QR code for the original recipe" width="320" height="320" />
+            <p class={styles.qrTitle}>Open the original on your phone</p>
+            <p class={styles.qrSite}>Scan to view on {r.source_site ?? siteOf(source)}</p>
+          </div>
+        </Sheet>
+      ) : null}
     </div>
   );
 }

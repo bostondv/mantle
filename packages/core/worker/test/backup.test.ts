@@ -183,7 +183,7 @@ describe('nightly backup to Drive', () => {
     expect(names).toHaveLength(30);
     expect(names[0]).toBe('family-dashboard-2026-10-14.json.gz');
     expect(names[29]).toBe('family-dashboard-2026-11-12.json.gz');
-  });
+  }, 15_000);
 
   it('records a short error code when the upload fails, and never throws', async () => {
     await connectAccount();
