@@ -27,7 +27,7 @@ import { subscriptionRoutes } from './subscriptions.ts';
  *  - /api/calendar/subscriptions (routes/subscriptions.ts)
  * Event ids name their calendar (calendar/ids.ts); an id for a calendar this household does not read is a 400.
  * Repeats: the built-in calendar edits by scope (this, following, all). Google events and the mock support scope=all only
- * (501 for the others). ICS events are read only: PATCH and DELETE answer 403 read_only.
+ * (501 for the others). ICS events and planned meals are read only: PATCH and DELETE answer 403 read_only.
  * Birthdays (kind 'birthday', calendar/birthdays.ts) are built on each read and are read only: their ids have no '.', so
  * PATCH and DELETE refuse them as unknown ids.
  */
@@ -68,6 +68,7 @@ const badEventId = (c: Context) => c.json({ error: 'invalid_request', message: '
 const noCalendar = (c: Context) => c.json({ error: 'invalid_request', message: 'that member has no calendar, so they cannot be added to an event' }, 400);
 const notSupported = (c: Context) => c.json({ error: 'scope_not_supported', message: 'repeating events support scope=all only' }, 501);
 const readOnly = (c: Context) => c.json({ error: 'read_only', message: 'this event comes from a subscribed calendar and cannot be changed here' }, 403);
+const mealEvent = (c: Context) => c.json({ error: 'read_only', message: 'this is a planned meal: change it in meal planning' }, 403);
 const needsDay = (c: Context) => c.json({ error: 'invalid_request', message: 'this and following need the day of the occurrence (date=YYYY-MM-DD)' }, 400);
 
 /** Only the FREQ values we expand: a fine FREQ (SECONDLY, HOURLY) over a year is too many occurrences. */
@@ -212,6 +213,7 @@ calendarRoutes.patch(
     const current = await cal.get(id);
     if (!current) return c.json({ error: 'not_found' }, 404);
     if (current.read_only) return readOnly(c);
+    if (current.kind === 'meal') return mealEvent(c);
     const builtin = current.source === 'builtin';
     if (current.rrule && !builtin && scope !== 'all') return notSupported(c);
     // a Google event: a member already on it may stay without a calendar, but adding one needs a calendar
@@ -250,6 +252,7 @@ calendarRoutes.delete(
     const current = await cal.get(id);
     if (!current) return c.json({ error: 'not_found' }, 404);
     if (current.read_only) return readOnly(c);
+    if (current.kind === 'meal') return mealEvent(c);
     if (current.rrule && current.source !== 'builtin' && scope !== 'all') return notSupported(c);
     try {
       if (!(await cal.remove(id, scope, date))) return c.json({ error: 'not_found' }, 404);

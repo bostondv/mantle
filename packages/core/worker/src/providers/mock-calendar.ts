@@ -2,7 +2,7 @@ import { and, eq } from 'drizzle-orm';
 import type { CalendarEvent, CreateEventRequest, EventScope, HouseholdConfig, PatchEventRequest } from '@fd/shared';
 import { attribute, calendarMemberIds, calendarSet, sameMembers, writeCalendar, type CalendarSet } from '../calendar/calendars.ts';
 import { decodeEventId, eventMaster } from '../calendar/ids.ts';
-import { mergeSourced, publish, type Sourced } from '../calendar/model.ts';
+import { mealFields, mergeSourced, publish, type Sourced } from '../calendar/model.ts';
 import { occurrencesOf } from '../calendar/recur.ts';
 import type { Db } from '../db/index.ts';
 import { mockCalendarEvents as t } from '../db/schema.ts';
@@ -19,7 +19,7 @@ const toSourced = (r: Row, c: CalendarSet): Sourced => ({
     id: r.id, calendar_id: r.calendar_id, title: r.title, start: r.start, end: r.end, all_day: r.all_day,
     member_ids: attribute(c, r.calendar_id, r.member_ids), location: r.location, notes: r.notes, rrule: r.rrule, created_by: r.created_by,
     // a meal event (meal_key set by the meal sync) is the family's and carries its colour, as in Google
-    ...(r.meal_key ? { kind: 'meal' as const, color: r.color_id ?? undefined } : {}),
+    ...(r.meal_key ? mealFields(r.meal_key, r.color_id) : {}),
   },
 });
 

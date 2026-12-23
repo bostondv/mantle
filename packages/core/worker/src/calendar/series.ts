@@ -1,3 +1,4 @@
+import { mealFields } from './model.ts';
 import type { CalendarEvent } from '@fd/shared';
 import { eventMaster } from './ids.ts';
 import { boundsOf, occurrencesOf, type Series } from './recur.ts';
@@ -45,7 +46,7 @@ export function eventOf(r: SeriesRow): CalendarEvent {
     notes: r.notes,
     rrule: r.rrule,
     created_by: r.created_by,
-    ...(r.meal_key ? { kind: 'meal' as const, color: r.color_id ?? undefined } : {}),
+    ...(r.meal_key ? mealFields(r.meal_key, r.color_id) : {}),
   };
 }
 
