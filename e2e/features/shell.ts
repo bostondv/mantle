@@ -25,7 +25,8 @@ const TABS = ['Today', 'Calendar', 'Meals', 'Lists'];
 /** Navigate to a section from the tab bar or rail (phone: through Menu for the sections that are not tabs), as a person would. */
 function go(section: string): Op[] {
   const link = { role: 'link', name: section, exact: true } as const;
-  const viaRail: Op = { tap: { ...link, in: main }, layouts: ['tablet'] };
+  const railLink = section === 'Today' ? ({ role: 'link', name: 'Mantle home', exact: true } as const) : link;
+  const viaRail: Op = { tap: { ...railLink, in: main }, layouts: ['tablet'] };
   return TABS.includes(section)
     ? [viaRail, { tap: { ...link, in: main }, layouts: ['phone'] }]
     : [viaRail, { tap: { role: 'link', name: 'Menu', exact: true }, layouts: ['phone'] }, { tap: link, layouts: ['phone'] }];
@@ -103,7 +104,8 @@ export const shell: Feature[] = [
           { attr: { target: { role: 'link', name: 'Meals', exact: true, in: main }, name: 'aria-current', equals: 'page' }, layouts: ['phone'] },
           { attr: { target: { role: 'link', name: 'Recipes', exact: true, in: main }, name: 'aria-current', equals: 'page' }, layouts: ['tablet'] },
           { goto: '/' },
-          { attr: { target: { role: 'link', name: 'Today', exact: true, in: main }, name: 'aria-current', equals: 'page' } },
+          { attr: { target: { role: 'link', name: 'Today', exact: true, in: main }, name: 'aria-current', equals: 'page' }, layouts: ['phone'] },
+          { attr: { target: { role: 'link', name: 'Mantle home', exact: true, in: main }, name: 'aria-current', equals: 'page' }, layouts: ['tablet'] },
         ],
       },
       {
@@ -127,7 +129,7 @@ export const shell: Feature[] = [
   {
     id: 'shell.rail',
     title: 'Navigation rail',
-    description: 'Wide screens: a fixed left rail with every section (Today ... Draw), then Add, Settings and Sleep at the bottom; the open section is highlighted.',
+    description: 'Wide screens: a fixed left rail with the Mantle monogram linking to Today, every other section (Calendar ... Draw), then Add, Settings and Sleep at the bottom; the open section is highlighted.',
     routes: [],
     layouts: ['tablet'],
     owns: ['packages/core/web/src/shell/Rail.tsx', 'packages/core/web/src/shell/nav.ts', 'packages/core/web/src/shell/shell.module.css'],
@@ -140,7 +142,7 @@ export const shell: Feature[] = [
         about: 'the rail is in the order above and fixed; the top bar sticks',
         ops: [
           { goto: '/' },
-          { order: { target: { role: 'link', in: main }, filter: '^(Today|Calendar|Chores|Lists|Meals|Recipes|Photos|Notes|Draw|Settings|Sleep)$', equals: ['Today', 'Calendar', 'Chores', 'Lists', 'Meals', 'Recipes', 'Photos', 'Notes', 'Draw', 'Settings', 'Sleep'] } },
+          { order: { target: { role: 'link', in: main }, filter: '^(Calendar|Chores|Lists|Meals|Recipes|Photos|Notes|Draw|Settings|Sleep)$', equals: ['Calendar', 'Chores', 'Lists', 'Meals', 'Recipes', 'Photos', 'Notes', 'Draw', 'Settings', 'Sleep'] } },
           { goto: '/recipes' },
           { wait: { role: 'searchbox', name: 'Search recipes' } },
           { style: { target: { css: 'nav[aria-label="Main"]' }, prop: 'position', equals: 'fixed' } },
@@ -159,6 +161,9 @@ export const shell: Feature[] = [
           { tap: { role: 'link', name: 'Settings', exact: true, in: main } },
           { url: '/settings' },
           { attr: { target: { role: 'link', name: 'Settings', exact: true, in: main }, name: 'aria-current', equals: 'page' } },
+          { tap: { role: 'link', name: 'Mantle home', exact: true, in: main } },
+          { url: '/' },
+          { attr: { target: { role: 'link', name: 'Mantle home', exact: true, in: main }, name: 'aria-current', equals: 'page' } },
         ],
       },
     ],

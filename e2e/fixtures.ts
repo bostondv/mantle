@@ -71,7 +71,8 @@ export type Section = 'Today' | 'Calendar' | 'Chores' | 'Lists' | 'Meals' | 'Rec
 export async function goSection(page: Page, name: Section) {
   const wide = (page.viewportSize()?.width ?? 0) >= 700;
   if (wide || TAB_SECTIONS.includes(name)) {
-    await page.getByRole('navigation', { name: 'Main' }).getByRole('link', { name, exact: true }).click();
+    const linkName = wide && name === 'Today' ? 'Mantle home' : name;
+    await page.getByRole('navigation', { name: 'Main' }).getByRole('link', { name: linkName, exact: true }).click();
   } else {
     await page.getByRole('link', { name: 'Menu', exact: true }).click();
     await page.getByRole('link', { name, exact: true }).click();

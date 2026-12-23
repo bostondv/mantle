@@ -15,7 +15,12 @@ const TABS = ['Today', 'Calendar', 'Meals', 'Lists'];
 /** Opens a section from the tab bar / rail; sections outside the phone tab bar go through Menu. `perf` goes on the op that makes it happen. */
 const goTab = (name: string, perf?: Op['perf']): Op[] =>
   TABS.includes(name)
-    ? [{ tap: mainNav(name), perf }]
+    ? name === 'Today'
+      ? [
+          { tap: mainNav('Mantle home'), layouts: wide, perf },
+          { tap: mainNav(name), layouts: phone, perf },
+        ]
+      : [{ tap: mainNav(name), perf }]
     : [
         { tap: mainNav(name), layouts: wide, perf },
         { group: [{ tap: { role: 'link', name: 'Menu', exact: true } }, { tap: { role: 'link', name, exact: true } }], layouts: phone, perf },
