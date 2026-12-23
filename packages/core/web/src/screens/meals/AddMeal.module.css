@@ -1,4 +1,6 @@
 .pop { position: fixed; z-index: 60; width: 320px; max-height: calc(100vh - 16px); overflow-y: auto; background: var(--surface); border-radius: var(--r-l); box-shadow: 0 12px 48px rgba(30, 27, 24, .18), 0 0 0 1px var(--line); padding: 8px; }
+/* on-screen keyboard up (shell/keyboard.ts): move to the top of what is left, over the inline position, and scroll inside */
+:global(html.kb-open) .pop { top: calc(var(--vv-top, 0px) + 8px) !important; max-height: calc(var(--vv-h, 100vh) - 16px); }
 .hd { padding: 8px 12px 6px; font-size: var(--fs-12); font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--mute); }
 .menu, .picks { display: flex; flex-direction: column; gap: 2px; }
 .seg { margin: 4px 4px 8px; align-self: stretch; }

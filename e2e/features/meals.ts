@@ -22,6 +22,7 @@ const status = (hasText: string): Target => ({ role: 'status', hasText });
 const undoIn = (hasText: string): Step => ({ tap: { role: 'button', name: 'Undo', in: status(hasText) } });
 const remove: Target = { role: 'button', name: '/^Remove$/' };
 const addDialog: Target = { role: 'dialog', name: '/^Add to /' };
+const noteBox: Target = { role: 'textbox', name: 'Note', exact: true };
 const shopDialog: Target = { role: 'dialog', name: 'Shop for the week', exact: true };
 const shopChip = (week: string): Target => ({ role: 'button', name: 'Shop for the week', exact: true, in: { css: `[data-week="${week}"]` } });
 const liftedSlots = '[data-mslot][class*="target"], [data-mslot][class*="over"]';
@@ -151,6 +152,24 @@ export const meals: Feature[] = [
     },
     checks: [{ visible: addDialog }],
     flows: [
+      {
+        name: 'fits above the on-screen keyboard',
+        about: 'Writing a note: the sheet (phone) or popover (wide) stays above the keyboard, field and button both, and goes back when the keyboard closes.',
+        ops: [
+          { goto: '/meals?week={planWeek}' },
+          { tap: addDinnerIn(day(0)) },
+          { tap: { role: 'button', name: '/^Note/' } },
+          { focus: noteBox },
+          { measure: { as: 'before', what: 'bottom', target: addDialog, until: { op: '>', value: 0 } } },
+          { do: { name: 'shell.keyboard', args: { height: 420 } } },
+          { measure: { as: 'box', what: 'bottom', target: noteBox, until: { op: '<=', value: 420 } } },
+          { measure: { as: 'save', what: 'bottom', target: { role: 'button', name: '/^Add to/', in: addDialog }, until: { op: '<=', value: 420 } } },
+          { measure: { as: 'top', what: 'top', target: addDialog, until: { op: '>=', value: 0 } } },
+          { do: { name: 'shell.keyboard' } },
+          { measure: { as: 'after', what: 'bottom', target: addDialog, until: { op: '==', value: '{before}' } } },
+          { visible: noteBox },
+        ],
+      },
       {
         name: 'eat-out',
         about: 'Eat out plans "Eat out" when no restaurant is given, and with a name plans "Eat out: Pizzeria"; selecting it and Remove takes it off again',

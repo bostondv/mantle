@@ -206,6 +206,8 @@ dialog.fd-sheet {
 }
 dialog.fd-sheet[open] { display: grid; place-items: center; grid-template-rows: minmax(0, 1fr); }
 dialog.fd-sheet:focus { outline: 0; }
+/* on-screen keyboard up (shell/keyboard.ts): the dialog is only the area above it, so every panel is sized and placed there */
+html.kb-open dialog.fd-sheet { top: var(--vv-top, 0px); bottom: auto; height: var(--vv-h, 100%); }
 dialog.fd-sheet::backdrop { background: rgba(30, 27, 24, .42); animation: fd-fade .18s; } /* literal: ::backdrop does not inherit custom properties in older Chromium */
 .fd-sheet-panel {
   display: flex; flex-direction: column; min-height: 0; width: min(560px, calc(100% - 32px)); max-height: calc(100% - 48px);
@@ -266,9 +268,9 @@ dialog.fd-sheet-anchored[open] { place-items: start; }
   /* the primary action takes the width; secondary ones (Cancel, Delete) keep their own */
   .fd-sheet-full .fd-sheet-foot .fd-btn, .fd-sheet-pfull .fd-sheet-foot .fd-btn { flex: 0 0 auto; }
   .fd-sheet-full .fd-sheet-foot .fd-btn-primary, .fd-sheet-pfull .fd-sheet-foot .fd-btn-primary { flex: 1 1 0; margin-left: 0; }
-  /* on-screen keyboard up: footer would sit behind it, so hide it and let the body scroll clear of the keyboard */
+  /* on-screen keyboard up: little height is left, so the panel takes nearly all of it and a full sheet drops its footer */
+  html.kb-open .fd-sheet:not(.fd-sheet-full, .fd-sheet-pfull) .fd-sheet-panel { max-height: calc(100% - 8px); padding-bottom: 12px; }
   html.kb-open .fd-sheet-full .fd-sheet-foot, html.kb-open .fd-sheet-pfull .fd-sheet-foot { display: none; }
-  html.kb-open .fd-sheet-full .fd-sheet-body, html.kb-open .fd-sheet-pfull .fd-sheet-body { padding-bottom: calc(var(--kb-h, 0px) + 24px); }
 }
 /* A sheet that opens right after another closed (Add menu -> New event): the sheet underneath was just on screen in the same place,
    so it appears with a quick fade instead of rising again (Sheet.tsx adds fd-sheet-swap). Same specificity as the phone rules, later. */

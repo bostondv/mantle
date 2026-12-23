@@ -1,5 +1,6 @@
 // On-screen keyboard. While an editable element has focus and the visual viewport is more than 150 px shorter than the
-// window, <html> gets `kb-open`: global.css slides the tab bar out of view. The document scrolls the focused field into
+// window, <html> gets `kb-open` and the visible area as `--vv-top` / `--vv-h`: global.css slides the tab bar out of view,
+// and sheets and popovers fit themselves into that area (the keyboard covers fixed elements otherwise). The document scrolls the focused field into
 // view itself; after the viewport settles we scroll it once more, as a fallback. That fallback runs once per focus: the
 // viewport also resizes while the user scrolls with the keyboard up, and re-revealing then would scroll them back up.
 
@@ -20,10 +21,18 @@ export function installKeyboard(): () => void {
   let revealed: Element | null = null;
 
   const update = () => {
-    const open = isEditable(document.activeElement) && !!vv && vv.scale === 1 && vv.height < window.innerHeight - KEYBOARD_PX;
-    document.documentElement.classList.toggle('kb-open', open);
-    // keyboard height: full sheets pad their scrolling body by it so the focused field can scroll clear
-    document.documentElement.style.setProperty('--kb-h', open && vv ? `${Math.max(0, Math.round(window.innerHeight - vv.height - vv.offsetTop))}px` : '0px');
+    const root = document.documentElement;
+    // some iOS versions shrink innerHeight along with the visual viewport; the root's clientHeight stays put. Read last:
+    // it can force a layout.
+    const open = isEditable(document.activeElement) && !!vv && vv.scale === 1 && vv.height < Math.max(window.innerHeight, root.clientHeight) - KEYBOARD_PX;
+    root.classList.toggle('kb-open', open);
+    if (open) {
+      root.style.setProperty('--vv-top', `${Math.round(vv.offsetTop)}px`);
+      root.style.setProperty('--vv-h', `${Math.round(vv.height)}px`);
+    } else {
+      root.style.removeProperty('--vv-top');
+      root.style.removeProperty('--vv-h');
+    }
   };
   // the keyboard animates in or out after focus moves, so the viewport is checked again when it settles
   const reveal = () => {
@@ -49,12 +58,15 @@ export function installKeyboard(): () => void {
   document.addEventListener('focusin', onFocusIn);
   document.addEventListener('focusout', onFocusOut);
   vv?.addEventListener('resize', onViewport);
+  // iOS pans the visual viewport over the page while the keyboard is up: follow it, without revealing again
+  vv?.addEventListener('scroll', update);
   window.addEventListener('resize', update);
   return () => {
     clearTimeout(settle);
     document.removeEventListener('focusin', onFocusIn);
     document.removeEventListener('focusout', onFocusOut);
     vv?.removeEventListener('resize', onViewport);
+    vv?.removeEventListener('scroll', update);
     window.removeEventListener('resize', update);
     document.documentElement.classList.remove('kb-open');
   };
