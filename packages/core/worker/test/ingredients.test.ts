@@ -48,6 +48,13 @@ describe('parseIngredient', () => {
     expect(p('¼ cup vodka')).toMatchObject({ qty: 0.25, unit: 'cup', item: 'vodka' });
     expect(p('0.5 tsp salt')).toMatchObject({ qty: 0.5, unit: 'tsp', item: 'salt' });
   });
+  it('meal-kit "unit(s)" and other "(s)" suffixes are not items or notes', () => {
+    expect(p('1 unit(s) Sweet Potato')).toMatchObject({ qty: 1, unit: null, item: 'sweet potato', note: null });
+    expect(p('2 units sweet potatoes')).toMatchObject({ qty: 2, unit: null, item: 'sweet potatoes', note: null });
+    expect(p('½ Unit(s) Lemon, zested')).toMatchObject({ qty: 0.5, unit: null, item: 'lemon', note: 'zested' });
+    expect(p('2 clove(s) garlic')).toMatchObject({ qty: 2, unit: 'clove', item: 'garlic', note: null });
+    expect(p('2 tomato(es)')).toMatchObject({ qty: 2, item: 'tomato', note: null });
+  });
   it('mixed numbers with a space before a unicode fraction', () => {
     expect(p('1 ½ pounds peeled shrimp')).toMatchObject({ qty: 1.5, unit: 'lb', item: 'peeled shrimp', note: null });
     expect(p('2 ¼ cups flour')).toMatchObject({ qty: 2.25, unit: 'cup', item: 'flour' });
