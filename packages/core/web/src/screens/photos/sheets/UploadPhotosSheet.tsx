@@ -155,6 +155,7 @@ export default function UploadPhotosSheet({ close, album }: SheetProps) {
   const [newName, setNewName] = useState(() => monthYear(now()));
   const [items, setItems] = useState<Item[]>([]);
   const [busy, setBusy] = useState(false);
+  const [sending, setSending] = useState(0); // how many this upload started with: the label (and width) holds while they go
   const seq = useRef(0);
   const previews = useRef<string[]>([]);
 
@@ -186,6 +187,7 @@ export default function UploadPhotosSheet({ close, album }: SheetProps) {
 
   const start = async () => {
     if (!canUpload) return;
+    setSending(pending.length);
     setBusy(true);
     let albumId = choice;
     try {
@@ -251,7 +253,8 @@ export default function UploadPhotosSheet({ close, album }: SheetProps) {
 
   const addedCount = items.filter((it) => it.stage === 'added').length;
   const skippedCount = items.filter((it) => it.stage === 'skipped').length;
-  const label = pending.length === 1 ? 'photo' : 'photos';
+  const count = busy ? sending : pending.length;
+  const label = count === 1 ? 'photo' : 'photos';
 
   return (
     <Sheet
@@ -269,8 +272,8 @@ export default function UploadPhotosSheet({ close, album }: SheetProps) {
               Done
             </Button>
           ) : (
-            <Button size="lg" variant="primary" icon="upload" disabled={!canUpload} onClick={() => void start()}>
-              {busy ? 'Uploading…' : pending.length > 0 ? `Upload ${pending.length} ${label}` : 'Upload'}
+            <Button size="lg" variant="primary" icon="upload" disabled={!canUpload} loading={busy} onClick={() => void start()}>
+              {count > 0 ? `Upload ${count} ${label}` : 'Upload'}
             </Button>
           )}
         </>

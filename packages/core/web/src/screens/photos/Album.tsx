@@ -71,6 +71,7 @@ export default function Album() {
   const [viewId, setViewId] = useState<string | null>(null);
   const [renaming, setRenaming] = useState(false);
   const [deletingAlbum, setDeletingAlbum] = useState(false);
+  const [removingAlbum, setRemovingAlbum] = useState(false);
   // Phone: no toolbar. Add photos is the + menu's (it knows the open album); Rename and Delete are top-bar icons.
   usePageHeader({
     title: album?.name ?? 'Album',
@@ -78,7 +79,7 @@ export default function Album() {
     phoneActions: album
       ? [
           { icon: 'pencil', label: 'Rename album', haspopup: 'dialog', onClick: () => setRenaming(true) },
-          { icon: 'trash-2', label: 'Delete album', haspopup: 'dialog', onClick: () => setDeletingAlbum(true) },
+          { icon: 'trash-2', label: 'Delete album', haspopup: 'dialog', loading: removingAlbum, onClick: () => setDeletingAlbum(true) },
         ]
       : undefined,
   });
@@ -138,12 +139,14 @@ export default function Album() {
 
   const deleteAlbum = async () => {
     setDeletingAlbum(false);
+    setRemovingAlbum(true);
     try {
       await api.del(key);
       void refresh(ALBUMS);
       toast(`Deleted ${album?.name ?? 'album'}`);
       navigate('/photos', { replace: true });
     } catch {
+      setRemovingAlbum(false);
       toast("Couldn’t delete the album", { kind: 'error' });
     }
   };
@@ -176,7 +179,7 @@ export default function Album() {
           <Button variant="ghost" icon="pencil" onClick={() => setRenaming(true)}>
             Rename
           </Button>
-          <Button variant="ghost" icon="trash-2" onClick={() => setDeletingAlbum(true)}>
+          <Button variant="ghost" icon="trash-2" loading={removingAlbum} onClick={() => setDeletingAlbum(true)}>
             Delete album
           </Button>
         </div>

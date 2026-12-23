@@ -29,7 +29,7 @@ export function CalendarLinkSheet({
   const [color, setColor] = useState<string | null>(subscription?.color ?? AUTOMATIC);
   const [picked, setPicked] = useState<string[]>(subscription?.member_ids ?? []);
   const [error, setError] = useState<string | null>(null);
-  const [busy, setBusy] = useState(false);
+  const [busy, setBusy] = useState<'save' | 'remove' | null>(null);
 
   const trimmed = name.trim();
   const address = url.trim();
@@ -42,7 +42,7 @@ export function CalendarLinkSheet({
     if (!trimmed) return setError('Give the calendar a name.');
     if (!subscription && !address) return setError('Paste the calendar’s link.');
     if (address && !LINK.test(address)) return setError('A calendar link starts with https:// or webcal://.');
-    setBusy(true);
+    setBusy('save');
     setError(null);
     try {
       if (subscription) {
@@ -64,7 +64,7 @@ export function CalendarLinkSheet({
       close();
     } catch (err) {
       setError(failure(err));
-      setBusy(false);
+      setBusy(null);
     }
   }
 
@@ -76,7 +76,7 @@ export function CalendarLinkSheet({
       confirmLabel: 'Remove',
     });
     if (!ok) return;
-    setBusy(true);
+    setBusy('remove');
     try {
       await api.del(`${SUBSCRIPTIONS}/${encodeURIComponent(subscription.id)}`);
       toast(`Removed ${subscription.name}`);
@@ -84,7 +84,7 @@ export function CalendarLinkSheet({
       close();
     } catch (err) {
       setError(failure(err));
-      setBusy(false);
+      setBusy(null);
     }
   }
 
@@ -97,7 +97,7 @@ export function CalendarLinkSheet({
       footer={
         <>
           {subscription ? (
-            <Button size="lg" variant="danger" disabled={busy} onClick={() => void remove()}>
+            <Button size="lg" variant="danger" disabled={busy !== null} loading={busy === 'remove'} onClick={() => void remove()}>
               Remove
             </Button>
           ) : (
@@ -107,7 +107,7 @@ export function CalendarLinkSheet({
             <Button size="lg" variant="ghost" onClick={close}>
               Cancel
             </Button>
-            <Button size="lg" variant="primary" disabled={busy || !changed} onClick={() => void save()}>
+            <Button size="lg" variant="primary" disabled={busy !== null || !changed} loading={busy === 'save'} onClick={() => void save()}>
               {subscription ? 'Save' : 'Add'}
             </Button>
           </span>

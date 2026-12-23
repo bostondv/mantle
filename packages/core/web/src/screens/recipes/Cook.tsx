@@ -3,7 +3,7 @@
 // Wake Lock is granted. The last step's Done logs the recipe as cooked and goes back to its page.
 import { useEffect, useRef, useState } from 'preact/hooks';
 import type { Recipe as RecipeT } from '@fd/shared';
-import { Button, EmptyState, Icon, Skeleton, toast } from '@fd/ui';
+import { Button, ButtonSpinner, EmptyState, Icon, Skeleton, toast } from '@fd/ui';
 import { api, ApiError } from '../../api.ts';
 import { useQuery } from '../../data.ts';
 import { current, navigate } from '../../router.ts';
@@ -258,8 +258,9 @@ function CookView({ id, servings }: { id: string; servings?: number }) {
           Back
         </button>
         {last ? (
-          <button type="button" class={styles.forward} disabled={saving} onClick={() => void finish()}>
+          <button type="button" class={`${styles.forward}${saving ? ' fd-loading' : ''}`} disabled={saving} aria-busy={saving || undefined} onClick={() => void finish()}>
             Done
+            {saving ? <ButtonSpinner /> : null}
           </button>
         ) : (
           <button type="button" class={styles.forward} onClick={() => setI(at + 1)}>

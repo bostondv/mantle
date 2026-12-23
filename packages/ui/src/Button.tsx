@@ -16,27 +16,36 @@ type Props = {
   /** Renders an <a> instead of a <button> (router intercepts same-origin links). */
   href?: string;
   children?: ComponentChildren;
+  /** Waiting on the server: a spinner covers the label, the size stays, clicks are ignored. */
+  loading?: boolean;
 } & Omit<ButtonHTMLAttributes<HTMLButtonElement>, 'size'>;
 
+/** The centred spinner of a loading button. A raw <button> also needs the `fd-loading` class, `disabled` and `aria-busy`. */
+export const ButtonSpinner = () => <span class="fd-btn-spin" aria-hidden="true" />;
+
+/** Loading props for a link, which has no `disabled`. */
+export const busyLink = { 'aria-busy': 'true', 'aria-disabled': 'true', tabIndex: -1, onClick: (e: Event) => e.preventDefault() } as const;
+
 /** Pill button. `<Button variant="primary" icon="plus" onClick={...}>Add</Button>` */
-export function Button({ variant = 'secondary', size = 'md', icon, block, href, children, class: cls, ...rest }: Props) {
+export function Button({ variant = 'secondary', size = 'md', icon, block, href, children, class: cls, loading, disabled, ...rest }: Props) {
   const v = variant === 'default' ? 'secondary' : variant;
-  const c = `fd-btn fd-btn-${v} fd-btn-${size}${block ? ' fd-btn-block' : ''}${cls ? ` ${cls}` : ''}`;
+  const c = `fd-btn fd-btn-${v} fd-btn-${size}${block ? ' fd-btn-block' : ''}${loading ? ' fd-loading' : ''}${cls ? ` ${cls}` : ''}`;
   const body = (
     <>
       {icon ? <Icon name={icon} /> : null}
       {children}
+      {loading ? <ButtonSpinner /> : null}
     </>
   );
   if (href !== undefined) {
     return (
-      <a class={c} href={href} {...(rest as object)}>
+      <a class={c} href={href} {...(rest as object)} {...(loading ? busyLink : {})}>
         {body}
       </a>
     );
   }
   return (
-    <button type="button" class={c} {...rest}>
+    <button type="button" class={c} {...rest} disabled={loading || disabled} aria-busy={loading ? 'true' : undefined}>
       {body}
     </button>
   );

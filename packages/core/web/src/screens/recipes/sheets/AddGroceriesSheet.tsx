@@ -49,7 +49,7 @@ export default function AddGroceriesSheet({ close, ...props }: SheetProps) {
           <Button size="lg" onClick={close}>
             Cancel
           </Button>
-          <Button variant="primary" size="lg" icon="shopping-cart" disabled={!data || !picked.length || busy} onClick={() => void add()}>
+          <Button variant="primary" size="lg" icon="shopping-cart" disabled={!data || !picked.length} loading={busy} onClick={() => void add()}>
             Add {plural(picked.length)}
           </Button>
         </div>

@@ -28,7 +28,7 @@ const fmt = (ts: number) => ago(ts);
 export function ImportShortcut() {
   const [status, setStatus] = useState<ImportTokenStatus | null>(null);
   const [fresh, setFresh] = useState<ImportTokenCreated | null>(null);
-  const [busy, setBusy] = useState(false);
+  const [busy, setBusy] = useState<'make' | 'revoke' | null>(null);
 
   useEffect(() => {
     let live = true;
@@ -42,7 +42,7 @@ export function ImportShortcut() {
   }, []);
 
   async function make() {
-    setBusy(true);
+    setBusy('make');
     try {
       const t = await api.post<ImportTokenCreated>('/api/me/import-token');
       setFresh(t);
@@ -50,11 +50,11 @@ export function ImportShortcut() {
     } catch {
       toast('Couldn’t make a token', { kind: 'error' });
     } finally {
-      setBusy(false);
+      setBusy(null);
     }
   }
   async function revoke() {
-    setBusy(true);
+    setBusy('revoke');
     try {
       await api.del('/api/me/import-token');
       setFresh(null);
@@ -63,7 +63,7 @@ export function ImportShortcut() {
     } catch {
       toast('Couldn’t revoke the token', { kind: 'error' });
     } finally {
-      setBusy(false);
+      setBusy(null);
     }
   }
   async function copy(text: string, what: string) {
@@ -104,11 +104,11 @@ export function ImportShortcut() {
             </p>
           ) : null}
           <div class={styles.row}>
-            <Button size="sm" variant={status.exists ? 'secondary' : 'primary'} disabled={busy} onClick={() => void make()}>
+            <Button size="sm" variant={status.exists ? 'secondary' : 'primary'} disabled={busy !== null} loading={busy === 'make'} onClick={() => void make()}>
               {status.exists ? 'Make a new token' : 'Make an import token'}
             </Button>
             {status.exists ? (
-              <Button size="sm" disabled={busy} onClick={() => void revoke()}>
+              <Button size="sm" disabled={busy !== null} loading={busy === 'revoke'} onClick={() => void revoke()}>
                 Revoke
               </Button>
             ) : null}

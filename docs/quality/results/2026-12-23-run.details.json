@@ -1,0 +1,2123 @@
+[
+ {
+  "test": "S shell: every surface",
+  "project": "phone",
+  "data": [
+   {
+    "state": "shell · default",
+    "profile": "phone",
+    "smallTargets": [],
+    "smallInputs": [],
+    "overflowPx": 0,
+    "overflowCulprits": [],
+    "sidewaysScrollers": [],
+    "textBelowFloor": [],
+    "textBelowBody": [],
+    "totalChars": 0,
+    "charsAtBody": 0,
+    "interactive": 17
+   },
+   {
+    "state": "shell.menu · default",
+    "profile": "phone",
+    "smallTargets": [],
+    "smallInputs": [],
+    "overflowPx": 0,
+    "overflowCulprits": [],
+    "sidewaysScrollers": [],
+    "textBelowFloor": [],
+    "textBelowBody": [],
+    "totalChars": 0,
+    "charsAtBody": 0,
+    "interactive": 15
+   },
+   {
+    "state": "shell.topbar · default",
+    "profile": "phone",
+    "smallTargets": [],
+    "smallInputs": [],
+    "overflowPx": 0,
+    "overflowCulprits": [],
+    "sidewaysScrollers": [],
+    "textBelowFloor": [],
+    "textBelowBody": [],
+    "totalChars": 0,
+    "charsAtBody": 0,
+    "interactive": 47
+   },
+   {
+    "state": "shell.add-menu · default",
+    "profile": "phone",
+    "smallTargets": [],
+    "smallInputs": [],
+    "overflowPx": 0,
+    "overflowCulprits": [],
+    "sidewaysScrollers": [],
+    "textBelowFloor": [],
+    "textBelowBody": [],
+    "totalChars": 0,
+    "charsAtBody": 0,
+    "interactive": 9
+   }
+  ]
+ },
+ {
+  "test": "S today: every surface",
+  "project": "phone",
+  "data": [
+   {
+    "state": "today.tonight.plan · default",
+    "profile": "phone",
+    "smallTargets": [],
+    "smallInputs": [],
+    "overflowPx": 0,
+    "overflowCulprits": [],
+    "sidewaysScrollers": [],
+    "textBelowFloor": [],
+    "textBelowBody": [],
+    "totalChars": 0,
+    "charsAtBody": 0,
+    "interactive": 8
+   }
+  ]
+ },
+ {
+  "test": "S calendar: every surface",
+  "project": "phone",
+  "data": [
+   {
+    "state": "calendar.day · default",
+    "profile": "phone",
+    "smallTargets": [],
+    "smallInputs": [],
+    "overflowPx": 0,
+    "overflowCulprits": [],
+    "sidewaysScrollers": [
+     {
+      "sel": "main.WltFDq > div.iU4IpW_cal > div.nXsQ5G",
+      "label": "M Morgan J Jamie F Felix F Family Pajama",
+      "w": 362,
+      "h": 700
+     }
+    ],
+    "textBelowFloor": [],
+    "textBelowBody": [],
+    "totalChars": 0,
+    "charsAtBody": 0,
+    "interactive": 21
+   },
+   {
+    "state": "calendar.schedule · default",
+    "profile": "phone",
+    "smallTargets": [],
+    "smallInputs": [],
+    "overflowPx": 0,
+    "overflowCulprits": [],
+    "sidewaysScrollers": [],
+    "textBelowFloor": [],
+    "textBelowBody": [],
+    "totalChars": 0,
+    "charsAtBody": 0,
+    "interactive": 62
+   },
+   {
+    "state": "calendar.month · default",
+    "profile": "phone",
+    "smallTargets": [],
+    "smallInputs": [],
+    "overflowPx": 0,
+    "overflowCulprits": [],
+    "sidewaysScrollers": [],
+    "textBelowFloor": [],
+    "textBelowBody": [],
+    "totalChars": 0,
+    "charsAtBody": 0,
+    "interactive": 55
+   },
+   {
+    "state": "calendar.filter · default",
+    "profile": "phone",
+    "smallTargets": [],
+    "smallInputs": [],
+    "overflowPx": 0,
+    "overflowCulprits": [],
+    "sidewaysScrollers": [],
+    "textBelowFloor": [],
+    "textBelowBody": [],
+    "totalChars": 0,
+    "charsAtBody": 0,
+    "interactive": 7
+   },
+   {
+    "state": "calendar.add-event · default",
+    "profile": "phone",
+    "smallTargets": [],
+    "smallInputs": [],
+    "overflowPx": 0,
+    "overflowCulprits": [],
+    "sidewaysScrollers": [],
+    "textBelowFloor": [],
+    "textBelowBody": [],
+    "totalChars": 0,
+    "charsAtBody": 0,
+    "interactive": 16
+   },
+   {
+    "state": "calendar.edit-event · default",
+    "profile": "phone",
+    "smallTargets": [],
+    "smallInputs": [],
+    "overflowPx": 0,
+    "overflowCulprits": [],
+    "sidewaysScrollers": [],
+    "textBelowFloor": [],
+    "textBelowBody": [],
+    "totalChars": 0,
+    "charsAtBody": 0,
+    "interactive": 17
+   }
+  ]
+ },
+ {
+  "test": "S chores: every surface",
+  "project": "phone",
+  "data": [
+   {
+    "state": "chores · default",
+    "profile": "phone",
+    "smallTargets": [],
+    "smallInputs": [],
+    "overflowPx": 0,
+    "overflowCulprits": [],
+    "sidewaysScrollers": [
+     {
+      "sel": "main.WltFDq > section._04JVhq_wrap > div._04JVhq",
+      "label": "M Morgan 1 of 3 done CHORES ♻️ Take out ",
+      "w": 390,
+      "h": 1596
+     }
+    ],
+    "textBelowFloor": [],
+    "textBelowBody": [],
+    "totalChars": 0,
+    "charsAtBody": 0,
+    "interactive": 68
+   },
+   {
+    "state": "chores.household · default",
+    "profile": "phone",
+    "smallTargets": [],
+    "smallInputs": [],
+    "overflowPx": 0,
+    "overflowCulprits": [],
+    "sidewaysScrollers": [
+     {
+      "sel": "main.WltFDq > section._04JVhq_wrap > div._04JVhq",
+      "label": "M Morgan 1 of 3 done CHORES ♻️ Take out ",
+      "w": 390,
+      "h": 1596
+     }
+    ],
+    "textBelowFloor": [],
+    "textBelowBody": [],
+    "totalChars": 0,
+    "charsAtBody": 0,
+    "interactive": 68
+   },
+   {
+    "state": "chores.add · default",
+    "profile": "phone",
+    "smallTargets": [],
+    "smallInputs": [],
+    "overflowPx": 0,
+    "overflowCulprits": [],
+    "sidewaysScrollers": [],
+    "textBelowFloor": [],
+    "textBelowBody": [],
+    "totalChars": 0,
+    "charsAtBody": 0,
+    "interactive": 21
+   },
+   {
+    "state": "chores.edit · default",
+    "profile": "phone",
+    "smallTargets": [],
+    "smallInputs": [],
+    "overflowPx": 0,
+    "overflowCulprits": [],
+    "sidewaysScrollers": [],
+    "textBelowFloor": [],
+    "textBelowBody": [],
+    "totalChars": 0,
+    "charsAtBody": 0,
+    "interactive": 25
+   },
+   {
+    "state": "chores.rewards · default",
+    "profile": "phone",
+    "smallTargets": [],
+    "smallInputs": [],
+    "overflowPx": 0,
+    "overflowCulprits": [],
+    "sidewaysScrollers": [],
+    "textBelowFloor": [],
+    "textBelowBody": [],
+    "totalChars": 0,
+    "charsAtBody": 0,
+    "interactive": 13
+   },
+   {
+    "state": "chores.rewards.stars · default",
+    "profile": "phone",
+    "smallTargets": [],
+    "smallInputs": [],
+    "overflowPx": 0,
+    "overflowCulprits": [],
+    "sidewaysScrollers": [],
+    "textBelowFloor": [],
+    "textBelowBody": [],
+    "totalChars": 0,
+    "charsAtBody": 0,
+    "interactive": 6
+   },
+   {
+    "state": "chores.rewards.add · default",
+    "profile": "phone",
+    "smallTargets": [],
+    "smallInputs": [],
+    "overflowPx": 0,
+    "overflowCulprits": [],
+    "sidewaysScrollers": [],
+    "textBelowFloor": [],
+    "textBelowBody": [],
+    "totalChars": 0,
+    "charsAtBody": 0,
+    "interactive": 9
+   },
+   {
+    "state": "chores.rewards.redeem · default",
+    "profile": "phone",
+    "smallTargets": [],
+    "smallInputs": [],
+    "overflowPx": 0,
+    "overflowCulprits": [],
+    "sidewaysScrollers": [],
+    "textBelowFloor": [],
+    "textBelowBody": [],
+    "totalChars": 0,
+    "charsAtBody": 0,
+    "interactive": 3
+   },
+   {
+    "state": "chores.rewards.activity · default",
+    "profile": "phone",
+    "smallTargets": [],
+    "smallInputs": [],
+    "overflowPx": 0,
+    "overflowCulprits": [],
+    "sidewaysScrollers": [],
+    "textBelowFloor": [],
+    "textBelowBody": [],
+    "totalChars": 0,
+    "charsAtBody": 0,
+    "interactive": 13
+   }
+  ]
+ },
+ {
+  "test": "S lists: every surface",
+  "project": "phone",
+  "data": [
+   {
+    "state": "lists · default",
+    "profile": "phone",
+    "smallTargets": [],
+    "smallInputs": [],
+    "overflowPx": 0,
+    "overflowCulprits": [],
+    "sidewaysScrollers": [
+     {
+      "sel": "main.WltFDq > div._8GQphq > nav._8GQphq",
+      "label": "Lists",
+      "w": 390,
+      "h": 1183
+     }
+    ],
+    "textBelowFloor": [],
+    "textBelowBody": [],
+    "totalChars": 0,
+    "charsAtBody": 0,
+    "interactive": 77
+   },
+   {
+    "state": "lists.switch · default",
+    "profile": "phone",
+    "smallTargets": [],
+    "smallInputs": [],
+    "overflowPx": 0,
+    "overflowCulprits": [],
+    "sidewaysScrollers": [
+     {
+      "sel": "main.WltFDq > div._8GQphq > nav._8GQphq",
+      "label": "Lists",
+      "w": 390,
+      "h": 1183
+     }
+    ],
+    "textBelowFloor": [],
+    "textBelowBody": [],
+    "totalChars": 0,
+    "charsAtBody": 0,
+    "interactive": 29
+   },
+   {
+    "state": "lists.switcher · default",
+    "profile": "phone",
+    "smallTargets": [],
+    "smallInputs": [],
+    "overflowPx": 0,
+    "overflowCulprits": [],
+    "sidewaysScrollers": [],
+    "textBelowFloor": [],
+    "textBelowBody": [],
+    "totalChars": 0,
+    "charsAtBody": 0,
+    "interactive": 8
+   },
+   {
+    "state": "lists.add-item · default",
+    "profile": "phone",
+    "smallTargets": [],
+    "smallInputs": [],
+    "overflowPx": 0,
+    "overflowCulprits": [],
+    "sidewaysScrollers": [],
+    "textBelowFloor": [],
+    "textBelowBody": [],
+    "totalChars": 0,
+    "charsAtBody": 0,
+    "interactive": 4
+   },
+   {
+    "state": "lists.manage · default",
+    "profile": "phone",
+    "smallTargets": [],
+    "smallInputs": [],
+    "overflowPx": 0,
+    "overflowCulprits": [],
+    "sidewaysScrollers": [],
+    "textBelowFloor": [],
+    "textBelowBody": [],
+    "totalChars": 0,
+    "charsAtBody": 0,
+    "interactive": 34
+   },
+   {
+    "state": "lists.starred · default",
+    "profile": "phone",
+    "smallTargets": [],
+    "smallInputs": [],
+    "overflowPx": 0,
+    "overflowCulprits": [],
+    "sidewaysScrollers": [
+     {
+      "sel": "main.WltFDq > div._8GQphq > nav._8GQphq",
+      "label": "Lists",
+      "w": 390,
+      "h": 1183
+     }
+    ],
+    "textBelowFloor": [],
+    "textBelowBody": [],
+    "totalChars": 0,
+    "charsAtBody": 0,
+    "interactive": 24
+   },
+   {
+    "state": "lists.add-task · default",
+    "profile": "phone",
+    "smallTargets": [],
+    "smallInputs": [],
+    "overflowPx": 0,
+    "overflowCulprits": [],
+    "sidewaysScrollers": [],
+    "textBelowFloor": [],
+    "textBelowBody": [],
+    "totalChars": 0,
+    "charsAtBody": 0,
+    "interactive": 6
+   },
+   {
+    "state": "lists.task · default",
+    "profile": "phone",
+    "smallTargets": [],
+    "smallInputs": [],
+    "overflowPx": 0,
+    "overflowCulprits": [],
+    "sidewaysScrollers": [],
+    "textBelowFloor": [],
+    "textBelowBody": [],
+    "totalChars": 0,
+    "charsAtBody": 0,
+    "interactive": 11
+   },
+   {
+    "state": "lists.subtasks · default",
+    "profile": "phone",
+    "smallTargets": [],
+    "smallInputs": [],
+    "overflowPx": 0,
+    "overflowCulprits": [],
+    "sidewaysScrollers": [
+     {
+      "sel": "main.WltFDq > div._8GQphq > nav._8GQphq",
+      "label": "Lists",
+      "w": 390,
+      "h": 1376
+     }
+    ],
+    "textBelowFloor": [],
+    "textBelowBody": [],
+    "totalChars": 0,
+    "charsAtBody": 0,
+    "interactive": 56
+   },
+   {
+    "state": "lists.sort · default",
+    "profile": "phone",
+    "smallTargets": [],
+    "smallInputs": [],
+    "overflowPx": 0,
+    "overflowCulprits": [],
+    "sidewaysScrollers": [],
+    "textBelowFloor": [],
+    "textBelowBody": [],
+    "totalChars": 0,
+    "charsAtBody": 0,
+    "interactive": 3
+   },
+   {
+    "state": "lists.aisles · default",
+    "profile": "phone",
+    "smallTargets": [],
+    "smallInputs": [],
+    "overflowPx": 0,
+    "overflowCulprits": [],
+    "sidewaysScrollers": [],
+    "textBelowFloor": [],
+    "textBelowBody": [],
+    "totalChars": 0,
+    "charsAtBody": 0,
+    "interactive": 3
+   }
+  ]
+ },
+ {
+  "test": "S meals: every surface",
+  "project": "phone",
+  "data": [
+   {
+    "state": "meals · default",
+    "profile": "phone",
+    "smallTargets": [],
+    "smallInputs": [],
+    "overflowPx": 0,
+    "overflowCulprits": [],
+    "sidewaysScrollers": [],
+    "textBelowFloor": [],
+    "textBelowBody": [],
+    "totalChars": 0,
+    "charsAtBody": 0,
+    "interactive": 32
+   },
+   {
+    "state": "meals.add-menu · default",
+    "profile": "phone",
+    "smallTargets": [],
+    "smallInputs": [],
+    "overflowPx": 0,
+    "overflowCulprits": [],
+    "sidewaysScrollers": [],
+    "textBelowFloor": [],
+    "textBelowBody": [],
+    "totalChars": 0,
+    "charsAtBody": 0,
+    "interactive": 8
+   },
+   {
+    "state": "meals.add-menu · eatout",
+    "profile": "phone",
+    "smallTargets": [],
+    "smallInputs": [],
+    "overflowPx": 0,
+    "overflowCulprits": [],
+    "sidewaysScrollers": [],
+    "textBelowFloor": [],
+    "textBelowBody": [],
+    "totalChars": 0,
+    "charsAtBody": 0,
+    "interactive": 4
+   },
+   {
+    "state": "meals.add-menu · note",
+    "profile": "phone",
+    "smallTargets": [],
+    "smallInputs": [],
+    "overflowPx": 0,
+    "overflowCulprits": [],
+    "sidewaysScrollers": [],
+    "textBelowFloor": [],
+    "textBelowBody": [],
+    "totalChars": 0,
+    "charsAtBody": 0,
+    "interactive": 4
+   },
+   {
+    "state": "meals.recipe-pick · default",
+    "profile": "phone",
+    "smallTargets": [],
+    "smallInputs": [],
+    "overflowPx": 0,
+    "overflowCulprits": [],
+    "sidewaysScrollers": [],
+    "textBelowFloor": [],
+    "textBelowBody": [],
+    "totalChars": 0,
+    "charsAtBody": 0,
+    "interactive": 21
+   },
+   {
+    "state": "meals.detail · default",
+    "profile": "phone",
+    "smallTargets": [],
+    "smallInputs": [],
+    "overflowPx": 0,
+    "overflowCulprits": [],
+    "sidewaysScrollers": [],
+    "textBelowFloor": [],
+    "textBelowBody": [],
+    "totalChars": 0,
+    "charsAtBody": 0,
+    "interactive": 27
+   },
+   {
+    "state": "meals.note-edit · default",
+    "profile": "phone",
+    "smallTargets": [],
+    "smallInputs": [],
+    "overflowPx": 0,
+    "overflowCulprits": [],
+    "sidewaysScrollers": [],
+    "textBelowFloor": [],
+    "textBelowBody": [],
+    "totalChars": 0,
+    "charsAtBody": 0,
+    "interactive": 9
+   },
+   {
+    "state": "meals.shop-week · default",
+    "profile": "phone",
+    "smallTargets": [],
+    "smallInputs": [],
+    "overflowPx": 0,
+    "overflowCulprits": [],
+    "sidewaysScrollers": [],
+    "textBelowFloor": [],
+    "textBelowBody": [],
+    "totalChars": 0,
+    "charsAtBody": 0,
+    "interactive": 73
+   }
+  ]
+ },
+ {
+  "test": "S recipes: every surface",
+  "project": "phone",
+  "data": [
+   {
+    "state": "recipes · default",
+    "profile": "phone",
+    "smallTargets": [],
+    "smallInputs": [],
+    "overflowPx": 0,
+    "overflowCulprits": [],
+    "sidewaysScrollers": [],
+    "textBelowFloor": [],
+    "textBelowBody": [],
+    "totalChars": 0,
+    "charsAtBody": 0,
+    "interactive": 20
+   },
+   {
+    "state": "recipes.pick · default",
+    "profile": "phone",
+    "smallTargets": [],
+    "smallInputs": [],
+    "overflowPx": 0,
+    "overflowCulprits": [],
+    "sidewaysScrollers": [],
+    "textBelowFloor": [],
+    "textBelowBody": [],
+    "totalChars": 0,
+    "charsAtBody": 0,
+    "interactive": 21
+   },
+   {
+    "state": "recipes.detail · default",
+    "profile": "phone",
+    "smallTargets": [],
+    "smallInputs": [],
+    "overflowPx": 0,
+    "overflowCulprits": [],
+    "sidewaysScrollers": [],
+    "textBelowFloor": [],
+    "textBelowBody": [],
+    "totalChars": 0,
+    "charsAtBody": 0,
+    "interactive": 29
+   },
+   {
+    "state": "recipes.add-to-plan · default",
+    "profile": "phone",
+    "smallTargets": [],
+    "smallInputs": [],
+    "overflowPx": 0,
+    "overflowCulprits": [],
+    "sidewaysScrollers": [],
+    "textBelowFloor": [],
+    "textBelowBody": [],
+    "totalChars": 0,
+    "charsAtBody": 0,
+    "interactive": 19
+   },
+   {
+    "state": "recipes.groceries · default",
+    "profile": "phone",
+    "smallTargets": [],
+    "smallInputs": [],
+    "overflowPx": 0,
+    "overflowCulprits": [],
+    "sidewaysScrollers": [],
+    "textBelowFloor": [],
+    "textBelowBody": [],
+    "totalChars": 0,
+    "charsAtBody": 0,
+    "interactive": 19
+   },
+   {
+    "state": "recipes.cook · default",
+    "profile": "phone",
+    "smallTargets": [],
+    "smallInputs": [],
+    "overflowPx": 0,
+    "overflowCulprits": [],
+    "sidewaysScrollers": [],
+    "textBelowFloor": [],
+    "textBelowBody": [],
+    "totalChars": 0,
+    "charsAtBody": 0,
+    "interactive": 3
+   },
+   {
+    "state": "recipes.import · default",
+    "profile": "phone",
+    "smallTargets": [],
+    "smallInputs": [],
+    "overflowPx": 0,
+    "overflowCulprits": [],
+    "sidewaysScrollers": [],
+    "textBelowFloor": [],
+    "textBelowBody": [],
+    "totalChars": 0,
+    "charsAtBody": 0,
+    "interactive": 6
+   },
+   {
+    "state": "recipes.share · default",
+    "profile": "phone",
+    "smallTargets": [],
+    "smallInputs": [],
+    "overflowPx": 0,
+    "overflowCulprits": [],
+    "sidewaysScrollers": [],
+    "textBelowFloor": [],
+    "textBelowBody": [],
+    "totalChars": 0,
+    "charsAtBody": 0,
+    "interactive": 6
+   },
+   {
+    "state": "recipes.draft · default",
+    "profile": "phone",
+    "smallTargets": [],
+    "smallInputs": [],
+    "overflowPx": 0,
+    "overflowCulprits": [],
+    "sidewaysScrollers": [],
+    "textBelowFloor": [],
+    "textBelowBody": [],
+    "totalChars": 0,
+    "charsAtBody": 0,
+    "interactive": 33
+   },
+   {
+    "state": "recipes.edit · default",
+    "profile": "phone",
+    "smallTargets": [],
+    "smallInputs": [],
+    "overflowPx": 0,
+    "overflowCulprits": [],
+    "sidewaysScrollers": [],
+    "textBelowFloor": [],
+    "textBelowBody": [],
+    "totalChars": 0,
+    "charsAtBody": 0,
+    "interactive": 84
+   },
+   {
+    "state": "recipes.new · default",
+    "profile": "phone",
+    "smallTargets": [],
+    "smallInputs": [],
+    "overflowPx": 0,
+    "overflowCulprits": [],
+    "sidewaysScrollers": [],
+    "textBelowFloor": [],
+    "textBelowBody": [],
+    "totalChars": 0,
+    "charsAtBody": 0,
+    "interactive": 22
+   }
+  ]
+ },
+ {
+  "test": "S photos: every surface",
+  "project": "phone",
+  "data": [
+   {
+    "state": "photos · default",
+    "profile": "phone",
+    "smallTargets": [],
+    "smallInputs": [],
+    "overflowPx": 0,
+    "overflowCulprits": [],
+    "sidewaysScrollers": [],
+    "textBelowFloor": [],
+    "textBelowBody": [],
+    "totalChars": 0,
+    "charsAtBody": 0,
+    "interactive": 12
+   },
+   {
+    "state": "photos.new-album · default",
+    "profile": "phone",
+    "smallTargets": [],
+    "smallInputs": [],
+    "overflowPx": 0,
+    "overflowCulprits": [],
+    "sidewaysScrollers": [],
+    "textBelowFloor": [],
+    "textBelowBody": [],
+    "totalChars": 0,
+    "charsAtBody": 0,
+    "interactive": 4
+   },
+   {
+    "state": "photos.upload · default",
+    "profile": "phone",
+    "smallTargets": [],
+    "smallInputs": [],
+    "overflowPx": 0,
+    "overflowCulprits": [],
+    "sidewaysScrollers": [],
+    "textBelowFloor": [],
+    "textBelowBody": [],
+    "totalChars": 0,
+    "charsAtBody": 0,
+    "interactive": 9
+   },
+   {
+    "state": "photos.album · default",
+    "profile": "phone",
+    "smallTargets": [],
+    "smallInputs": [],
+    "overflowPx": 0,
+    "overflowCulprits": [],
+    "sidewaysScrollers": [],
+    "textBelowFloor": [],
+    "textBelowBody": [],
+    "totalChars": 0,
+    "charsAtBody": 0,
+    "interactive": 12
+   },
+   {
+    "state": "photos.viewer · default",
+    "profile": "phone",
+    "smallTargets": [],
+    "smallInputs": [],
+    "overflowPx": 0,
+    "overflowCulprits": [],
+    "sidewaysScrollers": [],
+    "textBelowFloor": [],
+    "textBelowBody": [],
+    "totalChars": 0,
+    "charsAtBody": 0,
+    "interactive": 2
+   },
+   {
+    "state": "photos.album-manage · default",
+    "profile": "phone",
+    "smallTargets": [],
+    "smallInputs": [],
+    "overflowPx": 0,
+    "overflowCulprits": [],
+    "sidewaysScrollers": [],
+    "textBelowFloor": [],
+    "textBelowBody": [],
+    "totalChars": 0,
+    "charsAtBody": 0,
+    "interactive": 3
+   }
+  ]
+ },
+ {
+  "test": "S screensaver: every surface",
+  "project": "phone",
+  "data": [
+   {
+    "state": "screensaver · default",
+    "profile": "phone",
+    "smallTargets": [],
+    "smallInputs": [],
+    "overflowPx": 0,
+    "overflowCulprits": [],
+    "sidewaysScrollers": [],
+    "textBelowFloor": [],
+    "textBelowBody": [],
+    "totalChars": 0,
+    "charsAtBody": 0,
+    "interactive": 1
+   }
+  ]
+ },
+ {
+  "test": "S notes: every surface",
+  "project": "phone",
+  "data": [
+   {
+    "state": "notes · default",
+    "profile": "phone",
+    "smallTargets": [],
+    "smallInputs": [],
+    "overflowPx": 0,
+    "overflowCulprits": [],
+    "sidewaysScrollers": [],
+    "textBelowFloor": [],
+    "textBelowBody": [],
+    "totalChars": 0,
+    "charsAtBody": 0,
+    "interactive": 9
+   },
+   {
+    "state": "notes.editor · default",
+    "profile": "phone",
+    "smallTargets": [],
+    "smallInputs": [],
+    "overflowPx": 0,
+    "overflowCulprits": [],
+    "sidewaysScrollers": [],
+    "textBelowFloor": [],
+    "textBelowBody": [],
+    "totalChars": 0,
+    "charsAtBody": 0,
+    "interactive": 16
+   },
+   {
+    "state": "notes.delete · default",
+    "profile": "phone",
+    "smallTargets": [],
+    "smallInputs": [],
+    "overflowPx": 0,
+    "overflowCulprits": [],
+    "sidewaysScrollers": [],
+    "textBelowFloor": [],
+    "textBelowBody": [],
+    "totalChars": 0,
+    "charsAtBody": 0,
+    "interactive": 3
+   }
+  ]
+ },
+ {
+  "test": "S draw: every surface",
+  "project": "phone",
+  "data": [
+   {
+    "state": "draw · default",
+    "profile": "phone",
+    "smallTargets": [],
+    "smallInputs": [],
+    "overflowPx": 0,
+    "overflowCulprits": [],
+    "sidewaysScrollers": [],
+    "textBelowFloor": [],
+    "textBelowBody": [],
+    "totalChars": 0,
+    "charsAtBody": 0,
+    "interactive": 17
+   },
+   {
+    "state": "draw.gallery · default",
+    "profile": "phone",
+    "smallTargets": [],
+    "smallInputs": [],
+    "overflowPx": 0,
+    "overflowCulprits": [],
+    "sidewaysScrollers": [],
+    "textBelowFloor": [],
+    "textBelowBody": [],
+    "totalChars": 0,
+    "charsAtBody": 0,
+    "interactive": 7
+   }
+  ]
+ },
+ {
+  "test": "S weather: every surface",
+  "project": "phone",
+  "data": [
+   {
+    "state": "weather · default",
+    "profile": "phone",
+    "smallTargets": [],
+    "smallInputs": [],
+    "overflowPx": 0,
+    "overflowCulprits": [],
+    "sidewaysScrollers": [
+     {
+      "sel": "div.lQrGVq_wx > section.fd-card > div.lQrGVq",
+      "label": "Now 14° 4 PM 15° 80% 5 PM 14° 90% 6 PM 1",
+      "w": 312,
+      "h": 640
+     }
+    ],
+    "textBelowFloor": [],
+    "textBelowBody": [],
+    "totalChars": 0,
+    "charsAtBody": 0,
+    "interactive": 6
+   }
+  ]
+ },
+ {
+  "test": "S settings: every surface",
+  "project": "phone",
+  "data": [
+   {
+    "state": "settings · default",
+    "profile": "phone",
+    "smallTargets": [],
+    "smallInputs": [],
+    "overflowPx": 0,
+    "overflowCulprits": [],
+    "sidewaysScrollers": [],
+    "textBelowFloor": [],
+    "textBelowBody": [],
+    "totalChars": 0,
+    "charsAtBody": 0,
+    "interactive": 139
+   }
+  ]
+ },
+ {
+  "test": "S auth: every surface",
+  "project": "phone",
+  "data": [
+   {
+    "state": "auth · default",
+    "profile": "phone",
+    "smallTargets": [],
+    "smallInputs": [],
+    "overflowPx": 0,
+    "overflowCulprits": [],
+    "sidewaysScrollers": [],
+    "textBelowFloor": [],
+    "textBelowBody": [],
+    "totalChars": 0,
+    "charsAtBody": 0,
+    "interactive": 8
+   },
+   {
+    "state": "auth.signup · default",
+    "profile": "phone",
+    "smallTargets": [],
+    "smallInputs": [],
+    "overflowPx": 0,
+    "overflowCulprits": [],
+    "sidewaysScrollers": [],
+    "textBelowFloor": [],
+    "textBelowBody": [],
+    "totalChars": 0,
+    "charsAtBody": 0,
+    "interactive": 5
+   },
+   {
+    "state": "auth.signin · default",
+    "profile": "phone",
+    "smallTargets": [],
+    "smallInputs": [],
+    "overflowPx": 0,
+    "overflowCulprits": [],
+    "sidewaysScrollers": [],
+    "textBelowFloor": [],
+    "textBelowBody": [],
+    "totalChars": 0,
+    "charsAtBody": 0,
+    "interactive": 5
+   },
+   {
+    "state": "auth.signin-device · default",
+    "profile": "phone",
+    "smallTargets": [],
+    "smallInputs": [],
+    "overflowPx": 0,
+    "overflowCulprits": [],
+    "sidewaysScrollers": [],
+    "textBelowFloor": [],
+    "textBelowBody": [],
+    "totalChars": 0,
+    "charsAtBody": 0,
+    "interactive": 1
+   },
+   {
+    "state": "auth.pair · default",
+    "profile": "phone",
+    "smallTargets": [],
+    "smallInputs": [],
+    "overflowPx": 0,
+    "overflowCulprits": [],
+    "sidewaysScrollers": [],
+    "textBelowFloor": [],
+    "textBelowBody": [],
+    "totalChars": 0,
+    "charsAtBody": 0,
+    "interactive": 0
+   },
+   {
+    "state": "auth.link · default",
+    "profile": "phone",
+    "smallTargets": [],
+    "smallInputs": [],
+    "overflowPx": 0,
+    "overflowCulprits": [],
+    "sidewaysScrollers": [],
+    "textBelowFloor": [],
+    "textBelowBody": [],
+    "totalChars": 0,
+    "charsAtBody": 0,
+    "interactive": 0
+   }
+  ]
+ },
+ {
+  "test": "S shell: every surface",
+  "project": "frame",
+  "data": [
+   {
+    "state": "shell · default",
+    "profile": "frame",
+    "smallTargets": [],
+    "smallInputs": [],
+    "overflowPx": 0,
+    "overflowCulprits": [],
+    "sidewaysScrollers": [],
+    "textBelowFloor": [],
+    "textBelowBody": [],
+    "totalChars": 0,
+    "charsAtBody": 0,
+    "interactive": 23
+   },
+   {
+    "state": "shell.topbar · default",
+    "profile": "frame",
+    "smallTargets": [],
+    "smallInputs": [],
+    "overflowPx": 0,
+    "overflowCulprits": [],
+    "sidewaysScrollers": [],
+    "textBelowFloor": [],
+    "textBelowBody": [],
+    "totalChars": 0,
+    "charsAtBody": 0,
+    "interactive": 57
+   },
+   {
+    "state": "shell.add-menu · default",
+    "profile": "frame",
+    "smallTargets": [],
+    "smallInputs": [],
+    "overflowPx": 0,
+    "overflowCulprits": [],
+    "sidewaysScrollers": [],
+    "textBelowFloor": [],
+    "textBelowBody": [],
+    "totalChars": 0,
+    "charsAtBody": 0,
+    "interactive": 9
+   }
+  ]
+ },
+ {
+  "test": "S today: every surface",
+  "project": "frame",
+  "data": [
+   {
+    "state": "today.tonight.plan · default",
+    "profile": "frame",
+    "smallTargets": [],
+    "smallInputs": [],
+    "overflowPx": 0,
+    "overflowCulprits": [],
+    "sidewaysScrollers": [],
+    "textBelowFloor": [],
+    "textBelowBody": [],
+    "totalChars": 0,
+    "charsAtBody": 0,
+    "interactive": 8
+   }
+  ]
+ },
+ {
+  "test": "S calendar: every surface",
+  "project": "frame",
+  "data": [
+   {
+    "state": "calendar.day · default",
+    "profile": "frame",
+    "smallTargets": [],
+    "smallInputs": [],
+    "overflowPx": 0,
+    "overflowCulprits": [],
+    "sidewaysScrollers": [],
+    "textBelowFloor": [],
+    "textBelowBody": [],
+    "totalChars": 0,
+    "charsAtBody": 0,
+    "interactive": 34
+   },
+   {
+    "state": "calendar.schedule · default",
+    "profile": "frame",
+    "smallTargets": [],
+    "smallInputs": [],
+    "overflowPx": 0,
+    "overflowCulprits": [],
+    "sidewaysScrollers": [],
+    "textBelowFloor": [],
+    "textBelowBody": [],
+    "totalChars": 0,
+    "charsAtBody": 0,
+    "interactive": 75
+   },
+   {
+    "state": "calendar.month · default",
+    "profile": "frame",
+    "smallTargets": [],
+    "smallInputs": [],
+    "overflowPx": 0,
+    "overflowCulprits": [],
+    "sidewaysScrollers": [],
+    "textBelowFloor": [],
+    "textBelowBody": [],
+    "totalChars": 0,
+    "charsAtBody": 0,
+    "interactive": 58
+   },
+   {
+    "state": "calendar.filter · default",
+    "profile": "frame",
+    "smallTargets": [],
+    "smallInputs": [],
+    "overflowPx": 0,
+    "overflowCulprits": [],
+    "sidewaysScrollers": [],
+    "textBelowFloor": [],
+    "textBelowBody": [],
+    "totalChars": 0,
+    "charsAtBody": 0,
+    "interactive": 7
+   },
+   {
+    "state": "calendar.add-event · default",
+    "profile": "frame",
+    "smallTargets": [],
+    "smallInputs": [],
+    "overflowPx": 0,
+    "overflowCulprits": [],
+    "sidewaysScrollers": [],
+    "textBelowFloor": [],
+    "textBelowBody": [],
+    "totalChars": 0,
+    "charsAtBody": 0,
+    "interactive": 21
+   },
+   {
+    "state": "calendar.edit-event · default",
+    "profile": "frame",
+    "smallTargets": [],
+    "smallInputs": [],
+    "overflowPx": 0,
+    "overflowCulprits": [],
+    "sidewaysScrollers": [],
+    "textBelowFloor": [],
+    "textBelowBody": [],
+    "totalChars": 0,
+    "charsAtBody": 0,
+    "interactive": 17
+   }
+  ]
+ },
+ {
+  "test": "S chores: every surface",
+  "project": "frame",
+  "data": [
+   {
+    "state": "chores · default",
+    "profile": "frame",
+    "smallTargets": [],
+    "smallInputs": [],
+    "overflowPx": 0,
+    "overflowCulprits": [],
+    "sidewaysScrollers": [],
+    "textBelowFloor": [],
+    "textBelowBody": [],
+    "totalChars": 0,
+    "charsAtBody": 0,
+    "interactive": 72
+   },
+   {
+    "state": "chores.add · default",
+    "profile": "frame",
+    "smallTargets": [],
+    "smallInputs": [],
+    "overflowPx": 0,
+    "overflowCulprits": [],
+    "sidewaysScrollers": [],
+    "textBelowFloor": [],
+    "textBelowBody": [],
+    "totalChars": 0,
+    "charsAtBody": 0,
+    "interactive": 26
+   },
+   {
+    "state": "chores.edit · default",
+    "profile": "frame",
+    "smallTargets": [],
+    "smallInputs": [],
+    "overflowPx": 0,
+    "overflowCulprits": [],
+    "sidewaysScrollers": [],
+    "textBelowFloor": [],
+    "textBelowBody": [],
+    "totalChars": 0,
+    "charsAtBody": 0,
+    "interactive": 30
+   },
+   {
+    "state": "chores.rewards · default",
+    "profile": "frame",
+    "smallTargets": [],
+    "smallInputs": [],
+    "overflowPx": 0,
+    "overflowCulprits": [],
+    "sidewaysScrollers": [],
+    "textBelowFloor": [],
+    "textBelowBody": [],
+    "totalChars": 0,
+    "charsAtBody": 0,
+    "interactive": 22
+   },
+   {
+    "state": "chores.rewards.stars · default",
+    "profile": "frame",
+    "smallTargets": [],
+    "smallInputs": [],
+    "overflowPx": 0,
+    "overflowCulprits": [],
+    "sidewaysScrollers": [],
+    "textBelowFloor": [],
+    "textBelowBody": [],
+    "totalChars": 0,
+    "charsAtBody": 0,
+    "interactive": 6
+   },
+   {
+    "state": "chores.rewards.add · default",
+    "profile": "frame",
+    "smallTargets": [],
+    "smallInputs": [],
+    "overflowPx": 0,
+    "overflowCulprits": [],
+    "sidewaysScrollers": [],
+    "textBelowFloor": [],
+    "textBelowBody": [],
+    "totalChars": 0,
+    "charsAtBody": 0,
+    "interactive": 9
+   },
+   {
+    "state": "chores.rewards.redeem · default",
+    "profile": "frame",
+    "smallTargets": [],
+    "smallInputs": [],
+    "overflowPx": 0,
+    "overflowCulprits": [],
+    "sidewaysScrollers": [],
+    "textBelowFloor": [],
+    "textBelowBody": [],
+    "totalChars": 0,
+    "charsAtBody": 0,
+    "interactive": 3
+   }
+  ]
+ },
+ {
+  "test": "S lists: every surface",
+  "project": "frame",
+  "data": [
+   {
+    "state": "lists · default",
+    "profile": "frame",
+    "smallTargets": [],
+    "smallInputs": [],
+    "overflowPx": 0,
+    "overflowCulprits": [],
+    "sidewaysScrollers": [],
+    "textBelowFloor": [],
+    "textBelowBody": [],
+    "totalChars": 0,
+    "charsAtBody": 0,
+    "interactive": 97
+   },
+   {
+    "state": "lists.manage · default",
+    "profile": "frame",
+    "smallTargets": [],
+    "smallInputs": [],
+    "overflowPx": 0,
+    "overflowCulprits": [],
+    "sidewaysScrollers": [],
+    "textBelowFloor": [],
+    "textBelowBody": [],
+    "totalChars": 0,
+    "charsAtBody": 0,
+    "interactive": 34
+   },
+   {
+    "state": "lists.starred · default",
+    "profile": "frame",
+    "smallTargets": [],
+    "smallInputs": [],
+    "overflowPx": 0,
+    "overflowCulprits": [],
+    "sidewaysScrollers": [],
+    "textBelowFloor": [],
+    "textBelowBody": [],
+    "totalChars": 0,
+    "charsAtBody": 0,
+    "interactive": 32
+   },
+   {
+    "state": "lists.add-task · default",
+    "profile": "frame",
+    "smallTargets": [],
+    "smallInputs": [],
+    "overflowPx": 0,
+    "overflowCulprits": [],
+    "sidewaysScrollers": [],
+    "textBelowFloor": [],
+    "textBelowBody": [],
+    "totalChars": 0,
+    "charsAtBody": 0,
+    "interactive": 6
+   },
+   {
+    "state": "lists.task-pane · default",
+    "profile": "frame",
+    "smallTargets": [],
+    "smallInputs": [],
+    "overflowPx": 0,
+    "overflowCulprits": [],
+    "sidewaysScrollers": [],
+    "textBelowFloor": [],
+    "textBelowBody": [],
+    "totalChars": 0,
+    "charsAtBody": 0,
+    "interactive": 61
+   },
+   {
+    "state": "lists.shopping-column · default",
+    "profile": "frame",
+    "smallTargets": [],
+    "smallInputs": [],
+    "overflowPx": 0,
+    "overflowCulprits": [],
+    "sidewaysScrollers": [],
+    "textBelowFloor": [],
+    "textBelowBody": [],
+    "totalChars": 0,
+    "charsAtBody": 0,
+    "interactive": 97
+   },
+   {
+    "state": "lists.subtasks · default",
+    "profile": "frame",
+    "smallTargets": [],
+    "smallInputs": [],
+    "overflowPx": 0,
+    "overflowCulprits": [],
+    "sidewaysScrollers": [],
+    "textBelowFloor": [],
+    "textBelowBody": [],
+    "totalChars": 0,
+    "charsAtBody": 0,
+    "interactive": 64
+   },
+   {
+    "state": "lists.sort · default",
+    "profile": "frame",
+    "smallTargets": [],
+    "smallInputs": [],
+    "overflowPx": 0,
+    "overflowCulprits": [],
+    "sidewaysScrollers": [],
+    "textBelowFloor": [],
+    "textBelowBody": [],
+    "totalChars": 0,
+    "charsAtBody": 0,
+    "interactive": 3
+   },
+   {
+    "state": "lists.aisles · default",
+    "profile": "frame",
+    "smallTargets": [],
+    "smallInputs": [],
+    "overflowPx": 0,
+    "overflowCulprits": [],
+    "sidewaysScrollers": [],
+    "textBelowFloor": [],
+    "textBelowBody": [],
+    "totalChars": 0,
+    "charsAtBody": 0,
+    "interactive": 3
+   }
+  ]
+ },
+ {
+  "test": "S meals: every surface",
+  "project": "frame",
+  "data": [
+   {
+    "state": "meals · default",
+    "profile": "frame",
+    "smallTargets": [],
+    "smallInputs": [],
+    "overflowPx": 0,
+    "overflowCulprits": [],
+    "sidewaysScrollers": [],
+    "textBelowFloor": [],
+    "textBelowBody": [],
+    "totalChars": 0,
+    "charsAtBody": 0,
+    "interactive": 61
+   },
+   {
+    "state": "meals.add-menu · default",
+    "profile": "frame",
+    "smallTargets": [],
+    "smallInputs": [],
+    "overflowPx": 0,
+    "overflowCulprits": [],
+    "sidewaysScrollers": [],
+    "textBelowFloor": [],
+    "textBelowBody": [],
+    "totalChars": 0,
+    "charsAtBody": 0,
+    "interactive": 76
+   },
+   {
+    "state": "meals.recipe-pick · default",
+    "profile": "frame",
+    "smallTargets": [],
+    "smallInputs": [],
+    "overflowPx": 0,
+    "overflowCulprits": [],
+    "sidewaysScrollers": [
+     {
+      "sel": "main.WltFDq > div._44ewTa > div._44ewTa",
+      "label": "All Favourites Quick Asian Baking Big ba",
+      "w": 1138,
+      "h": 2942
+     }
+    ],
+    "textBelowFloor": [],
+    "textBelowBody": [],
+    "totalChars": 0,
+    "charsAtBody": 0,
+    "interactive": 60
+   },
+   {
+    "state": "meals.detail · default",
+    "profile": "frame",
+    "smallTargets": [],
+    "smallInputs": [],
+    "overflowPx": 0,
+    "overflowCulprits": [],
+    "sidewaysScrollers": [],
+    "textBelowFloor": [],
+    "textBelowBody": [],
+    "totalChars": 0,
+    "charsAtBody": 0,
+    "interactive": 69
+   },
+   {
+    "state": "meals.note-edit · default",
+    "profile": "frame",
+    "smallTargets": [],
+    "smallInputs": [],
+    "overflowPx": 0,
+    "overflowCulprits": [],
+    "sidewaysScrollers": [],
+    "textBelowFloor": [],
+    "textBelowBody": [],
+    "totalChars": 0,
+    "charsAtBody": 0,
+    "interactive": 60
+   },
+   {
+    "state": "meals.shop-week · default",
+    "profile": "frame",
+    "smallTargets": [],
+    "smallInputs": [],
+    "overflowPx": 0,
+    "overflowCulprits": [],
+    "sidewaysScrollers": [],
+    "textBelowFloor": [],
+    "textBelowBody": [],
+    "totalChars": 0,
+    "charsAtBody": 0,
+    "interactive": 73
+   }
+  ]
+ },
+ {
+  "test": "S recipes: every surface",
+  "project": "frame",
+  "data": [
+   {
+    "state": "recipes · default",
+    "profile": "frame",
+    "smallTargets": [],
+    "smallInputs": [],
+    "overflowPx": 0,
+    "overflowCulprits": [],
+    "sidewaysScrollers": [
+     {
+      "sel": "main.WltFDq > div._44ewTa > div._44ewTa",
+      "label": "All Favourites Quick Asian Baking Big ba",
+      "w": 1138,
+      "h": 2942
+     }
+    ],
+    "textBelowFloor": [],
+    "textBelowBody": [],
+    "totalChars": 0,
+    "charsAtBody": 0,
+    "interactive": 60
+   },
+   {
+    "state": "recipes.pick · default",
+    "profile": "frame",
+    "smallTargets": [],
+    "smallInputs": [],
+    "overflowPx": 0,
+    "overflowCulprits": [],
+    "sidewaysScrollers": [
+     {
+      "sel": "main.WltFDq > div._44ewTa > div._44ewTa",
+      "label": "All Favourites Quick Asian Baking Big ba",
+      "w": 1138,
+      "h": 2942
+     }
+    ],
+    "textBelowFloor": [],
+    "textBelowBody": [],
+    "totalChars": 0,
+    "charsAtBody": 0,
+    "interactive": 60
+   },
+   {
+    "state": "recipes.detail · default",
+    "profile": "frame",
+    "smallTargets": [],
+    "smallInputs": [],
+    "overflowPx": 0,
+    "overflowCulprits": [],
+    "sidewaysScrollers": [],
+    "textBelowFloor": [],
+    "textBelowBody": [],
+    "totalChars": 0,
+    "charsAtBody": 0,
+    "interactive": 36
+   },
+   {
+    "state": "recipes.add-to-plan · default",
+    "profile": "frame",
+    "smallTargets": [],
+    "smallInputs": [],
+    "overflowPx": 0,
+    "overflowCulprits": [],
+    "sidewaysScrollers": [],
+    "textBelowFloor": [],
+    "textBelowBody": [],
+    "totalChars": 0,
+    "charsAtBody": 0,
+    "interactive": 24
+   },
+   {
+    "state": "recipes.groceries · default",
+    "profile": "frame",
+    "smallTargets": [],
+    "smallInputs": [],
+    "overflowPx": 0,
+    "overflowCulprits": [],
+    "sidewaysScrollers": [],
+    "textBelowFloor": [],
+    "textBelowBody": [],
+    "totalChars": 0,
+    "charsAtBody": 0,
+    "interactive": 19
+   },
+   {
+    "state": "recipes.cook · default",
+    "profile": "frame",
+    "smallTargets": [],
+    "smallInputs": [],
+    "overflowPx": 0,
+    "overflowCulprits": [],
+    "sidewaysScrollers": [],
+    "textBelowFloor": [],
+    "textBelowBody": [],
+    "totalChars": 0,
+    "charsAtBody": 0,
+    "interactive": 3
+   },
+   {
+    "state": "recipes.import · default",
+    "profile": "frame",
+    "smallTargets": [],
+    "smallInputs": [],
+    "overflowPx": 0,
+    "overflowCulprits": [],
+    "sidewaysScrollers": [],
+    "textBelowFloor": [],
+    "textBelowBody": [],
+    "totalChars": 0,
+    "charsAtBody": 0,
+    "interactive": 4
+   },
+   {
+    "state": "recipes.share · default",
+    "profile": "frame",
+    "smallTargets": [],
+    "smallInputs": [],
+    "overflowPx": 0,
+    "overflowCulprits": [],
+    "sidewaysScrollers": [],
+    "textBelowFloor": [],
+    "textBelowBody": [],
+    "totalChars": 0,
+    "charsAtBody": 0,
+    "interactive": 4
+   },
+   {
+    "state": "recipes.draft · default",
+    "profile": "frame",
+    "smallTargets": [],
+    "smallInputs": [],
+    "overflowPx": 0,
+    "overflowCulprits": [],
+    "sidewaysScrollers": [],
+    "textBelowFloor": [],
+    "textBelowBody": [],
+    "totalChars": 0,
+    "charsAtBody": 0,
+    "interactive": 33
+   },
+   {
+    "state": "recipes.edit · default",
+    "profile": "frame",
+    "smallTargets": [],
+    "smallInputs": [],
+    "overflowPx": 0,
+    "overflowCulprits": [],
+    "sidewaysScrollers": [],
+    "textBelowFloor": [],
+    "textBelowBody": [],
+    "totalChars": 0,
+    "charsAtBody": 0,
+    "interactive": 84
+   },
+   {
+    "state": "recipes.new · default",
+    "profile": "frame",
+    "smallTargets": [],
+    "smallInputs": [],
+    "overflowPx": 0,
+    "overflowCulprits": [],
+    "sidewaysScrollers": [],
+    "textBelowFloor": [],
+    "textBelowBody": [],
+    "totalChars": 0,
+    "charsAtBody": 0,
+    "interactive": 22
+   }
+  ]
+ },
+ {
+  "test": "S photos: every surface",
+  "project": "frame",
+  "data": [
+   {
+    "state": "photos · default",
+    "profile": "frame",
+    "smallTargets": [],
+    "smallInputs": [],
+    "overflowPx": 0,
+    "overflowCulprits": [],
+    "sidewaysScrollers": [],
+    "textBelowFloor": [],
+    "textBelowBody": [],
+    "totalChars": 0,
+    "charsAtBody": 0,
+    "interactive": 21
+   },
+   {
+    "state": "photos.new-album · default",
+    "profile": "frame",
+    "smallTargets": [],
+    "smallInputs": [],
+    "overflowPx": 0,
+    "overflowCulprits": [],
+    "sidewaysScrollers": [],
+    "textBelowFloor": [],
+    "textBelowBody": [],
+    "totalChars": 0,
+    "charsAtBody": 0,
+    "interactive": 21
+   },
+   {
+    "state": "photos.upload · default",
+    "profile": "frame",
+    "smallTargets": [],
+    "smallInputs": [],
+    "overflowPx": 0,
+    "overflowCulprits": [],
+    "sidewaysScrollers": [],
+    "textBelowFloor": [],
+    "textBelowBody": [],
+    "totalChars": 0,
+    "charsAtBody": 0,
+    "interactive": 2
+   },
+   {
+    "state": "photos.album · default",
+    "profile": "frame",
+    "smallTargets": [],
+    "smallInputs": [],
+    "overflowPx": 0,
+    "overflowCulprits": [],
+    "sidewaysScrollers": [],
+    "textBelowFloor": [],
+    "textBelowBody": [],
+    "totalChars": 0,
+    "charsAtBody": 0,
+    "interactive": 21
+   },
+   {
+    "state": "photos.viewer · default",
+    "profile": "frame",
+    "smallTargets": [],
+    "smallInputs": [],
+    "overflowPx": 0,
+    "overflowCulprits": [],
+    "sidewaysScrollers": [],
+    "textBelowFloor": [],
+    "textBelowBody": [],
+    "totalChars": 0,
+    "charsAtBody": 0,
+    "interactive": 3
+   },
+   {
+    "state": "photos.album-manage · default",
+    "profile": "frame",
+    "smallTargets": [],
+    "smallInputs": [],
+    "overflowPx": 0,
+    "overflowCulprits": [],
+    "sidewaysScrollers": [],
+    "textBelowFloor": [],
+    "textBelowBody": [],
+    "totalChars": 0,
+    "charsAtBody": 0,
+    "interactive": 3
+   }
+  ]
+ },
+ {
+  "test": "S screensaver: every surface",
+  "project": "frame",
+  "data": [
+   {
+    "state": "screensaver · default",
+    "profile": "frame",
+    "smallTargets": [],
+    "smallInputs": [],
+    "overflowPx": 0,
+    "overflowCulprits": [],
+    "sidewaysScrollers": [],
+    "textBelowFloor": [],
+    "textBelowBody": [],
+    "totalChars": 0,
+    "charsAtBody": 0,
+    "interactive": 1
+   }
+  ]
+ },
+ {
+  "test": "S notes: every surface",
+  "project": "frame",
+  "data": [
+   {
+    "state": "notes · default",
+    "profile": "frame",
+    "smallTargets": [],
+    "smallInputs": [],
+    "overflowPx": 0,
+    "overflowCulprits": [],
+    "sidewaysScrollers": [],
+    "textBelowFloor": [],
+    "textBelowBody": [],
+    "totalChars": 0,
+    "charsAtBody": 0,
+    "interactive": 18
+   },
+   {
+    "state": "notes.editor · default",
+    "profile": "frame",
+    "smallTargets": [],
+    "smallInputs": [],
+    "overflowPx": 0,
+    "overflowCulprits": [],
+    "sidewaysScrollers": [],
+    "textBelowFloor": [],
+    "textBelowBody": [],
+    "totalChars": 0,
+    "charsAtBody": 0,
+    "interactive": 24
+   },
+   {
+    "state": "notes.delete · default",
+    "profile": "frame",
+    "smallTargets": [],
+    "smallInputs": [],
+    "overflowPx": 0,
+    "overflowCulprits": [],
+    "sidewaysScrollers": [],
+    "textBelowFloor": [],
+    "textBelowBody": [],
+    "totalChars": 0,
+    "charsAtBody": 0,
+    "interactive": 3
+   }
+  ]
+ },
+ {
+  "test": "S draw: every surface",
+  "project": "frame",
+  "data": [
+   {
+    "state": "draw · default",
+    "profile": "frame",
+    "smallTargets": [],
+    "smallInputs": [],
+    "overflowPx": 0,
+    "overflowCulprits": [],
+    "sidewaysScrollers": [],
+    "textBelowFloor": [],
+    "textBelowBody": [],
+    "totalChars": 0,
+    "charsAtBody": 0,
+    "interactive": 17
+   },
+   {
+    "state": "draw.gallery · default",
+    "profile": "frame",
+    "smallTargets": [],
+    "smallInputs": [],
+    "overflowPx": 0,
+    "overflowCulprits": [],
+    "sidewaysScrollers": [],
+    "textBelowFloor": [],
+    "textBelowBody": [],
+    "totalChars": 0,
+    "charsAtBody": 0,
+    "interactive": 16
+   }
+  ]
+ },
+ {
+  "test": "S weather: every surface",
+  "project": "frame",
+  "data": [
+   {
+    "state": "weather · default",
+    "profile": "frame",
+    "smallTargets": [],
+    "smallInputs": [],
+    "overflowPx": 0,
+    "overflowCulprits": [],
+    "sidewaysScrollers": [],
+    "textBelowFloor": [],
+    "textBelowBody": [],
+    "totalChars": 0,
+    "charsAtBody": 0,
+    "interactive": 14
+   }
+  ]
+ },
+ {
+  "test": "S settings: every surface",
+  "project": "frame",
+  "data": [
+   {
+    "state": "settings · default",
+    "profile": "frame",
+    "smallTargets": [],
+    "smallInputs": [],
+    "overflowPx": 0,
+    "overflowCulprits": [],
+    "sidewaysScrollers": [],
+    "textBelowFloor": [],
+    "textBelowBody": [],
+    "totalChars": 0,
+    "charsAtBody": 0,
+    "interactive": 22
+   },
+   {
+    "state": "settings.frame · default",
+    "profile": "frame",
+    "smallTargets": [],
+    "smallInputs": [],
+    "overflowPx": 0,
+    "overflowCulprits": [],
+    "sidewaysScrollers": [],
+    "textBelowFloor": [],
+    "textBelowBody": [],
+    "totalChars": 0,
+    "charsAtBody": 0,
+    "interactive": 22
+   }
+  ]
+ },
+ {
+  "test": "S auth: every surface",
+  "project": "frame",
+  "data": [
+   {
+    "state": "auth · default",
+    "profile": "frame",
+    "smallTargets": [],
+    "smallInputs": [],
+    "overflowPx": 0,
+    "overflowCulprits": [],
+    "sidewaysScrollers": [],
+    "textBelowFloor": [],
+    "textBelowBody": [],
+    "totalChars": 0,
+    "charsAtBody": 0,
+    "interactive": 16
+   },
+   {
+    "state": "auth.signup · default",
+    "profile": "frame",
+    "smallTargets": [],
+    "smallInputs": [],
+    "overflowPx": 0,
+    "overflowCulprits": [],
+    "sidewaysScrollers": [],
+    "textBelowFloor": [],
+    "textBelowBody": [],
+    "totalChars": 0,
+    "charsAtBody": 0,
+    "interactive": 5
+   },
+   {
+    "state": "auth.signin · default",
+    "profile": "frame",
+    "smallTargets": [],
+    "smallInputs": [],
+    "overflowPx": 0,
+    "overflowCulprits": [],
+    "sidewaysScrollers": [],
+    "textBelowFloor": [],
+    "textBelowBody": [],
+    "totalChars": 0,
+    "charsAtBody": 0,
+    "interactive": 5
+   },
+   {
+    "state": "auth.signin-device · default",
+    "profile": "frame",
+    "smallTargets": [],
+    "smallInputs": [],
+    "overflowPx": 0,
+    "overflowCulprits": [],
+    "sidewaysScrollers": [],
+    "textBelowFloor": [],
+    "textBelowBody": [],
+    "totalChars": 0,
+    "charsAtBody": 0,
+    "interactive": 1
+   },
+   {
+    "state": "auth.pair · default",
+    "profile": "frame",
+    "smallTargets": [],
+    "smallInputs": [],
+    "overflowPx": 0,
+    "overflowCulprits": [],
+    "sidewaysScrollers": [],
+    "textBelowFloor": [],
+    "textBelowBody": [],
+    "totalChars": 0,
+    "charsAtBody": 0,
+    "interactive": 0
+   },
+   {
+    "state": "auth.link · default",
+    "profile": "frame",
+    "smallTargets": [],
+    "smallInputs": [],
+    "overflowPx": 0,
+    "overflowCulprits": [],
+    "sidewaysScrollers": [],
+    "textBelowFloor": [],
+    "textBelowBody": [],
+    "totalChars": 0,
+    "charsAtBody": 0,
+    "interactive": 0
+   }
+  ]
+ }
+]

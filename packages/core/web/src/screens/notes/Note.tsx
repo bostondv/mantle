@@ -33,6 +33,7 @@ export default function Note() {
   const [status, setStatus] = useState<Status>('idle');
   const [meta, setMeta] = useState<{ by: string | null; at: number } | null>(null);
   const [confirming, setConfirming] = useState(false);
+  const [deleting, setDeleting] = useState(false);
 
   // the latest values, read by the save loop (state would be stale inside timers and unmount)
   const draft = useRef<Fields>(fields);
@@ -148,12 +149,14 @@ export default function Note() {
 
   const remove = async () => {
     setConfirming(false);
+    setDeleting(true);
     gone.current = true;
     clearTimeout(timer.current);
     try {
       await api.del(path);
     } catch {
       gone.current = false;
+      setDeleting(false);
       toast("Couldn’t delete that. Try again.", { kind: 'error' });
       return;
     }
@@ -217,7 +220,7 @@ export default function Note() {
           size="sm"
           onClick={() => change({ pinned: !fields.pinned }, true)}
         />
-        <IconButton icon="trash-2" aria-label="Delete note" size="sm" onClick={() => setConfirming(true)} />
+        <IconButton icon="trash-2" aria-label="Delete note" size="sm" loading={deleting} onClick={() => setConfirming(true)} />
       </div>
 
       <input

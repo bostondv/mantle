@@ -3,7 +3,7 @@
 // Long libraries render only the rows near the viewport (see useRowWindow); the rest is padding.
 import { useEffect, useRef, useState } from 'preact/hooks';
 import type { MealType, RecipeListItem, RecipeSort, RecipesResponse } from '@fd/shared';
-import { Button, Chip, EmptyState, Icon, SearchField, Select, Skeleton, toast } from '@fd/ui';
+import { Button, ButtonSpinner, Chip, EmptyState, Icon, SearchField, Select, Skeleton, toast } from '@fd/ui';
 import { useLayout } from '../../layout.ts';
 import { useQuery } from '../../data.ts';
 import { useAfterPaint } from '../../lib/afterPaint.ts';
@@ -79,10 +79,11 @@ function Card({ r, pick }: { r: RecipeListItem; pick: Pick | null }) {
   const Tag = pick ? 'button' : 'a';
   const art = recipeArt(r.id, r.emoji);
   const emoji = useAfterPaint(); // the emoji a frame after the card: the first of each costs layout time
+  const adding = pick?.busy === r.id;
   return (
     <Tag
       class={`${styles.card}${pick ? ` ${styles.pickCard}` : ''}`}
-      {...(pick ? { type: 'button', disabled: pick.busy !== null, onClick: () => pick.add(r) } : { href: `/recipes/${encodeURIComponent(r.id)}` })}
+      {...(pick ? { type: 'button', disabled: pick.busy !== null, 'aria-busy': adding || undefined, onClick: () => pick.add(r) } : { href: `/recipes/${encodeURIComponent(r.id)}` })}
     >
       <span class={styles.art} style={{ background: art.background }}>
         {r.photo_url ? <img src={r.photo_url} alt="" loading="lazy" /> : emoji ? art.emoji : null}
@@ -92,7 +93,12 @@ function Card({ r, pick }: { r: RecipeListItem; pick: Pick | null }) {
           </span>
         ) : null}
         {r.is_new ? <span class={styles.newTag}>New</span> : null}
-        {pick ? <span class={styles.pickPill}>{pick.busy === r.id ? 'Adding…' : '＋ Add'}</span> : null}
+        {pick ? (
+          <span class={`${styles.pickPill}${adding ? ' fd-loading' : ''}`}>
+            ＋ Add
+            {adding ? <ButtonSpinner /> : null}
+          </span>
+        ) : null}
       </span>
       <span class={styles.tx}>
         <b>{r.title}</b>

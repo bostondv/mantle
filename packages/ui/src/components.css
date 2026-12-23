@@ -305,11 +305,18 @@ dialog.fd-sheet-swap::backdrop { animation: none; }
 
 .fd-spinner { display: inline-block; border: 3px solid var(--line-2); border-top-color: var(--ink-2); border-radius: 50%; animation: fd-spin .8s linear infinite; }
 @keyframes fd-spin { to { transform: rotate(360deg); } }
+/* Loading buttons: the content still takes its space (and names the button) but is not painted; `color` is kept for the spinner.
+   The doubled class outranks the disabled dimming, including the one in screen CSS modules. */
+.fd-loading { -webkit-text-fill-color: transparent; text-shadow: none; }
+.fd-loading > :not(.fd-btn-spin) { opacity: 0; }
+.fd-loading.fd-loading:disabled, .fd-loading.fd-loading[aria-disabled='true'] { opacity: 1; cursor: default; pointer-events: none; }
+.fd-loading > .fd-btn-spin { position: absolute; left: 50%; top: 50%; width: 18px; height: 18px; margin: -9px 0 0 -9px; box-sizing: border-box; border: 2px solid currentColor; border-top-color: transparent; border-radius: 50%; animation: fd-spin .8s linear infinite; pointer-events: none; }
 .fd-skel { position: relative; display: block; flex-shrink: 0; overflow: hidden; background: var(--line); } /* never squeezed by a flex parent: a skeleton is as tall as the content it stands for */
 .fd-skel::after { content: ''; position: absolute; inset: 0; background: linear-gradient(90deg, transparent, rgba(250, 248, 243, .6), transparent); transform: translateX(-100%); animation: fd-shimmer 1.4s infinite; }
 @keyframes fd-shimmer { to { transform: translateX(100%); } }
 
 @media (prefers-reduced-motion: reduce) {
+  .fd-loading > .fd-btn-spin { animation: none; }
   .fd-spinner { animation: none; border-top-color: var(--line-2); border-right-color: var(--ink-2); }
   .fd-skel::after { animation: none; display: none; }
 }

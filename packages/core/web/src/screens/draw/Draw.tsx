@@ -198,8 +198,8 @@ export default function Draw() {
         <IconButton icon="undo-2" aria-label="Undo" disabled={doc.past.length === 0} onClick={undo} />
         <IconButton icon="redo-2" aria-label="Redo" disabled={doc.future.length === 0} onClick={redo} />
         <IconButton icon="trash-2" aria-label="Clear" disabled={doc.now.length === 0} onClick={() => setConfirm('clear')} />
-        <Button variant="primary" icon="check" disabled={saving || (doc.now.length === 0 && !bg)} onClick={() => void save()}>
-          {saving ? 'Saving…' : 'Save'}
+        <Button variant="primary" icon="check" disabled={doc.now.length === 0 && !bg} loading={saving} onClick={() => void save()}>
+          Save
         </Button>
       </header>
 

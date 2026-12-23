@@ -116,6 +116,7 @@ function PhoneActionButton({ a }: { a: PhoneAction }) {
         aria-label={a.badge ? `${a.label} (active)` : a.label}
         aria-haspopup={a.haspopup}
         href={a.href}
+        loading={a.loading}
         onClick={a.onClick}
       />
       {a.badge ? <i class={styles.actDot} aria-hidden="true" /> : null}

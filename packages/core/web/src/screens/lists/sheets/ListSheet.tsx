@@ -69,7 +69,7 @@ export function ListSheet({
   const [emoji, setEmoji] = useState(list?.emoji ?? "");
   const [kind, setKind] = useState<ListKind>(list?.kind ?? "todo");
   const [error, setError] = useState<string | null>(null);
-  const [busy, setBusy] = useState(false);
+  const [busy, setBusy] = useState<"save" | "archive" | null>(null);
   const [sync, setSync] = useState(false);
   const [target, setTarget] = useState(""); // the Google Tasks list to sync to, or the picker's "create new"
   // only an adult with Google connected can mirror a list (a kid or a frame has no /api/me/syncs)
@@ -85,7 +85,7 @@ export function ListSheet({
     if (!title.trim()) return setError("Give the list a name.");
     if (canSync && sync && !target)
       return setError("Choose a Google Tasks list to sync to.");
-    setBusy(true);
+    setBusy("save");
     setError(null);
     const body = { title: title.trim(), kind, emoji: emoji.trim() || null };
     try {
@@ -122,7 +122,7 @@ export function ListSheet({
       }
     } catch {
       setError(SAVE_FAILED);
-      setBusy(false);
+      setBusy(null);
     }
   }
 
@@ -134,7 +134,7 @@ export function ListSheet({
       confirmLabel: "Archive",
     });
     if (!ok) return;
-    setBusy(true);
+    setBusy("archive");
     try {
       await api.del(`${LISTS}/${encodeURIComponent(list.id)}`);
       await refresh(LISTS);
@@ -145,7 +145,7 @@ export function ListSheet({
       setError(
         "Couldn’t archive that list. Check the connection and try again.",
       );
-      setBusy(false);
+      setBusy(null);
     }
   }
 
@@ -160,7 +160,8 @@ export function ListSheet({
               variant="ghost"
               class={styles.archive}
               onClick={() => void archive()}
-              disabled={busy}
+              disabled={busy !== null}
+              loading={busy === "archive"}
             >
               Archive list
             </Button>
@@ -169,7 +170,8 @@ export function ListSheet({
             variant="primary"
             size="lg"
             onClick={() => void save()}
-            disabled={busy}
+            disabled={busy !== null}
+            loading={busy === "save"}
           >
             {editing ? "Save" : "Add list"}
           </Button>
@@ -234,14 +236,14 @@ export function ListSheet({
                 checked={sync}
                 onChange={setSync}
                 label="Sync to Google Tasks"
-                disabled={busy}
+                disabled={busy !== null}
               />
             </div>
             {sync ? (
               <TasksPicker
                 label="Google Tasks list"
                 value={target}
-                disabled={busy}
+                disabled={busy !== null}
                 connected
                 tasklists={tasklists}
                 onValue={setTarget}

@@ -2,7 +2,7 @@
 // list (one of the app's lists), the meal times and the recent changes. Any adult can edit all of it.
 import { useEffect, useState } from 'preact/hooks';
 import type { GeocodeResult, GoogleCalendarsResponse, HouseholdLogEntry, HouseholdLogResponse, HouseholdResponse, ListsResponse, Member, MealType, PatchHouseholdRequest } from '@fd/shared';
-import { Avatar, Button, Card, EmptyState, Icon, Select, Skeleton, TextField, toast } from '@fd/ui';
+import { Avatar, Button, ButtonSpinner, Card, EmptyState, Icon, Select, Skeleton, TextField, toast } from '@fd/ui';
 import { api } from '../../api.ts';
 import { useQuery } from '../../data.ts';
 import { ago } from '../../shell/format.ts';
@@ -170,7 +170,7 @@ function FamilyDetails({ household }: { household: HouseholdResponse }) {
         />
         <div class={styles.actions}>
           <span />
-          <Button type="submit" variant="primary" disabled={!changed || busy}>
+          <Button type="submit" variant="primary" disabled={!changed} loading={busy}>
             Save family details
           </Button>
         </div>
@@ -188,7 +188,7 @@ function PlaceField({ household }: { household: HouseholdResponse }) {
   const [text, setText] = useState('');
   const [found, setFound] = useState<{ q: string; rows: GeocodeResult[] } | null>(null);
   const [failedFor, setFailedFor] = useState<string | null>(null);
-  const [saving, setSaving] = useState(false);
+  const [saving, setSaving] = useState<string | null>(null);
   const term = text.trim();
 
   useEffect(() => {
@@ -211,7 +211,7 @@ function PlaceField({ household }: { household: HouseholdResponse }) {
   }, [term]);
 
   const choose = async (r: GeocodeResult) => {
-    setSaving(true);
+    setSaving(`${r.lat},${r.lon}`);
     try {
       await api.patch(HOUSEHOLD, { location: { name: r.name, lat: r.lat, lon: r.lon } } satisfies PatchHouseholdRequest);
       setText('');
@@ -220,7 +220,7 @@ function PlaceField({ household }: { household: HouseholdResponse }) {
     } catch (err) {
       toast(failure(err), { kind: 'error' });
     } finally {
-      setSaving(false);
+      setSaving(null);
     }
   };
 
@@ -248,13 +248,18 @@ function PlaceField({ household }: { household: HouseholdResponse }) {
       />
       {matches && matches.length ? (
         <ul class={styles.suggest} aria-label="Matching places">
-          {matches.map((r) => (
-            <li key={`${r.lat},${r.lon}`}>
-              <button type="button" disabled={saving} onClick={() => void choose(r)}>
-                {r.name}
-              </button>
-            </li>
-          ))}
+          {matches.map((r) => {
+            const key = `${r.lat},${r.lon}`;
+            const busy = saving === key;
+            return (
+              <li key={key}>
+                <button type="button" class={busy ? 'fd-loading' : undefined} disabled={saving !== null} aria-busy={busy || undefined} onClick={() => void choose(r)}>
+                  {r.name}
+                  {busy ? <ButtonSpinner /> : null}
+                </button>
+              </li>
+            );
+          })}
         </ul>
       ) : null}
     </div>
@@ -344,7 +349,7 @@ function MealTimes({ household }: { household: HouseholdResponse }) {
             <input type="time" value={times[m]} onChange={(e) => setTimes({ ...times, [m]: e.currentTarget.value })} />
           </label>
         ))}
-        <Button type="submit" variant="primary" disabled={!changed || !valid || busy}>
+        <Button type="submit" variant="primary" disabled={!changed || !valid} loading={busy}>
           Save meal times
         </Button>
       </form>

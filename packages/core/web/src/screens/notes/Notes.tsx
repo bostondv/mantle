@@ -49,19 +49,19 @@ export default function Notes() {
   usePageHeader({ title: 'Notes' });
   const q = useQuery<NotesResponse>(NOTES);
   const household = useQuery<HouseholdResponse>('/api/household', { poll: false });
-  const [making, setMaking] = useState(false);
+  const [making, setMaking] = useState<'toolbar' | 'empty' | null>(null);
   const notes = q.data.value?.notes;
   const members = household.data.value?.members;
   // cards are tall: 24 fill a phone several times over; the rest are added as the end nears
   const inc = useIncremental(notes?.length ?? 0, { first: 24, step: 24, ready: !!notes });
 
-  const create = () => {
+  const create = (from: 'toolbar' | 'empty') => {
     if (making) return;
-    setMaking(true);
+    setMaking(from);
     newNote().then(
       (id) => navigate(`/notes/${encodeURIComponent(id)}`),
       () => {
-        setMaking(false);
+        setMaking(null);
         toast("Couldn’t start a note. Try again.", { kind: 'error' });
       },
     );
@@ -71,7 +71,7 @@ export default function Notes() {
     <div class={styles.wrap}>
       {phone ? null : (
         <div class={styles.toolbar}>
-          <Button variant="primary" icon="plus" onClick={create} disabled={making}>
+          <Button variant="primary" icon="plus" onClick={() => create('toolbar')} disabled={making !== null} loading={making === 'toolbar'}>
             New note
           </Button>
         </div>
@@ -79,7 +79,7 @@ export default function Notes() {
 
       {notes ? (
         notes.length === 0 ? (
-          <EmptyState icon="sticky-note" title="No notes yet" action={<Button variant="primary" icon="plus" onClick={create}>New note</Button>}>
+          <EmptyState icon="sticky-note" title="No notes yet" action={<Button variant="primary" icon="plus" onClick={() => create('empty')} disabled={making !== null} loading={making === 'empty'}>New note</Button>}>
             Jot down a reminder, a list or a plan. Everyone in the family sees it.
           </EmptyState>
         ) : (

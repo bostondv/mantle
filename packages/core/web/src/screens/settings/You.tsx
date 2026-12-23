@@ -109,7 +109,7 @@ function Profile({ me }: { me: Member }) {
           </div>
           <div class={styles.actions}>
             <span />
-            <Button type="submit" variant="primary" disabled={!changed || busy}>
+            <Button type="submit" variant="primary" disabled={!changed} loading={busy}>
               Save profile
             </Button>
           </div>
@@ -405,7 +405,7 @@ function LeaveHousehold({ isPrimary, householdName }: { isPrimary: boolean; hous
       </p>
       <div class={styles.actions}>
         <span />
-        <Button variant="danger" disabled={busy || isPrimary} onClick={() => void leave()}>
+        <Button variant="danger" disabled={isPrimary} loading={busy} onClick={() => void leave()}>
           Leave household
         </Button>
       </div>

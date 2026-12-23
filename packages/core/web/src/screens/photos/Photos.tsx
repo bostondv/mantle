@@ -39,7 +39,7 @@ function NewAlbum({ close }: { close: () => void }) {
           <Button size="lg" variant="ghost" onClick={close}>
             Cancel
           </Button>
-          <Button size="lg" variant="primary" disabled={!trimmed || busy} onClick={() => void create()}>
+          <Button size="lg" variant="primary" disabled={!trimmed} loading={busy} onClick={() => void create()}>
             Create album
           </Button>
         </>
