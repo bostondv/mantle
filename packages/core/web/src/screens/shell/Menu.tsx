@@ -46,8 +46,8 @@ export default function Menu() {
         </div>
       </Card>
       <Card class={styles.grp} pad={false}>
-        <Item icon="square-check-big" label="Chores" href="/chores" />
         <Item icon="book-open" label="Recipes" href="/recipes" />
+        <Item icon="square-check-big" label="Chores" href="/chores" />
         <Item icon="image" label="Photos" href="/photos" />
         <Item icon="sticky-note" label="Notes" href="/notes" />
         <Item icon="brush" label="Draw" href="/draw/gallery" />

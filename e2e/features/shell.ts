@@ -205,7 +205,7 @@ export const shell: Feature[] = [
   {
     id: 'shell.menu',
     title: 'Menu screen',
-    description: 'Phone Menu (top-left button, /menu): who this device is, links to the sections that are not tabs (Chores, Recipes, Photos, Notes, Draw, Weather), Household and Devices (Settings) and Sign out. Back returns to Today.',
+    description: 'Phone Menu (top-left button, /menu): who this device is, links to the sections that are not tabs (Recipes, Chores, Photos, Notes, Draw, Weather), Household and Devices (Settings) and Sign out. Back returns to Today.',
     routes: ['/menu'],
     layouts: ['phone'],
     owns: ['packages/core/web/src/screens/shell/**'],
@@ -226,12 +226,12 @@ export const shell: Feature[] = [
       },
       {
         name: 'menu items open their screens',
-        about: 'Chores, Recipes, Photos, Notes, Draw, Weather, Household and Devices each navigate',
+        about: 'Recipes, Chores, Photos, Notes, Draw, Weather, Household and Devices each navigate',
         ops: [
           ...(
             [
-              ['Chores', '/chores'],
               ['Recipes', '/recipes'],
+              ['Chores', '/chores'],
               ['Photos', '/photos'],
               ['Notes', '/notes'],
               ['Draw', '/draw/gallery'],
