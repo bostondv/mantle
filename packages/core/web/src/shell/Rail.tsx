@@ -10,7 +10,7 @@ export function Rail() {
   const nav = current.value.route?.nav;
   return (
     <nav class={styles.rail} aria-label="Main">
-      <a href="/" class={styles.brand} aria-label="Mantle home">
+      <a href="/" class={styles.brand} aria-label="Mantle home" aria-current={nav === 'today' ? 'page' : undefined}>
         <Monogram size={32} />
       </a>
       {NAV.map((n) => (

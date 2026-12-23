@@ -1,6 +1,5 @@
 /** Main sections, in rail order. `nav` matches the route table's `nav` field. */
 export const NAV = [
-  { id: 'today', icon: 'house', label: 'Today', href: '/' },
   { id: 'calendar', icon: 'calendar', label: 'Calendar', href: '/calendar' },
   { id: 'chores', icon: 'square-check-big', label: 'Chores', href: '/chores' },
   { id: 'lists', icon: 'list', label: 'Lists', href: '/lists' },
