@@ -42,13 +42,16 @@ interface Group {
   raw: string | null;
 }
 
-const DESCRIPTORS = /^(?:freshly ground|ground|dried|dry|fresh|kosher|sea|extra[- ]virgin|toasted|crushed|flaky|coarse|fine|table|granulated|whole)\s+/;
+const DESCRIPTORS = /^(?:freshly ground|ground|dried|dry|fresh|kosher|sea|extra[- ]virgin|toasted|crushed|flaky|coarse|fine|table|granulated|whole|unsalted|salted|softened|melted|skim|skimmed|low[- ]fat|reduced[- ]fat|\d+(?:\.\d+)?%)\s+/;
 /** Pantry comparison key: "freshly ground black pepper" and "pepper" differ only by a descriptor, so strip those. */
 const pantryKey = (item: string) => {
   let s = canonicalItem(item);
   while (DESCRIPTORS.test(s)) s = s.replace(DESCRIPTORS, '');
   return singularWord(s);
 };
+
+/** Staples that stand for every variety: "oil" covers "neutral oil". Not butter or milk ("peanut butter", "coconut milk"). */
+const ANY_VARIETY = ['oil', 'vinegar', 'mustard'];
 
 /** What to buy for a pantry staple, by keyword: the item itself is usually already at home, so only say which package. */
 const BAG = /\b(?:flour|sugar|baking|cornmeal|breadcrumb|cornstarch|yeast|cocoa)/;
@@ -102,7 +105,8 @@ function titleFor(g: Group, a: ReturnType<typeof amount>): string {
 export function combineGroceries(lines: ShopIngredient[], pantry: Iterable<string> = [], onList: Iterable<string | OnListItem> = []): GroceryLine[] {
   const pantrySet = new Set([...pantry].map(pantryKey));
   const listed = [...onList].map((o) => (typeof o === 'string' ? { name: o, title: o, done: false } : o));
-  const isPantry = (canon: string) => canon.split(/ and /).every((p) => pantrySet.has(pantryKey(p)));
+  const inStock = (key: string) => pantrySet.has(key) || ANY_VARIETY.some((v) => pantrySet.has(v) && key.endsWith(` ${v}`));
+  const isPantry = (canon: string) => canon.split(/ and /).every((p) => inStock(pantryKey(p)));
   /** The list item an ingredient matches: an open one wins over a ticked one. */
   const findOnList = (canon: string) => listed.find((o) => !o.done && itemsMatch(canon, o.name)) ?? listed.find((o) => o.done && itemsMatch(canon, o.name));
   const groups = new Map<string, Group>();

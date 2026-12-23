@@ -31,7 +31,7 @@ describe('GET/PUT /api/pantry', () => {
   it('lists the seeded staples, sorted', async () => {
     expect((await anonRequest('/api/pantry')).status).toBe(401);
     const { items } = await as.json<PantryResponse>(await as.get('/api/pantry'));
-    expect(items).toEqual(expect.arrayContaining(['salt', 'olive oil', 'soy sauce', 'black pepper', 'smoked paprika', 'baking soda', 'maple syrup', 'butter']));
+    expect(items).toEqual(expect.arrayContaining(['salt', 'olive oil', 'soy sauce', 'black pepper', 'smoked paprika', 'baking soda', 'maple syrup', 'butter', 'milk', 'oil', 'vinegar']));
     expect(items).not.toEqual(expect.arrayContaining(['pasta', 'rice', 'garlic', 'onion']));
     expect(items).toEqual([...items].sort((a, b) => a.localeCompare(b)));
   });

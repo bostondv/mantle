@@ -71,6 +71,9 @@
     {"item":"breadcrumbs"},
     {"item":"honey"},
     {"item":"maple syrup"},
-    {"item":"butter"}
+    {"item":"butter"},
+    {"item":"milk"},
+    {"item":"oil"},
+    {"item":"vinegar"}
   ]
 }
