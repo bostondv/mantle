@@ -27,7 +27,6 @@ import { openDb, openSyncDb, type SyncDb } from './db.ts';
 import { scopedEnv } from './env.ts';
 import { HOUSEHOLD_HEADER } from './id.ts';
 import { anyAdultConnected, runFeeds, runNightly, runSync, type JobName, type JobReport } from './jobs.ts';
-import { importTablesOp, type ImportTablesInput, type ImportTablesResult } from './import.ts';
 import { KvStore } from './kv.ts';
 import { migrate, MigrationError, type Migration } from './migrate.ts';
 import { householdPrefix } from './photos.ts';
@@ -101,8 +100,6 @@ export interface HouseholdRpc {
   signInMembers(): Promise<Member[]>;
   acceptInvite(input: AcceptInput): Promise<AcceptResult>;
   importFile(input: ImportInput): Promise<ImportResult>;
-  /** The operator's legacy import: inspects the tables, or writes a batch of them in one transaction (household/import.ts). */
-  importTables(input: ImportTablesInput): Promise<ImportTablesResult>;
   /** The control plane's push of this household's plan (billing). Validated here; stored until the next push. */
   setEntitlements(input: unknown): Promise<SetEntitlementsResult>;
   /** What the household uses now (the plan's counts and counters). */
@@ -429,15 +426,6 @@ export function makeHouseholdDO(options: HouseholdDOOptions): HouseholdDOClass {
       });
       await this.#reschedule();
       return { ok: true, members: file.members.length };
-    }
-
-    /**
-     * RPC: the operator's legacy import (household/import.ts). `inspect` lists the tables and their columns; `write` loads a batch
-     * in one transaction, and can recount the photo bytes after it. Only the front calls this, behind the operator token.
-     */
-    async importTables(input: unknown): Promise<ImportTablesResult> {
-      this.#requireAvailable();
-      return importTablesOp(this.ctx.storage, this.#scoped.PHOTOS, input);
     }
 
     /** RPC: runs a job now, as the alarm would. Local tests use this; ENV=local schedules nothing. */

@@ -91,16 +91,13 @@ export async function sessionOf(db: Db, key: string, token: string, now = Date.n
 }
 
 /**
- * The session token in the cookie, or null. The cookie must name this household: its id, or for a pre-household cookie
- * (no dots) the configured legacy household. A wrong tag is no credential at all (household/id.ts).
+ * The session token in the cookie, or null. The cookie must name this household. A wrong tag is no credential at all (household/id.ts).
  */
 async function sessionToken(c: Ctx): Promise<string | null> {
   const raw = getCookie(c, cookieSettings(c).name);
   if (!raw) return null;
   const credential = await parseCredential(raw, c.env.SESSION_KEY);
-  if (!credential) return null;
-  const owner = credential.kind === 'scoped' ? credential.id : c.env.LEGACY_HOUSEHOLD_ID;
-  return owner === c.var.householdId ? credential.token : null;
+  return credential?.id === c.var.householdId ? credential.token : null;
 }
 
 /** Looks the cookie up; returns null when missing, unknown, expired or for another household. Slides the expiry. */

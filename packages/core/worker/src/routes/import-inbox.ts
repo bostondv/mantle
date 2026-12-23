@@ -34,13 +34,11 @@ const sha256 = async (s: string) => hex(await crypto.subtle.digest('SHA-256', ne
 
 /**
  * The import token's secret from a Bearer value. The value is `<household id>.<tag>.<secret>` like a session cookie
- * (household/id.ts): it must name this household, or be a pre-household token when the legacy household is ours.
+ * (household/id.ts): it must name this household.
  */
-async function importSecret(value: string, key: string, householdId: string, legacyId: string | undefined): Promise<string | null> {
+async function importSecret(value: string, key: string, householdId: string): Promise<string | null> {
   const credential = await parseCredential(value, key);
-  if (!credential) return null;
-  const owner = credential.kind === 'scoped' ? credential.id : legacyId;
-  return owner === householdId && credential.token.startsWith(IMPORT_TOKEN_PREFIX) ? credential.token : null;
+  return credential?.id === householdId && credential.token.startsWith(IMPORT_TOKEN_PREFIX) ? credential.token : null;
 }
 
 export const importTokenRoutes = new Hono<AppEnv>();
@@ -97,7 +95,7 @@ inboxRoutes.post(
     const auth = /^Bearer (\S+)$/.exec(c.req.header('authorization') ?? '');
     const unauthorized = () => c.json({ error: 'unauthorized' }, 401);
     if (!auth || auth[1]!.length > 200) return unauthorized();
-    const secret = await importSecret(auth[1]!, c.env.SESSION_KEY, c.var.householdId, c.env.LEGACY_HOUSEHOLD_ID);
+    const secret = await importSecret(auth[1]!, c.env.SESSION_KEY, c.var.householdId);
     if (!secret) return unauthorized();
     const row = await db
       .select({ member_id: importTokens.member_id })

@@ -10,7 +10,6 @@ import { scopedBucket } from './photos.ts';
 export function scopedEnv(host: HostEnv, householdId: string, storage: DurableObjectStorage): Env {
   return {
     ENV: host.ENV,
-    LEGACY_HOUSEHOLD_ID: host.LEGACY_HOUSEHOLD_ID,
     PUBLIC_ORIGIN: host.PUBLIC_ORIGIN,
     SESSION_KEY: host.SESSION_KEY,
     CALENDAR_PROVIDER: host.CALENDAR_PROVIDER,

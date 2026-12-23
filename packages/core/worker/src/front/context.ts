@@ -28,19 +28,6 @@ export interface FrontOptions {
   signUpOpen?: boolean;
   /** Mounts POST /api/operator/setup (the household file import). Self-hosted only. */
   operatorSetup?: boolean;
-  /** The host's part of the legacy import (POST /api/operator/migrate, routes/operator.ts). Answers 404 unless LEGACY_DB is bound. */
-  migrate?: MigrateHost;
-}
-
-/**
- * What only the host knows about a migrated household: its control-plane record and its plan. The core does the copying
- * (household/legacy.ts). The host closes over its own environment.
- */
-export interface MigrateHost {
-  /** A reason this household cannot be imported (deleted), or null. Asked before anything is written. */
-  precheck(householdId: string): Promise<string | null>;
-  /** After the rows, objects, keys and accounts are in. Throws when the record or the plan cannot be set; the import can be resumed. */
-  finish(p: { householdId: string; name: string; ownerEmail: string }): Promise<void>;
 }
 
 export type FrontEnv = { Bindings: HostEnv; Variables: { front: FrontContext } };
@@ -75,9 +62,8 @@ export function frontContextFor(env: HostEnv, options: FrontOptions): FrontConte
   return { fixed, devHousehold, directory, lobby: lobbyOf(env), household, options };
 }
 
-/** The household a credential names, or null. A pre-household credential (no dots) belongs to the legacy household, if one is set. */
+/** The household a credential names, or null. */
 export async function householdOf(value: string, env: HostEnv): Promise<string | null> {
   const credential = await parseCredential(value, env.SESSION_KEY);
-  if (!credential) return null;
-  return credential.kind === 'scoped' ? credential.id : (env.LEGACY_HOUSEHOLD_ID ?? null);
+  return credential?.id ?? null;
 }

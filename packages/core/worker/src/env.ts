@@ -19,8 +19,6 @@ export interface Env {
   PHOTOS: R2Bucket;
   /** The real KV: place-keyed caches only (weather, geocode). */
   SHARED_CACHE: KVNamespace;
-  /** Pre-household credentials (no dots, see household/id.ts) belong to this household. Unset: they are no session. */
-  LEGACY_HOUSEHOLD_ID?: string;
   /** Rate limit bindings. Optional: a counter in the household's database is used when absent (lib/ratelimit.ts). */
   LOGIN_LIMIT?: RateLimit;
   PAIR_LIMIT?: RateLimit;
@@ -66,10 +64,6 @@ export interface HostEnv extends Omit<Env, 'CACHE'> {
   EMAIL_FROM?: string;
   /** secret: the bearer token of the operator routes (routes/operator.ts). Unset: those routes do not exist (404). */
   OPERATOR_TOKEN?: string;
-  /** The single-family deployment's data, read by the operator's legacy import (routes/operator.ts). Bound only where an import runs. */
-  LEGACY_DB?: D1Database;
-  LEGACY_PHOTOS?: R2Bucket;
-  LEGACY_CACHE?: KVNamespace;
 }
 
 export type AppEnv = {
