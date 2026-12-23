@@ -78,7 +78,7 @@ export function InviteSheet({
             <Button size="lg" variant="ghost" onClick={close}>
               Cancel
             </Button>
-            <Button size="lg" variant="primary" disabled={busy || (who === 'listed' && !memberId)} onClick={() => void make()}>
+            <Button size="lg" variant="primary" disabled={who === 'listed' && !memberId} loading={busy} onClick={() => void make()}>
               Make link
             </Button>
           </>

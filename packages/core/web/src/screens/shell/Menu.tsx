@@ -1,6 +1,7 @@
 // Phone header menu (design/mocks/menu.html): the sections that don't fit the tab bar, plus household and sign-out.
 import type { DevicesResponse, HouseholdResponse } from '@fd/shared';
-import { Avatar, Card, Icon } from '@fd/ui';
+import { useState } from 'preact/hooks';
+import { Avatar, ButtonSpinner, Card, Icon } from '@fd/ui';
 import { api } from '../../api.ts';
 import { useQuery } from '../../data.ts';
 import { session } from '../../layout.ts';
@@ -24,7 +25,9 @@ export default function Menu() {
   const member = household.data.value?.members.find((m) => m.id === me?.member_id);
   const count = devices.data.value?.devices.length;
 
+  const [leaving, setLeaving] = useState(false);
   const signOut = async () => {
+    setLeaving(true);
     try {
       await api.post('/api/auth/signout');
     } finally {
@@ -53,9 +56,10 @@ export default function Menu() {
       <Card class={styles.grp} pad={false}>
         <Item icon="users" label="Household" href="/settings" />
         <Item icon="smartphone" label="Devices" href="/settings" hint={count !== undefined ? String(count) : undefined} />
-        <button type="button" class={styles.mi} onClick={() => void signOut()}>
+        <button type="button" class={`${styles.mi}${leaving ? ' fd-loading' : ''}`} disabled={leaving} aria-busy={leaving || undefined} onClick={() => void signOut()}>
           <Icon name="log-out" />
           Sign out
+          {leaving ? <ButtonSpinner /> : null}
         </button>
       </Card>
     </div>

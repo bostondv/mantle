@@ -99,16 +99,20 @@ function GoogleCard({
 /** Your account, with connect and disconnect. */
 function GoogleAccount({ status }: { status: GoogleStatus }) {
   const [disconnecting, setDisconnecting] = useState(false);
+  const [leaving, setLeaving] = useState(false);
   const me = status.me;
 
   const disconnect = async () => {
     setDisconnecting(false);
+    setLeaving(true);
     try {
       await api.post<GoogleStatus>('/api/google/disconnect');
       toast('Google disconnected');
       await Promise.all([refresh(STATUS), refresh(LISTS), refresh(MY_SYNCS)]);
     } catch {
       toast('Couldn’t disconnect Google', { kind: 'error' });
+    } finally {
+      setLeaving(false);
     }
   };
 
@@ -123,7 +127,7 @@ function GoogleAccount({ status }: { status: GoogleStatus }) {
           <small>{me.connected && me.connected_at ? `Connected ${shortDate(me.connected_at)}` : 'Use the account that owns your calendars.'}</small>
         </div>
         {me.connected ? (
-          <Button size="sm" onClick={() => setDisconnecting(true)}>
+          <Button size="sm" loading={leaving} onClick={() => setDisconnecting(true)}>
             Disconnect
           </Button>
         ) : (

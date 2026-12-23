@@ -30,6 +30,32 @@ export const Buttons = () => (
   </Pad>
 );
 
+/** Each pair is idle then loading: the two must be the same size. */
+export const LoadingButtons = () => (
+  <>
+    {(['primary', 'secondary', 'dark', 'ghost', 'danger'] as const).map((variant) => (
+      <Pad key={variant}>
+        {(['sm', 'md', 'lg'] as const).map((size) => (
+          <>
+            <Button variant={variant} size={size} icon="check">{variant} {size}</Button>
+            <Button variant={variant} size={size} icon="check" loading>{variant} {size}</Button>
+          </>
+        ))}
+      </Pad>
+    ))}
+    {(['secondary', 'ghost', 'dark'] as const).map((variant) => (
+      <Pad key={variant}>
+        {(['sm', 'md', 'lg'] as const).map((size) => (
+          <>
+            <IconButton icon="trash-2" variant={variant} size={size} aria-label={`Delete, ${variant} ${size}`} />
+            <IconButton icon="trash-2" variant={variant} size={size} aria-label={`Deleting, ${variant} ${size}`} loading />
+          </>
+        ))}
+      </Pad>
+    ))}
+  </>
+);
+
 export const Avatars = () => (
   <Pad>
     {(['xs', 'sm', 'md', 'lg'] as const).map((s) => (

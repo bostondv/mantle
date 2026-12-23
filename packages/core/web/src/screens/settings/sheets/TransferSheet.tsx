@@ -40,7 +40,7 @@ export function TransferSheet({ adults, current, close }: { adults: Member[]; cu
           <Button size="lg" variant="ghost" onClick={close}>
             Cancel
           </Button>
-          <Button size="lg" variant="danger" onClick={() => void transfer()} disabled={busy || !target}>
+          <Button size="lg" variant="danger" onClick={() => void transfer()} disabled={!target} loading={busy}>
             Transfer
           </Button>
         </>

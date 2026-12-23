@@ -161,7 +161,7 @@ function EventForm({ ev, day, close }: { ev?: Ev; day?: string; close: () => voi
   const [who, setWho] = useWhoIsAdding();
   const [d, setD] = useState<Draft>(() => (ev ? draftOf(ev) : blankDraft(day ?? today())));
   const [error, setError] = useState('');
-  const [busy, setBusy] = useState(false);
+  const [busy, setBusy] = useState<'save' | 'delete' | null>(null);
   const repeating = !!ev && !!(ev.rrule || ev.series_id);
 
   const set = <K extends keyof Draft>(k: K, v: Draft[K]) => setD((x) => ({ ...x, [k]: v }));
@@ -184,7 +184,7 @@ function EventForm({ ev, day, close }: { ev?: Ev; day?: string; close: () => voi
       setError(built.error);
       return;
     }
-    setBusy(true);
+    setBusy('save');
     setError('');
     try {
       if (ev) {
@@ -198,7 +198,7 @@ function EventForm({ ev, day, close }: { ev?: Ev; day?: string; close: () => voi
       toast(ev ? 'Event saved' : 'Event added');
       void invalidateCalendar();
     } catch (err) {
-      setBusy(false);
+      setBusy(null);
       setError(err instanceof ApiError && err.status === 400 ? 'Check the title and times, then try again.' : "Couldn't save that event. Try again.");
     }
   };
@@ -210,7 +210,7 @@ function EventForm({ ev, day, close }: { ev?: Ev; day?: string; close: () => voi
       body: "This can't be undone.",
     });
     if (!ok) return;
-    setBusy(true);
+    setBusy('delete');
     setError('');
     try {
       await api.del(`/api/calendar/events/${encodeURIComponent(ev.id)}?scope=all`);
@@ -218,7 +218,7 @@ function EventForm({ ev, day, close }: { ev?: Ev; day?: string; close: () => voi
       toast('Event deleted');
       void invalidateCalendar();
     } catch {
-      setBusy(false);
+      setBusy(null);
       setError("Couldn't delete that event. Try again.");
     }
   };
@@ -226,15 +226,15 @@ function EventForm({ ev, day, close }: { ev?: Ev; day?: string; close: () => voi
   const footer = (
     <>
       {ev ? (
-        <Button variant="ghost" icon="trash-2" class={styles.end} disabled={busy} onClick={() => void remove()}>
+        <Button variant="ghost" icon="trash-2" class={styles.end} disabled={busy !== null} loading={busy === 'delete'} onClick={() => void remove()}>
           Delete
         </Button>
       ) : null}
-      <Button disabled={busy} onClick={close}>
+      <Button disabled={busy !== null} onClick={close}>
         Cancel
       </Button>
-      <Button variant="primary" disabled={busy} onClick={() => void save()}>
-        {busy ? 'Saving...' : 'Save event'}
+      <Button variant="primary" disabled={busy !== null} loading={busy === 'save'} onClick={() => void save()}>
+        Save event
       </Button>
     </>
   );

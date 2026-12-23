@@ -1,7 +1,7 @@
 // @fd/ui: primitives for every screen. Styles live in components.css (import once, see packages/core/web/src/main.tsx).
 export { Avatar, AvatarStack } from './Avatar.tsx';
 export type { AvatarSize } from './Avatar.tsx';
-export { Button } from './Button.tsx';
+export { Button, ButtonSpinner } from './Button.tsx';
 export type { ButtonSize, ButtonVariant } from './Button.tsx';
 export { Card, SectionLabel } from './Card.tsx';
 export { Check } from './Check.tsx';

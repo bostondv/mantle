@@ -43,7 +43,7 @@ export function AddToPlanSheet({ recipeId, title, onClose }: { recipeId: string;
       subtitle={title}
       onClose={onClose}
       footer={
-        <Button variant="primary" size="lg" disabled={busy} onClick={() => void save()}>
+        <Button variant="primary" size="lg" loading={busy} onClick={() => void save()}>
           Add to {label}
         </Button>
       }

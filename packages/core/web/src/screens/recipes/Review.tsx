@@ -60,6 +60,7 @@ function Reviewer({ id }: { id: string }) {
   const [titleErr, setTitleErr] = useState(false);
   /** a device photo is uploading: Save waits for it */
   const [photoBusy, setPhotoBusy] = useState(false);
+  const [discarding, setDiscarding] = useState(false);
   /** the form as the person last left it; the server's reading is merged onto it */
   const latest = useRef<FormState | null>(null);
   const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
@@ -159,7 +160,7 @@ function Reviewer({ id }: { id: string }) {
   );
 
   const save = async () => {
-    if (!latest.current || saving || photoBusy) return;
+    if (!latest.current || saving || photoBusy || discarding) return;
     if (!latest.current.title.trim()) {
       setTitleErr(true);
       return;
@@ -190,12 +191,14 @@ function Reviewer({ id }: { id: string }) {
     if (!ok) return;
     clearTimeout(timer.current);
     timer.current = undefined;
+    setDiscarding(true);
     try {
       await api.del(`/api/drafts/${id}`);
       void refreshPrefix('/api/drafts');
       navigate('/recipes', { replace: true });
       toast('Draft discarded');
     } catch {
+      setDiscarding(false);
       toast("Couldn't discard the draft. Try again.", { kind: 'error' });
     }
   };
@@ -235,10 +238,10 @@ function Reviewer({ id }: { id: string }) {
       onClose={close}
       footer={
         <>
-          <Button variant="ghost" size="lg" class={styles.footDel} onClick={() => void discard()}>
+          <Button variant="ghost" size="lg" class={styles.footDel} loading={discarding} onClick={() => void discard()}>
             Discard
           </Button>
-          <Button variant="primary" size="lg" icon="check" disabled={saving || photoBusy} onClick={() => void save()}>
+          <Button variant="primary" size="lg" icon="check" disabled={photoBusy || discarding} loading={saving} onClick={() => void save()}>
             Save recipe
           </Button>
         </>

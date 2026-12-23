@@ -204,7 +204,7 @@ function ChoreForm({ chore, date, close }: { chore?: Chore; date: string; close:
       footer={
         <>
           <Button onClick={close}>Cancel</Button>
-          <Button variant="primary" size="lg" onClick={() => void save()} disabled={busy}>
+          <Button variant="primary" size="lg" onClick={() => void save()} loading={busy}>
             Save
           </Button>
         </>

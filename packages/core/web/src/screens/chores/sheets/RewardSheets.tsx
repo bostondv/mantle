@@ -51,7 +51,7 @@ export function AddRewardSheet({ kids, close }: { kids: Member[]; close: () => v
       footer={
         <>
           <Button onClick={close}>Cancel</Button>
-          <Button variant="primary" size="lg" onClick={() => void save()} disabled={busy}>
+          <Button variant="primary" size="lg" onClick={() => void save()} loading={busy}>
             Add reward
           </Button>
         </>
@@ -133,7 +133,7 @@ export function StarsSheet({ kid, balance, close }: { kid: Member; balance: numb
       footer={
         <>
           <Button onClick={close}>Cancel</Button>
-          <Button variant="primary" size="lg" onClick={() => void save()} disabled={busy || !valid || short}>
+          <Button variant="primary" size="lg" onClick={() => void save()} disabled={!valid || short} loading={busy}>
             {mode === 'bonus' ? 'Add stars' : 'Take away'}
           </Button>
         </>
@@ -195,7 +195,7 @@ export function RedeemSheet({ reward, kid, balance, close }: { reward: Reward; k
       footer={
         <>
           <Button onClick={close}>Cancel</Button>
-          <Button variant="primary" size="lg" onClick={() => void redeem()} disabled={busy}>
+          <Button variant="primary" size="lg" onClick={() => void redeem()} loading={busy}>
             Redeem
           </Button>
         </>

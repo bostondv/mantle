@@ -30,7 +30,7 @@ button.card { font: inherit; text-align: left; cursor: pointer; border: 0; paddi
 .banner small { display: block; color: rgba(247, 244, 236, .7); font-weight: 600; font-size: var(--fs-13); }
 .cancel { flex: none; background: rgba(247, 244, 236, .14); color: var(--vellum-ink); box-shadow: none; }
 .pickPill { position: absolute; top: 10px; right: 10px; z-index: 1; height: 36px; padding: 0 14px; border-radius: 999px; background: var(--accent); color: var(--vellum-ink); font-weight: 600; font-size: var(--fs-13); display: flex; align-items: center; box-shadow: 0 2px 8px rgba(30, 27, 24, .2); }
-.pickCard:disabled { opacity: .7; }
+.pickCard:disabled:not([aria-busy]) { opacity: .7; }
 
 @media (max-width: 700px) {
   .screen { gap: 12px; }

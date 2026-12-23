@@ -62,7 +62,7 @@ export function Invites({ household }: { household: HouseholdResponse }) {
               <b>{who(inv)}</b>
               <small>Link ends {shortDate(inv.expires_at)}</small>
             </div>
-            <Button size="sm" disabled={busyId !== null} onClick={() => void revoke(inv)}>
+            <Button size="sm" disabled={busyId !== null} loading={busyId === inv.id} onClick={() => void revoke(inv)}>
               Revoke
             </Button>
           </div>

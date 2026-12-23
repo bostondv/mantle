@@ -23,6 +23,7 @@ function Editor({ id }: { id: string | undefined }) {
   const [base, setBase] = useState('');
   const [failed, setFailed] = useState(false);
   const [saving, setSaving] = useState(false);
+  const [deleting, setDeleting] = useState(false);
   const [titleErr, setTitleErr] = useState(false);
   /** a device photo is uploading: Save waits for it */
   const [photoBusy, setPhotoBusy] = useState(false);
@@ -80,7 +81,7 @@ function Editor({ id }: { id: string | undefined }) {
   const close = () => closeOverlay(home);
 
   const save = async () => {
-    if (!form || saving || photoBusy) return;
+    if (!form || saving || deleting || photoBusy) return;
     if (!form.title.trim()) {
       setTitleErr(true);
       return;
@@ -105,14 +106,16 @@ function Editor({ id }: { id: string | undefined }) {
   };
 
   const remove = async () => {
-    if (!id || saving) return;
+    if (!id || saving || deleting) return;
     const ok = await confirmSheet({ title: `Delete ${form?.title.trim() || 'this recipe'}?`, body: "This can't be undone.", confirmLabel: 'Delete' });
     if (!ok) return;
+    setDeleting(true);
     try {
       await api.del(`/api/recipes/${id}`);
       navigate('/recipes', { replace: true });
       toast('Recipe deleted');
     } catch {
+      setDeleting(false);
       toast("Couldn't delete the recipe. Try again.", { kind: 'error' });
     }
   };
@@ -151,12 +154,12 @@ function Editor({ id }: { id: string | undefined }) {
       footer={
         <>
           {id ? (
-            <Button variant="ghost" size="lg" class={styles.footDel} disabled={saving} onClick={() => void remove()}>
+            <Button variant="ghost" size="lg" class={styles.footDel} disabled={saving} loading={deleting} onClick={() => void remove()}>
               Delete
             </Button>
           ) : null}
-          <Button variant="primary" size="lg" disabled={saving || photoBusy} onClick={() => void save()}>
-            {saving ? 'Saving…' : 'Save recipe'}
+          <Button variant="primary" size="lg" disabled={photoBusy || deleting} loading={saving} onClick={() => void save()}>
+            Save recipe
           </Button>
         </>
       }

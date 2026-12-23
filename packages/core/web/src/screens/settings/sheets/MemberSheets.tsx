@@ -155,7 +155,7 @@ export function AddMemberSheet({ used, close, onSaved }: { used: string[]; close
           <Button size="lg" variant="ghost" onClick={close}>
             Cancel
           </Button>
-          <Button size="lg" variant="primary" onClick={() => void save()} disabled={busy}>
+          <Button size="lg" variant="primary" onClick={() => void save()} loading={busy}>
             Add
           </Button>
         </>
@@ -284,7 +284,7 @@ export function EditMemberSheet({
           <Button size="lg" variant="ghost" onClick={close}>
             Cancel
           </Button>
-          <Button size="lg" variant="primary" onClick={() => void save()} disabled={busy}>
+          <Button size="lg" variant="primary" onClick={() => void save()} loading={busy}>
             Save
           </Button>
         </>
@@ -344,7 +344,7 @@ export function ArchiveMemberSheet({ member, isSelf, close, onDone }: { member: 
           <Button size="lg" variant="ghost" onClick={close}>
             Cancel
           </Button>
-          <Button size="lg" variant="danger" onClick={() => void archive()} disabled={busy}>
+          <Button size="lg" variant="danger" onClick={() => void archive()} loading={busy}>
             Archive
           </Button>
         </>

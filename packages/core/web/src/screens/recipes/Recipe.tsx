@@ -22,16 +22,19 @@ function RecipePage({ id }: { id: string }) {
   const { r, base } = v;
   const from = safeFrom(current.value.query.get('from'));
   const [planning, setPlanning] = useState(false);
+  const [deleting, setDeleting] = useState(false);
 
   const remove = async () => {
     if (!r) return;
     const ok = await confirmSheet({ title: `Delete ${r.title}?`, body: "This can't be undone.", confirmLabel: 'Delete' });
     if (!ok) return;
+    setDeleting(true);
     try {
       await api.del(base);
       toast(`Deleted ${r.title}`, { kind: 'success' });
       navigate('/recipes');
     } catch {
+      setDeleting(false);
       toast("Couldn't delete that recipe. Try again.", { kind: 'error' });
     }
   };
@@ -50,7 +53,7 @@ function RecipePage({ id }: { id: string }) {
         <Button href={`/recipes/${encodeURIComponent(id)}/edit`} icon="pencil">
           Edit
         </Button>
-        <IconButton icon="trash-2" aria-label="Delete recipe" onClick={() => void remove()} />
+        <IconButton icon="trash-2" aria-label="Delete recipe" loading={deleting} onClick={() => void remove()} />
       </>
     ) : undefined,
   });
@@ -65,7 +68,7 @@ function RecipePage({ id }: { id: string }) {
               Edit
             </Button>
             <FavouriteButton v={v} />
-            <IconButton icon="trash-2" aria-label="Delete recipe" onClick={() => void remove()} />
+            <IconButton icon="trash-2" aria-label="Delete recipe" loading={deleting} onClick={() => void remove()} />
           </>
         }
       />

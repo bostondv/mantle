@@ -139,7 +139,7 @@ export default function PairApprove() {
         {error}
       </p>
       <div class={styles.go}>
-        <Button variant="primary" size="lg" block disabled={busy || !preview || (kind === 'frame' && !name.trim())} onClick={approve}>
+        <Button variant="primary" size="lg" block disabled={!preview || (kind === 'frame' && !name.trim())} loading={busy} onClick={approve}>
           {kind === 'phone' ? 'Approve for 30 days' : 'Approve for 1 year'}
         </Button>
       </div>

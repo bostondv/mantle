@@ -102,7 +102,7 @@ export default function ShopWeekSheet({ close, ...props }: SheetProps) {
               Combined from {included} {included === 1 ? 'meal' : 'meals'}, scaled to each meal’s servings
             </small>
             <div class={styles.grow} />
-            <Button variant="primary" size="lg" icon="shopping-cart" disabled={!data || !picked.length || busy} onClick={() => void add()}>
+            <Button variant="primary" size="lg" icon="shopping-cart" disabled={!data || !picked.length} loading={busy} onClick={() => void add()}>
               Add {plural(picked.length)} to Groceries
             </Button>
           </div>

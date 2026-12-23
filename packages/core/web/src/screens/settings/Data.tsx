@@ -39,8 +39,8 @@ export function Data() {
         <p>One file with everything the household keeps, except sign-in sessions. It holds everyone’s email address and your calendar links, so keep it private.</p>
         <div class={styles.actions}>
           <span />
-          <Button variant="secondary" icon="download" disabled={busy} onClick={() => void exportAll()}>
-            {busy ? 'Preparing…' : 'Export everything'}
+          <Button variant="secondary" icon="download" loading={busy} onClick={() => void exportAll()}>
+            Export everything
           </Button>
         </div>
       </Card>

@@ -83,7 +83,7 @@ function PhotoBlock({ photoUrl, title, emoji, onEmoji, onPhoto, onBusy }: { phot
       <div class={styles.photoTx}>
         <b>{has ? 'Photo' : 'No photo'}</b>
         <div class={styles.photoActs}>
-          <Button size="sm" icon="camera" disabled={busy} onClick={() => input.current?.click()}>
+          <Button size="sm" icon="camera" loading={busy} onClick={() => input.current?.click()}>
             {has ? 'Change photo' : 'Add photo'}
           </Button>
           {has ? (

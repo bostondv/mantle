@@ -57,8 +57,8 @@ export function Subscriptions({ household }: { household: HouseholdResponse }) {
               </small>
             </div>
             <div class={styles.subActions}>
-              <Button size="sm" disabled={reading !== null} onClick={() => void readAgain(s)}>
-                {reading === s.id ? 'Reading…' : 'Refresh'}
+              <Button size="sm" disabled={reading !== null} loading={reading === s.id} onClick={() => void readAgain(s)}>
+                Refresh
               </Button>
               <Button size="sm" onClick={() => setEditing(s)}>
                 Edit

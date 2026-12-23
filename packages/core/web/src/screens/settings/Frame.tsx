@@ -26,6 +26,7 @@ export function FrameSettings() {
   const household = useQuery<HouseholdResponse>(HOUSEHOLD, { poll: false });
   const devices = useQuery<DevicesResponse>(DEVICES, { poll: false });
   const [unpairing, setUnpairing] = useState(false);
+  const [unpairBusy, setUnpairBusy] = useState(false);
   const settings = deviceSettings.value;
 
   useEffect(() => {
@@ -50,10 +51,12 @@ export function FrameSettings() {
       toast('Couldn’t unpair this frame', { kind: 'error' });
       return;
     }
+    setUnpairBusy(true);
     try {
       await api.del(`/api/devices/${self.id}`);
       location.href = '/pair';
     } catch (err) {
+      setUnpairBusy(false);
       toast(err instanceof ApiError && err.status === 403 ? 'Only the frame itself can unpair' : 'Couldn’t unpair this frame', { kind: 'error' });
     }
   };
@@ -136,7 +139,7 @@ export function FrameSettings() {
             <b>Unpair this frame</b>
             <small>It is signed out, and you can pair it again later.</small>
           </div>
-          <Button variant="danger" onClick={() => setUnpairing(true)}>
+          <Button variant="danger" loading={unpairBusy} onClick={() => setUnpairing(true)}>
             Unpair
           </Button>
         </div>

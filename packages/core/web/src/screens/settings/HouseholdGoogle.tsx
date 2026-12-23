@@ -221,7 +221,7 @@ function MealsOnCalendar({ saved, canEdit }: { saved: MealsCalendarSettings; can
         {canEdit ? (
           <div class={styles.actions}>
             {error ? <p class={styles.err} role="alert">{error}</p> : <span />}
-            <Button type="submit" variant="primary" disabled={!changed || !valid || busy}>
+            <Button type="submit" variant="primary" disabled={!changed || !valid} loading={busy}>
               Save meal calendar
             </Button>
           </div>
@@ -259,8 +259,8 @@ function Backups({ status, householdUp, isPrimary }: { status: GoogleStatus | un
             <small>{householdUp ? backupLine(last) : 'Off until the primary member connects Google.'}</small>
           </div>
           {householdUp && isPrimary ? (
-            <Button size="sm" disabled={backing} onClick={() => void backUp()}>
-              {backing ? 'Backing up…' : 'Back up now'}
+            <Button size="sm" loading={backing} onClick={() => void backUp()}>
+              Back up now
             </Button>
           ) : null}
         </div>

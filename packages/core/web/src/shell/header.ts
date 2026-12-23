@@ -17,6 +17,8 @@ export interface PhoneAction {
   badge?: boolean;
   /** The button opens a sheet or menu. */
   haspopup?: 'dialog' | 'menu';
+  /** Waiting on the server: the button shows a spinner and ignores taps. */
+  loading?: boolean;
 }
 
 export interface PageHeader {
