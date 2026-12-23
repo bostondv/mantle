@@ -1,5 +1,5 @@
 // The recipe page's own view, shared by the recipe page (/recipes/:id) and the Meals detail: hero card (art, title, tags,
-// times, Start cooking), ingredients with a servings stepper and tick-off, and steps. `useRecipeView` owns the data
+// times, Start cooking, Add to Groceries), ingredients with a servings stepper and tick-off, and steps. `useRecipeView` owns the data
 // (servings, ticks, favourite); `RecipeBody` draws it. `column` stacks everything in one column for a narrow pane.
 import type { ComponentChildren } from 'preact';
 import { useEffect, useRef, useState } from 'preact/hooks';
@@ -199,6 +199,9 @@ export function RecipeBody({
             </a>
             {heroActions}
           </div>
+          <Button block icon="shopping-cart" onClick={() => openSheet('add-groceries', { recipeId: id, servings: shown })}>
+            Add to Groceries
+          </Button>
           {phoneRow ? <div class={styles.phoneRow}>{phoneRow}</div> : null}
         </div>
       </Card>
@@ -211,11 +214,6 @@ export function RecipeBody({
             <Stepper label="Servings" min={1} max={100} value={shown} onChange={v.setServ} format={(n) => `${n} servings`} />
           </h3>
           <Ingredients items={r.ingredients} ticked={v.ticks} onTick={v.tick} />
-          <div class={styles.addg}>
-            <Button block icon="shopping-cart" onClick={() => openSheet('add-groceries', { recipeId: id, servings: shown })}>
-              Add to Groceries
-            </Button>
-          </div>
         </Card>
       </div>
 

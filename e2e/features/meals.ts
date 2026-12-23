@@ -333,12 +333,12 @@ export const meals: Feature[] = [
     id: 'meals.detail',
     title: 'Planned meal detail',
     description:
-      'A planned recipe meal: the recipe (art, tags, prep/cook times, servings, ingredients with a servings stepper, steps, last cooked), Start cooking, favourite and Remove with Undo. Beside the list on wide screens; its own screen with a Back button on the phone. The frame also shows a QR code for the original recipe.',
+      'A planned recipe meal: the recipe (art, tags, prep/cook times, servings, ingredients with a servings stepper, steps, last cooked), Start cooking, Add to Groceries under it, favourite and Remove with Undo. Beside the list on wide screens; its own screen with a Back button on the phone. The frame also shows a QR code for the original recipe.',
     routes: [],
     owns: DETAIL_SRC,
     reach: [{ goto: '/meals?day=2026-10-12&meal=dinner' }],
     states: {
-      default: { about: 'Monday dinner, fajitas', checks: [{ visible: { text: 'Sheet-pan chicken fajitas' } }, { visible: { role: 'link', name: 'Start cooking' } }, { visible: { role: 'group', name: 'Servings' } }] },
+      default: { about: 'Monday dinner, fajitas', checks: [{ visible: { text: 'Sheet-pan chicken fajitas' } }, { visible: { role: 'link', name: 'Start cooking' } }, { visible: { role: 'button', name: 'Add to Groceries', exact: true } }, { visible: { role: 'group', name: 'Servings' } }] },
     },
     checks: [],
     flows: [

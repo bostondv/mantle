@@ -247,7 +247,7 @@ export const recipes: Feature[] = [
     id: 'recipes.detail',
     title: 'Recipe page',
     description:
-      'One recipe: hero card (photo or emoji, title, tags, prep / cook / serves, original-source link, who added it, Start cooking, Edit / favourite / Delete), ingredients with a servings stepper and tick-off, a heads-up list, steps with highlighted times and ingredients, and the cooked history.',
+      'One recipe: hero card (photo or emoji, title, tags, prep / cook / serves, original-source link, who added it, Start cooking, Add to Groceries under it, Edit / favourite / Delete), ingredients with a servings stepper and tick-off, a heads-up list, steps with highlighted times and ingredients, and the cooked history.',
     routes: ['/recipes/:id'],
     owns: SRC,
     reach: [{ goto: '/recipes/rcp-fajitas' }],
