@@ -177,7 +177,11 @@ export function authFrontRoutes(): Hono<FrontEnv> {
     );
   };
   app.get('/signin', (c) => signInPage(c, 'signin'));
-  app.get('/signup', (c) => (c.var.front.options.signUpOpen === true ? signInPage(c, 'signup') : c.redirect(withNext('/signin', c.req.query('next')), 302)));
+  app.get('/signup', (c) => {
+    const { signUpOpen, signUpClosed } = c.var.front.options;
+    if (signUpOpen === true) return signInPage(c, 'signup');
+    return signUpClosed ? signUpClosed(c) : c.redirect(withNext('/signin', c.req.query('next')), 302);
+  });
 
   /** Another phone or laptop: the same code and QR as /pair. A browser that is already signed in has no use for it. */
   app.get('/signin/device', async (c) => {

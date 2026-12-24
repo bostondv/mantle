@@ -1,9 +1,11 @@
 // Local dev sign-in ("Sign in as Morgan") is the front's. It signs into the front's dev household, never into the household a cookie
 // names (a browser keeps one cookie per host, not per port), and it exists only where the identity provider allows it: the mock in
 // ENV=local. Production, staging and Google answer 404.
+import { jsx } from 'hono/jsx';
 import { beforeEach, describe, expect, it } from 'vitest';
 import type { Env } from '../src/env.ts';
-import { createFront } from '../src/front/app.ts';
+import { createFront, type FrontOptions } from '../src/front/app.ts';
+import { MessagePage } from '../src/index.ts';
 import { scopedCredential } from '../src/household/id.ts';
 import { SingleDirectory } from '../src/tenancy.ts';
 import { clearHousehold, loadExampleHousehold } from './household.ts';
@@ -18,8 +20,8 @@ const post = (send: Send, body: unknown): Promise<Response> =>
 const devSignIn = (body: unknown): Promise<Response> => workerFetch('/api/auth/dev-signin', { method: 'POST', body: JSON.stringify(body) });
 
 /** The front as the hosted entry runs it: no fixed household, dev sign-in into `devHousehold`. */
-function hostedFetch(devHousehold: string | null, signUpOpen = false): Send {
-  const front = createFront({ fixedHousehold: null, devHousehold, signUpOpen, directory: new SingleDirectory(async () => null), operatorSetup: true });
+function hostedFetch(devHousehold: string | null, signUpOpen = false, signUpClosed?: FrontOptions['signUpClosed']): Send {
+  const front = createFront({ fixedHousehold: null, devHousehold, signUpOpen, signUpClosed, directory: new SingleDirectory(async () => null), operatorSetup: true });
   const ctx = { waitUntil() {}, passThroughOnException() {} } as never;
   return async (request) => front.fetch(request, env as unknown as Env, ctx);
 }
@@ -117,6 +119,22 @@ describe('the hosted entry (no fixed household) signs into its dev household', (
     const text = html.replace(/&#39;/g, "'");
     expect(text).toContain("Sign-up isn't available right now. Already have an account? Sign in.");
     expect(text).not.toContain('Private site. Only family members can sign in.');
+  });
+
+  it('answers /signup with the host page, query and all, while sign-up is closed', async () => {
+    const send = hostedFetch(HOME, false, (c) => c.html(String(jsx(MessagePage, { title: 'Host page', body: c.req.query('ref') ?? '' }))));
+    const signup = await send(requestFor('/signup?ref=friend'));
+    expect(signup.status).toBe(200);
+    const html = await signup.text();
+    expect(html).toContain('<h1>Host page</h1><p>friend</p>');
+    expect(html).toContain('href="/auth.css"');
+  });
+
+  it('serves the sign-up page, not the host page, while sign-up is open', async () => {
+    const send = hostedFetch(HOME, true, (c) => c.text('Host page'));
+    const signup = await send(requestFor('/signup'));
+    expect(signup.status).toBe(200);
+    expect(await signup.text()).toContain('Start your household');
   });
 
   it('hides both closed messages when sign-up is open', async () => {
