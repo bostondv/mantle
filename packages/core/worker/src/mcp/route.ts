@@ -4,9 +4,10 @@ import { createMcpHandler, isLegacyRequest, WebStandardStreamableHTTPServerTrans
 import { eq } from 'drizzle-orm';
 import { Hono } from 'hono';
 import { bodyLimit } from 'hono/body-limit';
-import { mcpTokens } from '../db/schema.ts';
+import { mcpTokens, oauthGrants } from '../db/schema.ts';
 import type { AppEnv } from '../env.ts';
 import { hourlyCap } from '../lib/ratelimit.ts';
+import { bearerChallenge } from '../oauth/metadata.ts';
 import { internalApi } from './internal.ts';
 import { buildServer } from './server.ts';
 import { findMcpCaller } from './token.ts';
@@ -43,7 +44,7 @@ export function mcpRoutes(afterChange: () => Promise<void>): Hono<AppEnv> {
     const bearer = /^Bearer (\S+)$/.exec(c.req.header('authorization') ?? '')?.[1];
     const caller = bearer ? await findMcpCaller(c.var.db, bearer, c.env.SESSION_KEY, c.var.householdId) : null;
     if (!caller) {
-      c.header('www-authenticate', 'Bearer');
+      c.header('www-authenticate', bearerChallenge(c.req.url, bearer !== undefined));
       return c.json({ error: 'unauthorized' }, 401);
     }
     const { lobby, householdId } = c.var;
@@ -53,7 +54,8 @@ export function mcpRoutes(afterChange: () => Promise<void>): Hono<AppEnv> {
     ) {
       return c.json({ error: 'rate_limited' }, 429);
     }
-    await c.var.db.update(mcpTokens).set({ last_used_at: c.var.providers.clock.now() }).where(eq(mcpTokens.id, caller.id));
+    const used = caller.kind === 'oauth' ? oauthGrants : mcpTokens;
+    await c.var.db.update(used).set({ last_used_at: c.var.providers.clock.now() }).where(eq(used.id, caller.id));
 
     const res = await serve(c.req.raw, () => buildServer(c.var, caller.scope, internalApi(c, caller, afterChange)));
     return new Response(res.body, res);

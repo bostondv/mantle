@@ -8,7 +8,7 @@ import type {
 import { adultOf, requireAdult, requirePrimary, roleOf } from '../auth/roles.ts';
 import { isBirthdayText } from '../calendar/birthdays.ts';
 import type { Db } from '../db/index.ts';
-import { householdLog, householdSettings, importTokens, mcpTokens, lists, members, sessions } from '../db/schema.ts';
+import { householdLog, householdSettings, importTokens, mcpTokens, oauthGrants, lists, members, sessions } from '../db/schema.ts';
 import { CHORES_SYNC_KEYS } from '../chores/sync.ts';
 import type { AppEnv } from '../env.ts';
 import { exportDatabase } from '../backup/export.ts';
@@ -63,11 +63,12 @@ async function releaseCalendarsOf(db: Db, memberId: string, primary: string): Pr
   await db.update(members).set({ calendar_owner: primary }).where(eq(members.calendar_owner, memberId));
 }
 
-/** Signs a member out everywhere: every session row of theirs goes, and so do their import and assistant tokens. */
+/** Signs a member out everywhere: every session row of theirs goes, and so do their import and assistant tokens and connected apps. */
 async function revokeSessions(db: Db, memberId: string): Promise<void> {
   await db.delete(sessions).where(eq(sessions.member_id, memberId));
   await db.delete(importTokens).where(eq(importTokens.member_id, memberId));
   await db.delete(mcpTokens).where(eq(mcpTokens.member_id, memberId));
+  await db.delete(oauthGrants).where(eq(oauthGrants.member_id, memberId));
 }
 
 /** Active adults who can sign in (an email, not a kid), other than `exceptId`. Zero: nobody else could sign in. */

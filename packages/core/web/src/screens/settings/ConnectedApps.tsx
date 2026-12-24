@@ -1,7 +1,7 @@
 // "Connected apps" (Settings): an adult's personal access tokens for assistants (POST /mcp). A token is shown once, right
-// after it is made; the Worker keeps only its hash.
+// after it is made; the Worker keeps only its hash. Apps that signed in with OAuth (front/oauth.tsx) are listed with them.
 import { useEffect, useState } from 'preact/hooks';
-import type { McpScope, McpToken, McpTokenCreated, McpTokensResponse } from '@fd/shared';
+import type { ConnectedApp, McpScope, McpToken, McpTokenCreated, McpTokensResponse } from '@fd/shared';
 import { Button, Card, Select, Skeleton, TextField, confirmSheet, toast } from '@fd/ui';
 import { api } from '../../api.ts';
 import { ago } from '../../shell/format.ts';
@@ -24,6 +24,7 @@ async function copy(text: string, what: string) {
 
 export function ConnectedApps() {
   const [tokens, setTokens] = useState<McpToken[] | null>(null);
+  const [apps, setApps] = useState<ConnectedApp[]>([]);
   const [url, setUrl] = useState(`${location.origin}/mcp`);
   const [failed, setFailed] = useState(false);
   const [fresh, setFresh] = useState<McpTokenCreated | null>(null);
@@ -36,6 +37,7 @@ export function ConnectedApps() {
     api.getData<McpTokensResponse>('/api/me/mcp-tokens').then(
       (res) => {
         setTokens(res.tokens);
+        setApps(res.apps);
         setUrl(res.url);
       },
       () => setFailed(true),
@@ -78,6 +80,24 @@ export function ConnectedApps() {
     }
   }
 
+  async function disconnect(app: ConnectedApp) {
+    const ok = await confirmSheet({
+      title: `Disconnect ${app.name}?`,
+      body: 'It stops working at once. You can connect it again from the app.',
+      confirmLabel: 'Disconnect',
+    });
+    if (!ok) return;
+    const before = apps;
+    setApps((list) => list.filter((a) => a.id !== app.id));
+    try {
+      await api.del(`/api/me/mcp-tokens/apps/${app.id}`);
+      toast('App disconnected');
+    } catch {
+      setApps(before);
+      toast('Couldn’t disconnect the app', { kind: 'error' });
+    }
+  }
+
   return (
     <section class={styles.section} id="connected-apps" aria-labelledby="connected-apps-title">
       <h2 class={styles.sectionTitle} id="connected-apps-title">
@@ -95,6 +115,23 @@ export function ConnectedApps() {
             </Button>
           </div>
         </div>
+        {apps.length ? (
+          <div class={styles.rowField}>
+            {apps.map((app) => (
+              <div key={app.id} class={styles.syncRow}>
+                <div class={styles.syncHead}>
+                  <b>{app.name}</b>
+                  <Button size="sm" aria-label={`Disconnect ${app.name}`} onClick={() => void disconnect(app)}>
+                    Disconnect
+                  </Button>
+                </div>
+                <small class={code.meta}>
+                  {app.redirect_host} · {SCOPES[app.scope]} · connected {ago(app.created_at)} · {app.last_used_at ? `last used ${ago(app.last_used_at)}` : 'not used yet'}
+                </small>
+              </div>
+            ))}
+          </div>
+        ) : null}
         {fresh ? (
           <div class={`${code.once} ${styles.rowField}`}>
             <b>Your token for {fresh.name}. Copy it now; it won’t be shown again.</b>

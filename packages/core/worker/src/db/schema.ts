@@ -616,6 +616,36 @@ export const mcpTokens = sqliteTable(
   (t) => [index('mcp_tokens_member').on(t.member_id)],
 );
 
+/**
+ * Apps an adult connected with OAuth (Claude, ChatGPT: front/oauth.tsx), one row per consent. Only hashes of the access and
+ * refresh tokens are kept; each refresh replaces both. `expires_at` is when the refresh token stops working.
+ */
+export const oauthGrants = sqliteTable(
+  'oauth_grants',
+  {
+    id: text('id').primaryKey(),
+    member_id: text('member_id').notNull(),
+    client_id: text('client_id').notNull(),
+    client_name: text('client_name').notNull(),
+    redirect_host: text('redirect_host').notNull(),
+    scope: text('scope', { enum: ['read', 'read_write'] }).notNull(),
+    access_hash: text('access_hash').notNull().unique(),
+    access_expires_at: integer('access_expires_at').notNull(),
+    refresh_hash: text('refresh_hash').notNull().unique(),
+    expires_at: integer('expires_at').notNull(),
+    created_at: integer('created_at').notNull(),
+    last_used_at: integer('last_used_at'),
+  },
+  (t) => [index('oauth_grants_member').on(t.member_id)],
+);
+
+/** Refresh tokens already exchanged: one presented again revokes its grant. */
+export const oauthUsedRefresh = sqliteTable('oauth_used_refresh', {
+  hash: text('hash').primaryKey(),
+  grant_id: text('grant_id').notNull(),
+  used_at: integer('used_at').notNull(),
+});
+
 // ---------------------------------------------------------------------------------------------------------------
 // The built-in calendar (providers/builtin-calendar.ts): events the household keeps itself, with no Google needed. Times follow the
 // conventions above: timed ISO with offset in the household zone, all-day 'YYYY-MM-DD' (end exclusive).

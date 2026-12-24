@@ -14,6 +14,7 @@ import { loadHousehold, memberById, memberByEmail, signInMembers } from '../hous
 import { lobbyOf } from '../lobby/rpc.ts';
 import { discardBody } from '../lib/discard-body.ts';
 import { MIGRATIONS } from '../../migrations/index.ts';
+import { issueGrant, refreshGrant, revokeGrant, type GrantInput, type IssuedTokens, type RefreshInput } from '../oauth/grants.ts';
 import { SingleDirectory, type Directory } from '../tenancy.ts';
 import { entitlementsSchema, loadEntitlements, storeEntitlements } from '../entitlements/plan.ts';
 import { roomFull } from '../entitlements/guard.ts';
@@ -93,6 +94,11 @@ export interface HouseholdRpc {
   runJob(name: JobName): Promise<JobReport>;
   /** The session a token is, or null. */
   session(token: string): Promise<Session | null>;
+  /** A new connected app for a consent already given (front/oauth.tsx). Null when the member may not sign in. */
+  oauthGrant(input: GrantInput): Promise<IssuedTokens | null>;
+  /** New tokens for a refresh token. Null when it is not good; one used before also revokes its grant. */
+  oauthRefresh(input: RefreshInput): Promise<IssuedTokens | null>;
+  oauthRevoke(grantId: string): Promise<void>;
   /** A session row for a phone (its member must be able to sign in) or a frame. Returns the token, or null when refused. */
   createSession(opts: NewSession): Promise<string | null>;
   memberByEmail(email: string): Promise<SignInTarget | null>;
@@ -290,6 +296,26 @@ export function makeHouseholdDO(options: HouseholdDOOptions): HouseholdDOClass {
     async session(token: string): Promise<Session | null> {
       if (!this.#available()) return null;
       return sessionOf(this.#db, this.#scoped.SESSION_KEY, token);
+    }
+
+    async oauthGrant(input: GrantInput): Promise<IssuedTokens | null> {
+      if (!this.#available() || !(await this.signInMember(input.member_id))) return null;
+      return issueGrant(this.#db, input, await this.#clockNow());
+    }
+
+    async oauthRefresh(input: RefreshInput): Promise<IssuedTokens | null> {
+      if (!this.#available()) return null;
+      return refreshGrant(this.#db, input, await this.#clockNow());
+    }
+
+    async oauthRevoke(grantId: string): Promise<void> {
+      if (!this.#available()) return;
+      await revokeGrant(this.#db, grantId);
+    }
+
+    /** The household's own time, for what a person reads (token expiry uses real time). */
+    async #clockNow(): Promise<number> {
+      return getProviders(this.#scoped, this.#db, (await loadHousehold(this.#db)) ?? EMPTY).clock.now();
     }
 
     /** RPC: a session row for a phone (its member must be able to sign in) or a frame. The token is returned once; only its hash is stored. */

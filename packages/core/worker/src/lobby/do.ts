@@ -4,7 +4,7 @@ import { migrate, MigrationError } from '../household/migrate.ts';
 import { safeEqual } from '../lib/crypto.ts';
 import { LOBBY_MIGRATIONS } from './schema.ts';
 import type {
-  EmailPending, EmailStart, EmailVerify, InviteRow, LobbyRpc, MailRow, NewInvite, NewPairing, PairingRow, Placement,
+  EmailPending, EmailStart, EmailVerify, InviteRow, LobbyRpc, MailRow, NewInvite, NewPairing, OauthClient, OauthCode, OauthCodeTake, PairingRow, Placement,
 } from './rpc.ts';
 
 /** Pending pairings at once, across every IP: the per-IP limit is the front's; this is the ceiling for the whole lobby. */
@@ -16,6 +16,11 @@ const DAY = 24 * HOUR;
 /** Rows past their use are kept this long, then the hourly alarm removes them. */
 const KEEP_AFTER_EXPIRY = DAY;
 const MAIL_KEPT = 20;
+/** Registered OAuth clients kept at once; past it the longest unused go. */
+export const OAUTH_CLIENT_CAP = 5000;
+/** A registration never used, and one not used again, are removed after these. */
+const UNUSED_CLIENT_KEPT = 7 * DAY;
+const IDLE_CLIENT_KEPT = 365 * DAY;
 
 type Row = Record<string, unknown>;
 
@@ -214,6 +219,57 @@ export class LobbyDO extends DurableObject<HostEnv> implements LobbyRpc {
     ).length > 0;
   }
 
+  // ---- OAuth clients and codes --------------------------------------------------------------------------
+
+  async oauthClientCreate(client: OauthClient, now: number): Promise<void> {
+    this.sql(
+      'DELETE FROM oauth_clients WHERE client_id IN (SELECT client_id FROM oauth_clients ORDER BY coalesce(last_used_at, created_at) DESC LIMIT -1 OFFSET ?)',
+      OAUTH_CLIENT_CAP - 1,
+    );
+    this.sql('INSERT INTO oauth_clients (client_id, name, redirect_uris, created_at) VALUES (?, ?, ?, ?)', client.client_id, client.name, JSON.stringify(client.redirect_uris), now);
+  }
+
+  async oauthClient(clientId: string, now: number): Promise<OauthClient | null> {
+    const row = this.one<{ name: string; redirect_uris: string }>('UPDATE oauth_clients SET last_used_at = ? WHERE client_id = ? RETURNING name, redirect_uris', now, clientId);
+    return row ? { client_id: clientId, name: row.name, redirect_uris: JSON.parse(row.redirect_uris) as string[] } : null;
+  }
+
+  async oauthCodeCreate(codeHash: string, code: OauthCode, expiresAt: number): Promise<void> {
+    this.sql(
+      `INSERT INTO oauth_codes (code_hash, client_id, client_name, redirect_uri, code_challenge, scope, household_id, member_id, grant_id, expires_at)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+      codeHash, code.client_id, code.client_name, code.redirect_uri, code.code_challenge, code.scope, code.household_id, code.member_id, code.grant_id, expiresAt,
+    );
+  }
+
+  async oauthCodeTake(codeHash: string, now: number): Promise<OauthCodeTake> {
+    const row = this.one<Row>('SELECT * FROM oauth_codes WHERE code_hash = ?', codeHash);
+    if (!row) return { status: 'invalid' };
+    if (row.used_at !== null) {
+      this.sql('UPDATE oauth_codes SET replayed_at = ? WHERE code_hash = ?', now, codeHash);
+      return { status: 'replayed', household_id: String(row.household_id), grant_id: String(row.grant_id) };
+    }
+    if (Number(row.expires_at) <= now) return { status: 'invalid' };
+    this.sql('UPDATE oauth_codes SET used_at = ? WHERE code_hash = ?', now, codeHash);
+    return {
+      status: 'ok',
+      code: {
+        client_id: String(row.client_id),
+        client_name: String(row.client_name),
+        redirect_uri: String(row.redirect_uri),
+        code_challenge: String(row.code_challenge),
+        scope: row.scope as OauthCode['scope'],
+        household_id: String(row.household_id),
+        member_id: String(row.member_id),
+        grant_id: String(row.grant_id),
+      },
+    };
+  }
+
+  async oauthCodeReplayed(codeHash: string): Promise<boolean> {
+    return this.one('SELECT code_hash FROM oauth_codes WHERE code_hash = ? AND replayed_at IS NOT NULL', codeHash) !== null;
+  }
+
   // ---- counters, mail, purge ------------------------------------------------------------------------------
 
   async tombstone(householdId: string, now: number): Promise<void> {
@@ -253,6 +309,9 @@ export class LobbyDO extends DurableObject<HostEnv> implements LobbyRpc {
     this.sql('DELETE FROM email_codes WHERE expires_at < ? OR (used_at IS NOT NULL AND used_at < ?)', past, past);
     this.sql('DELETE FROM invites WHERE expires_at < ?', past);
     this.sql('DELETE FROM counters WHERE window_start < ?', past);
+    this.sql('DELETE FROM oauth_codes WHERE expires_at < ?', past);
+    this.sql('DELETE FROM oauth_clients WHERE last_used_at IS NULL AND created_at < ?', now - UNUSED_CLIENT_KEPT);
+    this.sql('DELETE FROM oauth_clients WHERE last_used_at < ?', now - IDLE_CLIENT_KEPT);
   }
 
   private hitNow(key: string, limit: number, windowMs: number, now: number): boolean {

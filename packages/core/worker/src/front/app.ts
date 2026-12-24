@@ -13,12 +13,14 @@ import { HOUSEHOLD_HEADER } from '../household/id.ts';
 import { discardBody } from '../lib/discard-body.ts';
 import { headers } from '../middleware.ts';
 import { MCP_PATH } from '../mcp/token.ts';
+import { bearerChallenge } from '../oauth/metadata.ts';
 import { DESTROY_HEADER } from '../routes/household.ts';
 import { INBOX_PATH } from '../routes/import-inbox.ts';
 import { operatorRoutes } from '../routes/operator.ts';
 import { authFrontRoutes } from './auth.tsx';
 import { DeletedHouseholds } from './deleted.ts';
 import { localRoutes } from './local.ts';
+import { oauthRoutes } from './oauth.tsx';
 import { frontContextFor, householdOf, type FrontEnv, type FrontOptions } from './context.ts';
 
 export type { FrontEnv, FrontOptions } from './context.ts';
@@ -104,6 +106,7 @@ export function createFront(options: FrontOptions = {}): Hono<FrontEnv> {
   options.routes?.(front);
   front.route('/', operatorRoutes({ setup: options.operatorSetup === true }));
   front.route('/', authFrontRoutes());
+  front.route('/', oauthRoutes); // OAuth for hosted assistants: discovery, consent, tokens (front/oauth.tsx)
   front.route('/', localRoutes); // POST /api/test/seed, ENV=local only (front/local.ts)
   front.all('*', (c) => dispatch(c, deleted));
   front.onError((err, c) => {
@@ -124,7 +127,7 @@ async function dispatch(c: Context<FrontEnv>, deleted: DeletedHouseholds): Promi
   const routed = credential ? await householdOf(credential, env) : null;
   // /mcp never falls back to the fixed household: no valid credential, no household object
   if (mcp && routed === null) {
-    c.header('www-authenticate', 'Bearer');
+    c.header('www-authenticate', bearerChallenge(c.req.url, credential !== undefined));
     return c.json({ error: 'unauthorized' }, 401);
   }
   const id = routed ?? fixed;

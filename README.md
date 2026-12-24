@@ -9,7 +9,11 @@ Family dashboard (calendar, chores, lists, meals, photos) as one web app for pho
 
 ## Connect an assistant (MCP)
 
-Every deployment serves an [MCP](https://modelcontextprotocol.io) server at `<your origin>/mcp` (Streamable HTTP), so Claude Code, Claude, ChatGPT and other assistants that can send a Bearer header can use a household.
+Every deployment serves an [MCP](https://modelcontextprotocol.io) server at `<your origin>/mcp` (Streamable HTTP), so Claude, ChatGPT, Claude Code and other assistants can use a household.
+
+**Hosted apps (Claude, ChatGPT connectors):** add `<your origin>/mcp` as a connector. The app sends you to your own server to sign in and choose **Read** or **Read, add and change**. This is OAuth as the MCP authorization spec has it: authorization code with PKCE (S256), Client ID Metadata Documents or Dynamic Client Registration, access tokens for an hour and rotating refresh tokens. It is implemented in core (`front/oauth.tsx`, `oauth/`) with no extra Cloudflare resources; `@cloudflare/workers-oauth-provider` is not used because it needs its own KV namespace.
+
+**Assistants that send a Bearer header:**
 
 1. As an adult, open Settings > Connected apps and make a token: **Read only**, or **Read, add and change**. It is shown once.
 2. Add the server to the assistant. For Claude Code:
@@ -18,7 +22,7 @@ Every deployment serves an [MCP](https://modelcontextprotocol.io) server at `<yo
    claude mcp add --transport http mantle https://home.example.com/mcp --header "Authorization: Bearer <token>"
    ```
 
-The assistant acts as the adult who made the token: calendar, lists, chores, meal plan, recipes and notes, with the same validation and plan limits as the app. It cannot delete or clear anything, or change members, settings or connections. Revoke a token in the same place; a member who is archived, made a kid or given a new email loses all of theirs. Clients that only sign in with OAuth are not supported yet.
+Either way, the assistant acts as the adult who connected it: calendar, lists, chores, meal plan, recipes and notes, with the same validation and plan limits as the app. It cannot delete or clear anything, or change members, settings or connections. Revoke a token or disconnect an app under Settings > Connected apps; a member who is archived, made a kid or given a new email loses all of theirs.
 
 ## Releasing
 

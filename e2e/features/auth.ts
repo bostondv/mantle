@@ -1,5 +1,6 @@
 import type { Feature, Op, Target } from 'featuremap';
 
+const SRC_OAUTH = ['packages/core/worker/src/front/oauth.tsx', 'packages/core/worker/src/front/views.tsx', 'packages/core/worker/src/oauth/**', 'e2e/features/auth.ts', 'e2e/actions/auth.ts'];
 const SRC_APP = ['packages/core/web/src/screens/settings/PairApprove.tsx', 'packages/core/worker/src/auth/**', 'packages/core/worker/src/routes/auth.ts', 'packages/core/worker/src/routes/devices.ts', 'e2e/features/auth.ts', 'e2e/actions/auth.ts'];
 const phone = ['phone'];
 
@@ -26,6 +27,34 @@ export const pairAsFrame = (name: string): Op[] => [
 ];
 
 export const auth: Feature[] = [
+  {
+    id: 'auth.connect-app',
+    title: 'Connect an app',
+    description: 'An app that signs in with OAuth (Claude, ChatGPT) sends a signed-in adult here: its name and the host it returns to, a choice of Read (selected) or Read, add and change, then Connect or Cancel. Either way the browser goes back to the app. Signed out goes through sign-in and returns.',
+    routes: [],
+    owns: SRC_OAUTH,
+    reach: [{ goto: '/settings' }, { do: { name: 'auth.openConsent', args: { name: 'Sample app' } } }],
+    states: { default: { about: 'a signed-in adult asked by an app that wants to read and write' } },
+    checks: [
+      { visible: { role: 'heading', name: 'Connect Sample app?' } },
+      { checked: { role: 'radio', name: 'Read', exact: true } },
+      { visible: { role: 'radio', name: 'Read, add and change (never delete)', exact: true } },
+      { visible: { role: 'button', name: 'Connect', exact: true } },
+      { visible: { role: 'button', name: 'Cancel', exact: true } },
+    ],
+    flows: [
+      {
+        name: 'Cancel returns to the app with a refusal',
+        layouts: phone,
+        ops: [
+          { do: { name: 'auth.openConsent', args: { name: 'App {tag}' } } },
+          { tap: { role: 'button', name: 'Cancel', exact: true } },
+          { do: { name: 'auth.expectDenied' } },
+          { visible: { text: '/User-agent/' } },
+        ],
+      },
+    ],
+  },
   {
     id: 'auth',
     title: 'Approve a device',
