@@ -7,6 +7,7 @@ export const SECTIONS = [
   { id: 'household-google', label: 'Household Google' },
   { id: 'pantry', label: 'Pantry' },
   { id: 'devices', label: 'Devices' },
+  { id: 'connected-apps', label: 'Connected apps' },
   { id: 'data', label: 'Data' },
 ] as const;
 

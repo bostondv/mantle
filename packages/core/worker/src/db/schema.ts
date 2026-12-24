@@ -598,6 +598,24 @@ export const importTokens = sqliteTable('import_tokens', {
   last_used_at: integer('last_used_at'),
 });
 
+/**
+ * Personal access tokens for assistants (Settings > Connected apps, POST /mcp): several per adult, each with a scope. Only the
+ * SHA-256 of a token is kept (the token is shown once).
+ */
+export const mcpTokens = sqliteTable(
+  'mcp_tokens',
+  {
+    id: text('id').primaryKey(),
+    member_id: text('member_id').notNull(),
+    name: text('name').notNull(),
+    scope: text('scope', { enum: ['read', 'read_write'] }).notNull(),
+    token_hash: text('token_hash').notNull().unique(),
+    created_at: integer('created_at').notNull(),
+    last_used_at: integer('last_used_at'),
+  },
+  (t) => [index('mcp_tokens_member').on(t.member_id)],
+);
+
 // ---------------------------------------------------------------------------------------------------------------
 // The built-in calendar (providers/builtin-calendar.ts): events the household keeps itself, with no Google needed. Times follow the
 // conventions above: timed ISO with offset in the household zone, all-day 'YYYY-MM-DD' (end exclusive).

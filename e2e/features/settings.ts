@@ -1,7 +1,7 @@
 import type { Check, Feature, Op, Target } from 'featuremap';
 import { pairAsFrame } from './auth.ts';
 
-const SRC = ['packages/core/web/src/screens/settings/**', 'packages/core/worker/src/routes/household.ts', 'packages/core/worker/src/routes/google.ts', 'packages/core/worker/src/routes/me-sync.ts', 'packages/core/worker/src/routes/devices.ts', 'packages/core/worker/src/routes/geocode.ts', 'packages/core/worker/src/household.ts', 'e2e/features/settings.ts', 'e2e/actions/settings.ts'];
+const SRC = ['packages/core/web/src/screens/settings/**', 'packages/core/worker/src/routes/household.ts', 'packages/core/worker/src/routes/google.ts', 'packages/core/worker/src/routes/me-sync.ts', 'packages/core/worker/src/routes/devices.ts', 'packages/core/worker/src/routes/geocode.ts', 'packages/core/worker/src/household.ts', 'packages/core/worker/src/routes/mcp-tokens.ts', 'packages/core/worker/src/mcp/**', 'e2e/features/settings.ts', 'e2e/actions/settings.ts'];
 const wide = ['tablet'];
 const phone = ['phone'];
 const dialog = (name: string): Target => ({ role: 'dialog', name, exact: true });
@@ -41,7 +41,7 @@ export const settings: Feature[] = [
   {
     id: 'settings',
     title: 'Settings',
-    description: 'An adult on a phone or laptop gets seven sections: You, Household, Calendars, Household Google, Pantry, Devices and Data (wide screens add a section list that jumps to each). A frame, or any session that is not an adult, gets only its own settings (see settings.frame). A second adult sees the household\'s Google bindings read only.',
+    description: 'An adult on a phone or laptop gets eight sections: You, Household, Calendars, Household Google, Pantry, Devices, Connected apps and Data (wide screens add a section list that jumps to each). A frame, or any session that is not an adult, gets only its own settings (see settings.frame). A second adult sees the household\'s Google bindings read only.',
     routes: ['/settings'],
     owns: SRC,
     reach: [{ goto: '/settings' }],
@@ -64,8 +64,9 @@ export const settings: Feature[] = [
       { visible: heading('Calendars') },
       { visible: heading('Household Google') },
       { visible: heading('/^Devices/', false) },
+      { visible: heading('Connected apps') },
       { visible: heading('Data') },
-      { count: { role: 'button', name: '/^(You|Household|Calendars|Household Google|Pantry|Devices|Data)$/', in: { role: 'navigation', name: 'Settings sections' }, n: 7 }, layouts: wide },
+      { count: { role: 'button', name: '/^(You|Household|Calendars|Household Google|Pantry|Devices|Connected apps|Data)$/', in: { role: 'navigation', name: 'Settings sections' }, n: 8 }, layouts: wide },
     ],
     flows: [
       {
@@ -400,6 +401,41 @@ export const settings: Feature[] = [
           { tap: button('Revoke') },
           { visible: { text: 'Import token revoked' } },
           { visible: button('Make an import token') },
+        ],
+      },
+    ],
+  },
+  {
+    id: 'settings.connected-apps',
+    title: 'Connected apps',
+    description: 'An adult connects an assistant over MCP: the server URL, and personal tokens with a name and an access (read only, or read, add and change). A new token is shown once with the Claude Code command (the Worker keeps only its hash); each token lists when it was made and last used, and Revoke (with a confirm) stops it at once.',
+    routes: [],
+    owns: SRC,
+    reach: [{ goto: '/settings' }],
+    scan: false,
+    states: { default: { layouts: phone, functional: false } },
+    checks: [
+      { visible: heading('Connected apps') },
+      { visible: { label: 'Token name', exact: true } },
+      { visible: { label: 'Access', exact: true } },
+      { visible: button('Copy URL') },
+    ],
+    flows: [
+      {
+        name: 'makes a token that is shown once, then revokes it',
+        layouts: phone,
+        ops: [
+          { goto: '/settings' },
+          { fill: { label: 'Token name', exact: true, value: 'Assistant {tag}' } },
+          { tap: button('Make a token') },
+          { visible: { text: 'Copy it now; it won’t be shown again.' } },
+          { visible: button('Copy command') },
+          { reload: true },
+          { count: { text: 'Copy it now; it won’t be shown again.', n: 0 } },
+          { tap: button('Revoke Assistant {tag}') },
+          { tap: button('Revoke', { in: dialog('Revoke Assistant {tag}?') }) },
+          { visible: { text: 'Token revoked' } },
+          { count: { ...button('Revoke Assistant {tag}'), n: 0 } },
         ],
       },
     ],

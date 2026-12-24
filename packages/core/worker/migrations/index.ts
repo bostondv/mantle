@@ -223,4 +223,12 @@ export const MIGRATIONS: readonly Migration[] = [
       "INSERT OR IGNORE INTO pantry_staples (item) VALUES ('vinegar');",
     ],
   },
+  {
+    name: "0022_clever_puma",
+    statements: [
+      "CREATE TABLE `mcp_tokens` (\n\t`id` text PRIMARY KEY NOT NULL,\n\t`member_id` text NOT NULL,\n\t`name` text NOT NULL,\n\t`scope` text NOT NULL,\n\t`token_hash` text NOT NULL,\n\t`created_at` integer NOT NULL,\n\t`last_used_at` integer\n);",
+      "CREATE UNIQUE INDEX `mcp_tokens_token_hash_unique` ON `mcp_tokens` (`token_hash`);",
+      "CREATE INDEX `mcp_tokens_member` ON `mcp_tokens` (`member_id`);",
+    ],
+  },
 ];
