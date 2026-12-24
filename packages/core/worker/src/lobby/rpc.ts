@@ -72,6 +72,26 @@ export interface MailRow {
   html: string;
 }
 
+export interface OauthClient {
+  client_id: string;
+  name: string;
+  redirect_uris: string[];
+}
+
+export interface OauthCode {
+  client_id: string;
+  client_name: string;
+  redirect_uri: string;
+  code_challenge: string;
+  scope: 'read' | 'read_write';
+  household_id: string;
+  member_id: string;
+  /** Chosen when the code is made, so a code presented twice can revoke what the first exchange made. */
+  grant_id: string;
+}
+
+export type OauthCodeTake = { status: 'ok'; code: OauthCode } | { status: 'replayed'; household_id: string; grant_id: string } | { status: 'invalid' };
+
 /** Every method is one transaction in the lobby object, so a check and the write that depends on it cannot interleave. */
 export interface LobbyRpc {
   pairCreate(row: NewPairing): Promise<'ok' | 'full' | 'clash'>;
@@ -112,6 +132,15 @@ export interface LobbyRpc {
   tombstone(householdId: string, now: number): Promise<void>;
   /** Whether the household was deleted (see tombstone). */
   isTombstoned(householdId: string): Promise<boolean>;
+
+  oauthClientCreate(client: OauthClient, now: number): Promise<void>;
+  /** A registered client; marks it used. */
+  oauthClient(clientId: string, now: number): Promise<OauthClient | null>;
+  oauthCodeCreate(codeHash: string, code: OauthCode, expiresAt: number): Promise<void>;
+  /** The live code, used up in the same step. A second take is `replayed`. */
+  oauthCodeTake(codeHash: string, now: number): Promise<OauthCodeTake>;
+  /** Whether the code was presented again since it was taken. */
+  oauthCodeReplayed(codeHash: string): Promise<boolean>;
 
   /** A fixed-window counter: true when this hit is within `limit` per `window_ms`. Counts the hit either way. */
   hit(key: string, limit: number, windowMs: number, now: number): Promise<boolean>;

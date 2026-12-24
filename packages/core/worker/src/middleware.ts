@@ -42,16 +42,20 @@ const local = secureHeaders({ ...common, contentSecurityPolicy: localCsp });
  * The server-rendered sign-in and pairing pages post a form, and the browser sends Origin: null under no-referrer,
  * which csrf would refuse. These pages send same-origin instead; everything else keeps no-referrer.
  */
-const SAME_ORIGIN_REFERRER_PAGES = new Set(['/signin', '/signup', '/signin/code', '/signin/link', '/signin/device', '/pair', '/join']);
+const SAME_ORIGIN_REFERRER_PAGES = new Set(['/signin', '/signup', '/signin/code', '/signin/link', '/signin/device', '/pair', '/join', '/oauth/authorize']);
 
 /** secureHeaders with a strict CSP (relaxed only when ENV=local). Camera is allowed on /photos* only. */
-export const headers: MiddlewareHandler<{ Bindings: Pick<Env, 'ENV'> }> = async (c, next) => {
+export const headers: MiddlewareHandler<{ Bindings: Pick<Env, 'ENV'>; Variables: { formAction?: string } }> = async (c, next) => {
   await (c.env.ENV === 'local' ? local : strict)(c, async () => {
     await next();
     if (new URL(c.req.url).pathname.startsWith('/photos')) c.header('Permissions-Policy', 'camera=(self), microphone=(), geolocation=()');
   });
   // secureHeaders sets its headers after next(), so the override goes last
   if (SAME_ORIGIN_REFERRER_PAGES.has(new URL(c.req.url).pathname)) c.res.headers.set('Referrer-Policy', 'same-origin');
+  // the consent form's answer redirects to the connected app, and browsers hold that redirect to form-action
+  const formAction = c.get('formAction');
+  const csp = c.res.headers.get('Content-Security-Policy');
+  if (formAction && csp) c.res.headers.set('Content-Security-Policy', csp.replace("form-action 'self'", `form-action 'self' ${formAction}`));
   // private site: never indexed, on every response (robots.txt also disallows everything)
   c.res.headers.set('X-Robots-Tag', 'noindex, nofollow, noarchive, nosnippet, noimageindex');
 };

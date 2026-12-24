@@ -25,7 +25,7 @@ self.addEventListener('activate', (e) => {
 const cacheable = (url) => url.origin === location.origin && (url.pathname.startsWith('/assets/') || url.pathname.startsWith('/fonts/') || url.pathname === '/icons.svg');
 
 // Pages the Worker renders itself (no app JS) and the API: never the app shell.
-const notShell = (p) => p === '/signin' || p.startsWith('/signin/') || p === '/signup' || p === '/welcome' || p === '/pair' || p.startsWith('/api/') || /\.[a-z0-9]+$/i.test(p);
+const notShell = (p) => p === '/signin' || p.startsWith('/signin/') || p === '/signup' || p === '/welcome' || p === '/pair' || p.startsWith('/oauth/') || p.startsWith('/.well-known/') || p.startsWith('/api/') || /\.[a-z0-9]+$/i.test(p);
 
 const isHtml = (res) => (res.headers.get('content-type') || '').includes('text/html');
 

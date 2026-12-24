@@ -370,7 +370,7 @@ export const PairPage: FC<PairPageProps> = ({ from, pairing, next }) => {
 };
 
 /** A page that says one thing: a link or invitation that cannot be used any more, or (signedIn) a wait, with the way to sign out. */
-export const MessagePage: FC<{ title: string; body: string; signedIn?: boolean }> = ({ title, body, signedIn }) => (
+export const MessagePage: FC<{ title: string; body: string; signedIn?: boolean; back?: { href: string; label: string } }> = ({ title, body, signedIn, back }) => (
   <Layout title={title}>
     <Wordmark />
     <h1>{title}</h1>
@@ -383,9 +383,45 @@ export const MessagePage: FC<{ title: string; body: string; signedIn?: boolean }
         <p class="err" id="err" role="alert"></p>
       </>
     ) : (
-      <a class="btn" href="/signin">
-        Back to sign-in
+      <a class="btn" href={back?.href ?? '/signin'}>
+        {back?.label ?? 'Back to sign-in'}
       </a>
     )}
+  </Layout>
+);
+
+/** An app asks to connect (front/oauth.tsx): who it says it is, where the answer goes, and what it may do. */
+export const ConsentPage: FC<{ name: string; host: string; member: string; write: boolean; request: string }> = ({ name, host, member, write, request }) => (
+  <Layout title="Connect an app">
+    <Wordmark />
+    <h1>Connect {name}?</h1>
+    <p>
+      It returns to <b>{host}</b>. Connect only if you started this yourself. It acts as <b>{member}</b>.
+    </p>
+    <form method="post" action="/oauth/authorize">
+      <input type="hidden" name="request" value={request} />
+      <fieldset class="choices">
+        <legend class="label">What it may do</legend>
+        <label class="choice">
+          <input type="radio" name="scope" value="read" checked />
+          <span>Read</span>
+        </label>
+        {write ? (
+          <label class="choice">
+            <input type="radio" name="scope" value="read_write" />
+            <span>Read, add and change (never delete)</span>
+          </label>
+        ) : null}
+      </fieldset>
+      <div class="stack">
+        <button type="submit" name="action" value="allow">
+          Connect
+        </button>
+        <button type="submit" name="action" value="deny" class="btn alt">
+          Cancel
+        </button>
+      </div>
+    </form>
+    <p class="note">You can disconnect it in Settings, under Connected apps.</p>
   </Layout>
 );

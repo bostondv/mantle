@@ -23,6 +23,9 @@ button:disabled{opacity:.5;cursor:default}
 .link{color:var(--accent);font-weight:600;text-decoration:none;display:inline-flex;align-items:center;min-height:44px}
 input{font:inherit;font-size:16px;width:100%;min-height:48px;padding:0 16px;border-radius:14px;border:1px solid var(--line);background:var(--field);color:var(--ink)}
 input.otp{font-size:28px;font-weight:600;letter-spacing:.3em;text-align:center;padding-left:.3em;font-variant-numeric:tabular-nums}
+.choices{border:0;margin-bottom:20px}
+.choice{display:flex;align-items:center;gap:12px;min-height:44px}
+.choice input{width:20px;min-height:20px;height:20px;flex:none;accent-color:var(--accent)}
 .or{display:flex;align-items:center;gap:12px;margin:12px 0;font-size:13px;color:var(--muted)}
 .or::before,.or::after{content:'';flex:1;height:1px;background:var(--hair)}
 .err{color:var(--danger);min-height:1.4em;margin-top:12px;font-size:15px}

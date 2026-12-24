@@ -1,9 +1,14 @@
+import { createHash } from 'node:crypto';
 import type { AdapterAction } from 'featuremap';
 
 const headersFor = (ctx: { baseURL: string }) => {
   const origin = new URL(ctx.baseURL).origin;
   return { origin, headers: { origin, accept: 'application/json', 'content-type': 'application/json' } };
 };
+/** PKCE for the connect-app flows. The app "returns" to a file this server has, so the browser stays on it. */
+const VERIFIER = 'e2e-verifier-0123456789abcdefghijklmnopqrstuvwxyz';
+const returnTo = (baseURL: string) => `${new URL(baseURL).origin}/robots.txt`;
+
 interface Device {
   id: string;
   kind: string;
@@ -14,6 +19,38 @@ interface Device {
 
 /** App-specific actions and assertions for the `auth` area, used from feature data as { do: { name: 'auth.<name>', args, as } }. Names must start with "auth.". */
 export const actions: Record<string, AdapterAction> = {
+  /** Registers an app called `name` and opens the consent page it would send this browser to. */
+  'auth.openConsent': async ({ page, args, ctx }) => {
+    const { origin, headers } = headersFor(ctx);
+    const redirect = returnTo(ctx.baseURL);
+    const res = await page.context().request.fetch(`${origin}/oauth/register`, { method: 'POST', headers, data: { client_name: String(args.name), redirect_uris: [redirect] } });
+    const { client_id } = (await res.json()) as { client_id: string };
+    const query = new URLSearchParams({
+      response_type: 'code',
+      client_id,
+      redirect_uri: redirect,
+      code_challenge: createHash('sha256').update(VERIFIER).digest('base64url'),
+      code_challenge_method: 'S256',
+      state: client_id,
+    });
+    await page.goto(`${origin}/oauth/authorize?${query}`);
+  },
+  /** What the app does next: exchanges the code in the address it was sent back to. */
+  'auth.finishConsent': async ({ page, ctx }) => {
+    const { origin, headers } = headersFor(ctx);
+    await page.waitForURL(/[?&]code=/, { timeout: 10_000 });
+    const back = new URL(page.url()).searchParams;
+    const res = await page.context().request.fetch(`${origin}/oauth/token`, {
+      method: 'POST',
+      headers: { origin: headers.origin },
+      form: { grant_type: 'authorization_code', code: back.get('code')!, client_id: back.get('state')!, redirect_uri: returnTo(ctx.baseURL), code_verifier: VERIFIER },
+    });
+    if (!res.ok()) throw new Error(`token exchange failed: ${res.status()}`);
+  },
+  /** The browser was sent back to the app with a refusal. */
+  'auth.expectDenied': async ({ page }) => {
+    await page.waitForURL(/[?&]error=access_denied/, { timeout: 10_000 });
+  },
   /** Forgets this browser's session cookies: the next request is a signed-out visit. */
   'auth.signOut': async ({ page }) => {
     await page.context().clearCookies();

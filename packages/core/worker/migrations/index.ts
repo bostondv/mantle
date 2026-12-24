@@ -231,4 +231,14 @@ export const MIGRATIONS: readonly Migration[] = [
       "CREATE INDEX `mcp_tokens_member` ON `mcp_tokens` (`member_id`);",
     ],
   },
+  {
+    name: "0023_worthless_husk",
+    statements: [
+      "CREATE TABLE `oauth_grants` (\n\t`id` text PRIMARY KEY NOT NULL,\n\t`member_id` text NOT NULL,\n\t`client_id` text NOT NULL,\n\t`client_name` text NOT NULL,\n\t`redirect_host` text NOT NULL,\n\t`scope` text NOT NULL,\n\t`access_hash` text NOT NULL,\n\t`access_expires_at` integer NOT NULL,\n\t`refresh_hash` text NOT NULL,\n\t`expires_at` integer NOT NULL,\n\t`created_at` integer NOT NULL,\n\t`last_used_at` integer\n);",
+      "CREATE UNIQUE INDEX `oauth_grants_access_hash_unique` ON `oauth_grants` (`access_hash`);",
+      "CREATE UNIQUE INDEX `oauth_grants_refresh_hash_unique` ON `oauth_grants` (`refresh_hash`);",
+      "CREATE INDEX `oauth_grants_member` ON `oauth_grants` (`member_id`);",
+      "CREATE TABLE `oauth_used_refresh` (\n\t`hash` text PRIMARY KEY NOT NULL,\n\t`grant_id` text NOT NULL,\n\t`used_at` integer NOT NULL\n);",
+    ],
+  },
 ];

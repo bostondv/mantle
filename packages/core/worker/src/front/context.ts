@@ -32,7 +32,7 @@ export interface FrontOptions {
   operatorSetup?: boolean;
 }
 
-export type FrontEnv = { Bindings: HostEnv; Variables: { front: FrontContext } };
+export type FrontEnv = { Bindings: HostEnv; Variables: { front: FrontContext; formAction?: string } };
 
 export interface FrontContext {
   fixed: string | null;
