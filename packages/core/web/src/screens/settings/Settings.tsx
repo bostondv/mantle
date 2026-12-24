@@ -1,5 +1,5 @@
 // Settings (docs/design/per-user-sync.md, "Settings (personal)"). An adult on a phone or laptop gets You, Household, Calendars,
-// Household Google, Pantry, Devices and Data, then the sections the product adds (startApp settingsCards). A frame (or a kid's
+// Household Google, Pantry, Devices, Connected apps and Data, then the sections the product adds (startApp settingsCards). A frame (or a kid's
 // phone, which is a frame for every permission) gets its own settings only.
 import type { ComponentType } from 'preact';
 import { useEffect, useState } from 'preact/hooks';
@@ -10,6 +10,7 @@ import { useQuery } from '../../data.ts';
 import { session } from '../../layout.ts';
 import { usePageHeader } from '../../shell/header.ts';
 import { Calendars } from './Calendars.tsx';
+import { ConnectedApps } from './ConnectedApps.tsx';
 import { Data } from './Data.tsx';
 import { Devices } from './Devices.tsx';
 import { FrameSettings } from './Frame.tsx';
@@ -85,6 +86,7 @@ function AdultSettings() {
         <HouseholdGoogle household={h} me={me} primary={h.primaryMember} status={status} statusFailed={statusFailed} />
         <Pantry />
         <Devices />
+        <ConnectedApps />
         <Data />
         {extra.map((c) => (
           <ExtraCard key={c.id} card={c} />

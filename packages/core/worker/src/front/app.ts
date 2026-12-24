@@ -12,6 +12,7 @@ import type { HostEnv } from '../env.ts';
 import { HOUSEHOLD_HEADER } from '../household/id.ts';
 import { discardBody } from '../lib/discard-body.ts';
 import { headers } from '../middleware.ts';
+import { MCP_PATH } from '../mcp/token.ts';
 import { DESTROY_HEADER } from '../routes/household.ts';
 import { INBOX_PATH } from '../routes/import-inbox.ts';
 import { operatorRoutes } from '../routes/operator.ts';
@@ -115,20 +116,29 @@ export function createFront(options: FrontOptions = {}): Hono<FrontEnv> {
 async function dispatch(c: Context<FrontEnv>, deleted: DeletedHouseholds): Promise<Response> {
   const env = c.env;
   const fixed = c.var.front.fixed;
-  const inbox = new URL(c.req.url).pathname === INBOX_PATH;
-  // the import inbox takes its Bearer token; every other request takes the session cookie
-  const credential = inbox ? bearerOf(c.req.raw) : getCookie(c, sessionCookieName(c.req.url, env));
+  const path = new URL(c.req.url).pathname;
+  const mcp = path === MCP_PATH;
+  const bearer = mcp || path === INBOX_PATH;
+  // the import inbox and /mcp take their Bearer token; every other request takes the session cookie
+  const credential = bearer ? bearerOf(c.req.raw) : getCookie(c, sessionCookieName(c.req.url, env));
   const routed = credential ? await householdOf(credential, env) : null;
+  // /mcp never falls back to the fixed household: no valid credential, no household object
+  if (mcp && routed === null) {
+    c.header('www-authenticate', 'Bearer');
+    return c.json({ error: 'unauthorized' }, 401);
+  }
   const id = routed ?? fixed;
   if (id === null) return gateOnly(c);
   if (await deleted.check(c.var.front.lobby, id, Date.now())) return goneHousehold(c);
   // a session cookie that names no household is dropped, so the household it falls back to sees no session
-  const dropSessionCookies = !inbox && credential !== undefined && routed === null;
+  const dropSessionCookies = !bearer && credential !== undefined && routed === null;
   const stub = env.HOUSEHOLD.get(env.HOUSEHOLD.idFromName(id));
 
   let res: Response;
   try {
-    res = await stub.fetch(forHousehold(c.req.raw, id, dropSessionCookies));
+    const forwarded = forHousehold(c.req.raw, id, dropSessionCookies);
+    if (mcp) forwarded.headers.delete('cookie'); // /mcp ignores cookies
+    res = await stub.fetch(forwarded);
   } catch (err) {
     console.error('[front] household object failed', errorName(err));
     return c.json({ error: 'household_unavailable' }, 503);

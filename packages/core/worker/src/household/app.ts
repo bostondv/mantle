@@ -2,19 +2,21 @@
 // bucket (scoped by the object). The front has already picked the household. Here: the not-set-up rule, the gate, the CSRF and
 // body rules, the routes, and the answer for a static file (the front serves ASSETS for it; the object never touches ASSETS).
 // The sign-in pages, the code and link flows and the pairing start (before a household is known) are the front's (front/).
-import { Hono, type Context, type Next } from 'hono';
-import { HTTPException } from 'hono/http-exception';
+import { Hono } from 'hono';
 import type { Entitlements, HouseholdConfig } from '@fd/shared';
 import { gate } from '../auth/gate.ts';
 import type { Db } from '../db/index.ts';
 import type { AppEnv } from '../env.ts';
 import type { LobbyRpc } from '../lobby/rpc.ts';
 import type { Directory } from '../tenancy.ts';
-import { GoogleNotConnected } from '../google/tokens.ts';
 import { loadHousehold } from '../household.ts';
+import { mountAfterWrites, onRouteError } from './http.ts';
+import { mcpRoutes } from '../mcp/route.ts';
+import { MCP_PATH } from '../mcp/token.ts';
+import { mcpTokenRoutes } from '../routes/mcp-tokens.ts';
 import { loadEntitlements } from '../entitlements/plan.ts';
 import { meteredProviders } from '../entitlements/ai.ts';
-import { PlanRefused, reserveRoom } from '../entitlements/guard.ts';
+import { reserveRoom } from '../entitlements/guard.ts';
 import { refuseWithoutPlan } from '../entitlements/write-guard.ts';
 import { apiGuard, csrfCheck } from '../middleware.ts';
 import { getProviders } from '../providers/index.ts';
@@ -109,6 +111,9 @@ export function createHouseholdApp({ db, householdId, afterChange, directory, lo
     await next();
   });
 
+  // assistants (MCP): a personal access token only, so it sits before the cookie gate and the plan's write guard (mcp/route.ts)
+  app.route(MCP_PATH, mcpRoutes(afterChange));
+
   // the auth gate: no session, no access (except the public paths in auth/gate.ts)
   app.use('*', gate);
 
@@ -122,14 +127,7 @@ export function createHouseholdApp({ db, householdId, afterChange, directory, lo
   app.use('/api/*', csrfCheck, apiGuard);
 
   // after a write to the household or its Google connections, the object reschedules its alarms (see afterChange)
-  const afterWrites = async (c: Context<AppEnv>, next: Next) => {
-    await next();
-    if (c.req.method !== 'GET' && c.res.ok) await afterChange();
-  };
-  app.use('/api/household/*', afterWrites);
-  app.use('/api/google/*', afterWrites);
-  app.use('/api/calendar/subscriptions', afterWrites);
-  app.use('/api/calendar/subscriptions/*', afterWrites);
+  mountAfterWrites(app, afterChange);
 
   app.route('/', shareRoutes);
   app.route('/api/auth', authRoutes);
@@ -143,6 +141,7 @@ export function createHouseholdApp({ db, householdId, afterChange, directory, lo
   app.route('/api/stars', starsRoutes);
   app.route('/api/lists', listsRoutes);
   app.route('/api/me/import-token', importTokenRoutes);
+  app.route('/api/me/mcp-tokens', mcpTokenRoutes);
   app.route('/api/me', meSyncRoutes);
   app.route('/api/notes', notesRoutes);
   app.route('/api/drawings', drawingsRoutes);
@@ -167,16 +166,7 @@ export function createHouseholdApp({ db, householdId, afterChange, directory, lo
     return c.body(null, 200);
   });
 
-  app.onError((err, c) => {
-    if (err instanceof HTTPException) return c.json({ error: err.message || 'error' }, err.status);
-    // the plan refuses an add or a use: the caller sees the cap or the feature (entitlements/guard.ts), never a server error
-    if (err instanceof PlanRefused) return c.json(err.refusal, 402);
-    // a household read or write that needs a Google connection nobody holds (the primary's, or a member calendar's owner's)
-    if (err instanceof GoogleNotConnected) return c.json({ error: 'not_connected', message: 'Connect Google first.' }, 409);
-    // never log bodies, tokens or codes
-    console.error('unhandled', c.req.method, new URL(c.req.url).pathname, err instanceof Error ? err.name : 'unknown');
-    return c.json({ error: 'internal_error' }, 500);
-  });
+  app.onError(onRouteError);
 
   return app;
 }
