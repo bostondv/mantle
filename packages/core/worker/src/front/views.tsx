@@ -4,7 +4,7 @@ import { raw } from 'hono/html';
 import type { FC, PropsWithChildren } from 'hono/jsx';
 import { WORDMARK_SVG } from './brand.ts';
 
-const Layout: FC<PropsWithChildren<{ title: string; wide?: boolean }>> = ({ title, wide, children }) => (
+export const Layout: FC<PropsWithChildren<{ title: string; wide?: boolean }>> = ({ title, wide, children }) => (
   <html lang="en">
     <head>
       <meta charset="utf-8" />

@@ -24,8 +24,10 @@ export interface FrontOptions {
   onUnknownEmail?: (c: Context<FrontEnv>, email: string, next: string) => Response | Promise<Response>;
   /** Mounts the host's own routes on the front, before the auth ones (cloud: sign-up, billing webhook, the operator admin). */
   routes?: (front: Hono<FrontEnv>) => void;
-  /** Anyone may start a household: the sign-in page gets a Sign up tab, and /signup is there (else it redirects to /signin). */
+  /** Anyone may start a household: the sign-in page gets a Sign up tab, and /signup is there (else see signUpClosed). */
   signUpOpen?: boolean;
+  /** What GET /signup answers while sign-up is not open (default: a redirect to /signin). */
+  signUpClosed?: (c: Context<FrontEnv>) => Response | Promise<Response>;
   /** Mounts POST /api/operator/setup (the household file import). Self-hosted only. */
   operatorSetup?: boolean;
 }

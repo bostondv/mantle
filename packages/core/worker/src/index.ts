@@ -1,6 +1,7 @@
 // The building blocks of the Worker. Each entry (apps/self, apps/cloud) composes them into its own Worker: a front, a
 // household object (exported as the class the wrangler config names) and the lobby object.
-export { createFront, type FrontOptions } from './front/app.ts';
+export { createFront, type FrontEnv, type FrontOptions } from './front/app.ts';
+export { Layout, MessagePage } from './front/views.tsx';
 export {
   makeHouseholdDO,
   type CreateResult,
