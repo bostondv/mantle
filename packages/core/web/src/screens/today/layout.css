@@ -1,0 +1,10 @@
+/* Today's grid, apart from the screen's own styles: it ships with the app (App.tsx imports it), so it is applied before the first
+   paint. WebKit can report a stylesheet fetched with a lazy screen as loaded a frame before applying it, and the skeleton jumps. */
+.today-grid { display: grid; gap: 16px; align-items: stretch; min-height: 0; }
+.today-cols3 { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) clamp(260px, 24vw, 300px); grid-template-rows: minmax(min-content, 1fr); min-height: min-content; }
+.today-cols2 { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-rows: minmax(min-content, 1fr); min-height: min-content; }
+.today-cols1 { display: flex; flex-direction: column; gap: 12px; }
+.today-col { display: flex; flex-direction: column; gap: 16px; min-width: 0; min-height: 0; }
+.today-cols1 > * { flex: none; }
+.today-skel-fill { flex: 1; }
+.today-cols1 .today-skel-fill { flex: none; }

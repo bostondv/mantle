@@ -11,6 +11,7 @@ import { DeviceEffects } from './device/DeviceEffects.tsx';
 import { startUpdateChecks } from './device/updates.ts';
 import { Shell } from './shell/Shell.tsx';
 import styles from './shell/shell.module.css';
+import './screens/today/layout.css';
 
 type Loader = Route['load'];
 // Loaded screen components by loader, so revisiting a route (or moving between routes sharing a module) renders at once.

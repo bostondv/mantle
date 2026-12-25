@@ -593,15 +593,15 @@ function Memory({ t }: { t: TodayResponse }) {
 }
 
 function Loading({ cols }: { cols: 1 | 2 | 3 }) {
-  const col = (cls: string, ...kids: ComponentChildren[]) => <div class={`${styles.col} ${cls}`}>{kids}</div>;
+  const col = (cls: string, ...kids: ComponentChildren[]) => <div class={`today-col ${cls}`}>{kids}</div>;
   const now = <Skeleton height={SKEL.now} radius={20} />;
-  const tonight = <Skeleton class={styles.skelFill} height={SKEL.tonight} radius={20} />;
-  const later = <Skeleton class={styles.skelFill} height={SKEL.later} radius={20} />;
+  const tonight = <Skeleton class="today-skel-fill" height={SKEL.tonight} radius={20} />;
+  const later = <Skeleton class="today-skel-fill" height={SKEL.later} radius={20} />;
   const chores = <Skeleton height={SKEL.chores} radius={20} />;
   const wx = <Skeleton height={SKEL.wx} radius={20} />;
-  const photo = <Skeleton class={styles.skelFill} height={SKEL.photo} radius={20} />;
+  const photo = <Skeleton class="today-skel-fill" height={SKEL.photo} radius={20} />;
   return (
-    <div class={`${styles.home} ${styles[`cols${cols}`]}`} aria-busy="true">
+    <div class={`today-grid today-cols${cols}`} aria-busy="true">
       {cols === 3 ? (
         <>
           {col(styles.colA, now, tonight)}
@@ -664,16 +664,16 @@ export default function Today() {
   const photo = <Memory t={t} />;
   const birthday = <BirthdayToday t={t} />;
   return (
-    <div class={`${styles.home} ${styles[`cols${cols}`]}`}>
+    <div class={`today-grid today-cols${cols}`}>
       {cols === 3 ? (
         <>
-          <div class={`${styles.col} ${styles.colA}`}>
+          <div class={`today-col ${styles.colA}`}>
             {birthday}
             {now_}
             {tonight}
           </div>
-          <div class={`${styles.col} ${styles.colB}`}>{later}</div>
-          <div class={`${styles.col} ${styles.colC}`}>
+          <div class={`today-col ${styles.colB}`}>{later}</div>
+          <div class={`today-col ${styles.colC}`}>
             {wx}
             {chores}
             {photo}
@@ -681,13 +681,13 @@ export default function Today() {
         </>
       ) : cols === 2 ? (
         <>
-          <div class={`${styles.col} ${styles.colA}`}>
+          <div class={`today-col ${styles.colA}`}>
             {birthday}
             {now_}
             {tonight}
             {chores}
           </div>
-          <div class={`${styles.col} ${styles.colB}`}>
+          <div class={`today-col ${styles.colB}`}>
             {later}
             {wx}
           </div>
