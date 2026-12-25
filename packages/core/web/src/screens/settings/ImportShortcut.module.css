@@ -1,8 +1,0 @@
-.card { display: grid; gap: 12px; min-width: 0; }
-.title { font-size: var(--fs-18); font-weight: 600; margin: 0; }
-.meta { font-size: var(--fs-14); color: var(--mute); font-weight: 600; margin: 0; }
-.once { display: grid; gap: 10px; padding: 14px; border-radius: 12px; background: var(--bg); }
-.token { display: block; font: 600 var(--fs-14) ui-monospace, Menlo, monospace; overflow-wrap: anywhere; user-select: all; }
-.row { display: flex; gap: 10px; flex-wrap: wrap; }
-.steps summary { font-size: var(--fs-16); font-weight: 600; min-height: var(--hit-min); display: flex; align-items: center; cursor: pointer; }
-.pre { white-space: pre-wrap; overflow-wrap: anywhere; font: 500 var(--fs-14)/1.5 var(--font); margin: 8px 0 12px; padding: 12px; border-radius: 12px; background: var(--bg); }

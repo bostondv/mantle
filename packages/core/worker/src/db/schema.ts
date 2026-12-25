@@ -588,7 +588,7 @@ export const drawings = sqliteTable(
 );
 
 /**
- * A member's recipe import token (Settings > You): lets an iOS Shortcut post a link, text or file to
+ * A member's recipe import token (Settings > Connected apps): lets an iOS Shortcut post a link, text or file to
  * /api/recipes/import/inbox. One per member; only the SHA-256 of the token is kept (the token is shown once).
  */
 export const importTokens = sqliteTable('import_tokens', {

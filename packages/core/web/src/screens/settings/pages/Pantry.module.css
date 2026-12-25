@@ -1,0 +1,6 @@
+.chips { list-style: none; display: flex; flex-wrap: wrap; gap: 8px; margin: 0; padding: 14px; }
+.chips li { display: inline-flex; align-items: center; max-width: 100%; min-height: var(--hit-min); padding-left: 14px; border-radius: var(--r-pill); background: var(--bg); font-size: var(--fs-15); font-weight: 500; overflow-wrap: anywhere; }
+.chips button { flex: none; width: var(--hit-min); height: var(--hit-min); display: grid; place-items: center; border-radius: 50%; color: var(--mute); cursor: pointer; }
+.chips button::after { content: none; }
+.chips svg { width: 16px; height: 16px; }
+@media (hover: hover) { .chips button:hover { color: var(--ink); } }

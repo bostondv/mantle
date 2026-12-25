@@ -1,4 +1,4 @@
-// Add or edit a subscribed link (Settings > Calendars). A new address is read at once by the Worker, and an edit sends only what
+// Add or edit a subscribed link (Settings > Sync). A new address is read at once by the Worker, and an edit sends only what
 // changed. An address is a secret: it is never shown back (the list shows its masked form), so an empty field keeps the one on file.
 import { useState } from 'preact/hooks';
 import type { CalendarSubscription, CreateSubscriptionRequest, Member, PatchSubscriptionRequest } from '@fd/shared';

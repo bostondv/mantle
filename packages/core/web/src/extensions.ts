@@ -1,4 +1,4 @@
-// What a product adds to the core app (startApp, start.tsx): routes, sheets, Settings cards, the answers to a plan limit and to a
+// What a product adds to the core app (startApp, start.tsx): routes, sheets, Settings pages, the answers to a plan limit and to a
 // plan that has ended, and a banner above every screen. The core knows nothing about who uses it; the hosted edition passes its own.
 // Plain bookkeeping with no DOM at import, so the rules are unit-tested in node (packages/core/web/test/extensions.test.ts).
 import type { ComponentType } from 'preact';
@@ -15,11 +15,20 @@ export type ExtraRoute = Route;
 /** A sheet opened with openSheet(name, props): its code, loaded on first open. */
 export type ExtraSheet = Loader;
 
-/** A section of Settings (for adults): its id (the anchor, and the section list's key), its label, and its code. */
+/** A page of Settings (for adults): a row in the index, under "Household account", that opens /settings/<id>. */
 export interface SettingsCard {
+  /** the last part of its path, and its name among the pages */
   id: string;
+  /** the row's title, and the page's */
   label: string;
+  /** the page */
   load: Loader;
+  /** the row's icon: a Lucide name from icons.ts (default: settings) */
+  icon?: string;
+  /** a component that renders the row's second line, such as the current state (text only) */
+  summary?: Loader;
+  /** what else on the page Settings search finds it by */
+  keywords?: string[];
 }
 
 /** Called with what the Worker refused (402 plan_limit). The default says so in a toast. */
@@ -98,6 +107,7 @@ export function registerExtensions(options: StartOptions, core: CoreNames): void
     if (ids.includes(card.id)) throw new Error(`startApp: settings section "${card.id}" is already taken`);
     if (!card.label.trim()) throw new Error(`startApp: settings card "${card.id}" needs a label`);
     if (typeof card.load !== 'function') throw new Error(`startApp: settings card "${card.id}" needs a load function`);
+    if (card.summary !== undefined && typeof card.summary !== 'function') throw new Error(`startApp: settings card "${card.id}" summary needs a load function`);
     ids.push(card.id);
   }
 
@@ -119,7 +129,7 @@ export const extraRoutes = (): ExtraRoute[] => registry.routes;
 /** Sheets the product added, by name. */
 export const extraSheets = (): Record<string, ExtraSheet> => registry.sheets;
 
-/** Settings sections the product added, after the core ones, in the order given. */
+/** Settings pages the product added, in the order given. */
 export const extraSettingsCards = (): SettingsCard[] => registry.settingsCards;
 
 /** Tells the product that a write was refused by the plan (402 plan_limit). */

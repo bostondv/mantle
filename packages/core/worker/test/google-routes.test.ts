@@ -120,7 +120,7 @@ describe('callback', () => {
     const res = await call(`${as.cookie}; ${cookie}`, `/api/google/callback?code=auth-code-1&state=${state}`);
 
     expect(res.status).toBe(302);
-    expect(res.headers.get('location')).toBe('/settings?google=connected');
+    expect(res.headers.get('location')).toBe('/settings/sync?google=connected');
     expect(res.headers.get('set-cookie')).toMatch(/fd_google_oauth=;/);
 
     const exchange = g.seen.find((s) => s.url.pathname === '/token')!;
@@ -144,7 +144,7 @@ describe('callback', () => {
     const { cookie } = await startConnect(as.cookie);
     const g = stubGoogle(() => undefined);
     const res = await call(`${as.cookie}; ${cookie}`, '/api/google/callback?code=x&state=forged');
-    expect(res.headers.get('location')).toBe('/settings?google=error');
+    expect(res.headers.get('location')).toBe('/settings/sync?google=error');
     expect(g.seen).toHaveLength(0);
     expect(await readAccount(env.CACHE, PRIMARY)).toBeNull();
   });
@@ -153,13 +153,13 @@ describe('callback', () => {
     await resetGoogle();
     const as = await signedInRequest('morgan');
     const res = await call(as.cookie, '/api/google/callback?code=x&state=abc');
-    expect(res.headers.get('location')).toBe('/settings?google=error');
+    expect(res.headers.get('location')).toBe('/settings/sync?google=error');
   });
 
   it('reports a cancelled consent as denied', async () => {
     const as = await signedInRequest('morgan');
     const res = await call(as.cookie, '/api/google/callback?error=access_denied');
-    expect(res.headers.get('location')).toBe('/settings?google=denied');
+    expect(res.headers.get('location')).toBe('/settings/sync?google=denied');
   });
 
   it('stores nothing when Google returns no refresh token', async () => {
@@ -168,7 +168,7 @@ describe('callback', () => {
     const { cookie, location } = await startConnect(as.cookie);
     stubGoogle(() => undefined, { token: () => json({ access_token: 'a', expires_in: 3600, id_token: idToken({ email: 'morgan@example.com' }) }) });
     const res = await call(`${as.cookie}; ${cookie}`, `/api/google/callback?code=c&state=${location.searchParams.get('state')}`);
-    expect(res.headers.get('location')).toBe('/settings?google=error');
+    expect(res.headers.get('location')).toBe('/settings/sync?google=error');
     expect(await readAccount(env.CACHE, PRIMARY)).toBeNull();
   });
 });
@@ -288,7 +288,7 @@ describe('per-member connections', () => {
       token: () => json({ access_token: 'at-a', expires_in: 3600, refresh_token: 'rt-jamie', id_token: idToken({ email: 'Jamie@Example.com' }) }),
     });
     const res = await call(`${jamie.cookie}; ${cookie}`, `/api/google/callback?code=c&state=${location.searchParams.get('state')}`);
-    expect(res.headers.get('location')).toBe('/settings?google=connected');
+    expect(res.headers.get('location')).toBe('/settings/sync?google=connected');
     expect(await readAccount(env.CACHE, { member: 'jamie', primary: 'morgan' })).toMatchObject({ email: 'jamie@example.com' });
     expect(await readAccount(env.CACHE, { member: 'morgan', primary: 'morgan' })).toBeNull();
   });
@@ -300,7 +300,7 @@ describe('per-member connections', () => {
     const { cookie, location } = await startConnect(jamie.cookie);
     const g = stubGoogle(() => undefined);
     const res = await call(`${morgan.cookie}; ${cookie}`, `/api/google/callback?code=c&state=${location.searchParams.get('state')}`);
-    expect(res.headers.get('location')).toBe('/settings?google=error');
+    expect(res.headers.get('location')).toBe('/settings/sync?google=error');
     expect(g.seen).toHaveLength(0);
     expect(await readAccount(env.CACHE, { member: 'jamie', primary: 'morgan' })).toBeNull();
     expect(await readAccount(env.CACHE, { member: 'morgan', primary: 'morgan' })).toBeNull();

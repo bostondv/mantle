@@ -15,5 +15,5 @@ export const TAB_FOR: Record<string, string> = { today: 'today', calendar: 'cale
 
 /** Default top-bar title by route nav / path when a screen doesn't call usePageHeader. */
 export const TITLES: Record<string, string> = {
-  today: 'Today', calendar: 'Calendar', chores: 'Chores', lists: 'Lists', meals: 'Meals', recipes: 'Recipes', photos: 'Photos', notes: 'Notes', draw: 'Drawings', weather: 'Weather', settings: 'Household',
+  today: 'Today', calendar: 'Calendar', chores: 'Chores', lists: 'Lists', meals: 'Meals', recipes: 'Recipes', photos: 'Photos', notes: 'Notes', draw: 'Drawings', weather: 'Weather', settings: 'Settings',
 };

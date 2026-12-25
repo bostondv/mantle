@@ -28,7 +28,7 @@ export interface HouseholdConfig {
   choresList?: string | null;
   /** Google calendar id for the family calendar (a calendar id or email). Default: 'primary'. */
   calendar?: string;
-  /** Planned meals on the family calendar (Settings, Family settings). Absent only in the not-set-up stand-in. */
+  /** Planned meals on the family calendar (Settings > Meals and groceries). Absent only in the not-set-up stand-in. */
   mealsCalendar?: MealsCalendarSettings;
   members: Member[];
 }

@@ -1,4 +1,4 @@
-// Phone header menu (design/mocks/menu.html): the sections that don't fit the tab bar, plus household and sign-out.
+// Phone header menu (design/mocks/menu.html): the sections that don't fit the tab bar, plus settings and sign-out.
 import type { DevicesResponse, HouseholdResponse } from '@fd/shared';
 import { useState } from 'preact/hooks';
 import { Avatar, ButtonSpinner, Card, Icon } from '@fd/ui';
@@ -54,8 +54,8 @@ export default function Menu() {
         <Item icon="cloud-sun" label="Weather" href="/weather" />
       </Card>
       <Card class={styles.grp} pad={false}>
-        <Item icon="users" label="Household" href="/settings" />
-        <Item icon="smartphone" label="Devices" href="/settings" hint={count !== undefined ? String(count) : undefined} />
+        <Item icon="settings" label="Settings" href="/settings" />
+        <Item icon="smartphone" label="Devices" href="/settings/devices" hint={count !== undefined ? String(count) : undefined} />
         <button type="button" class={`${styles.mi}${leaving ? ' fd-loading' : ''}`} disabled={leaving} aria-busy={leaving || undefined} onClick={() => void signOut()}>
           <Icon name="log-out" />
           Sign out

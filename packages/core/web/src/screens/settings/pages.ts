@@ -1,0 +1,76 @@
+// The Settings pages: what the index lists, where each page is, and what search finds. A page's code loads when it is opened.
+import type { ComponentType } from 'preact';
+import type { GoogleStatus, HouseholdResponse, Member } from '@fd/shared';
+import { extraSettingsCards } from '../../extensions.ts';
+
+/** What every core page is given. The household and the Google status are read once, by the Settings screen. */
+export interface PageProps {
+  household: HouseholdResponse;
+  me: Member;
+  /** the signed-in adult is the primary member: the family's sync runs on their account */
+  isPrimary: boolean;
+  primaryName: string;
+  /** undefined while it loads, or when it did not load (`statusFailed`) */
+  status: GoogleStatus | undefined;
+  statusFailed: boolean;
+  /** the signed-in adult's Google: undefined while it loads */
+  connected: boolean | undefined;
+  /** lists, chores and meals can sync: Google is connected, or this is a local run with the mock */
+  canSync: boolean | undefined;
+}
+
+export type PageLoader = () => Promise<{ default: ComponentType<PageProps> }>;
+
+export interface Page {
+  path: string;
+  title: string;
+  /** the page its back button opens, when that is not the index */
+  parent?: string;
+  load: PageLoader;
+  /** what search finds here, by the names people use */
+  finds: string[];
+  /** only where this server has Google (GoogleStatus.available) */
+  google?: boolean;
+}
+
+export const PAGES: Page[] = [
+  { path: '/settings/profile', title: 'Profile', load: () => import('./pages/Profile.tsx'), finds: ['Your name', 'Your colour', 'Leave the household'] },
+  { path: '/settings/sync', title: 'Sync', load: () => import('./pages/Sync.tsx'), finds: ['Your calendar', 'Family calendar', 'My chores sync', 'Up-for-grabs chores sync', 'Calendar links (school, sports, Outlook, Apple)'] },
+  { path: '/settings/sync/google', title: 'Google', parent: '/settings/sync', load: () => import('./pages/Google.tsx'), finds: ['Google account', 'Connect Google', 'Disconnect Google'], google: true },
+  { path: '/settings/sync/lists', title: 'Lists you sync', parent: '/settings/sync', load: () => import('./pages/SyncLists.tsx'), finds: ['Lists sync', 'Google Tasks'] },
+  { path: '/settings/apps', title: 'Connected apps', load: () => import('./pages/Apps.tsx'), finds: ['Assistants (Claude, ChatGPT, MCP)'] },
+  { path: '/settings/apps/assistant', title: 'Connect an assistant', parent: '/settings/apps', load: () => import('./pages/Assistant.tsx'), finds: ['Access tokens', 'Server URL'] },
+  { path: '/settings/apps/iphone', title: 'Recipes from your iPhone', parent: '/settings/apps', load: () => import('./pages/Iphone.tsx'), finds: ['Recipe Shortcut', 'Import token'] },
+  { path: '/settings/people', title: 'People', load: () => import('./pages/People.tsx'), finds: ['Members, birthdays and stars', 'Invitations', 'Primary member'] },
+  { path: '/settings/family', title: 'Family details', load: () => import('./pages/Family.tsx'), finds: ['Family name', 'Time zone', 'Weather place'] },
+  { path: '/settings/meals', title: 'Meals and groceries', load: () => import('./pages/Meals.tsx'), finds: ['Meal times', 'Meals on the calendar', 'Grocery list'] },
+  { path: '/settings/meals/pantry', title: 'Pantry staples', parent: '/settings/meals', load: () => import('./pages/Pantry.tsx'), finds: ['Pantry staples'] },
+  { path: '/settings/devices', title: 'Devices', load: () => import('./pages/Devices.tsx'), finds: ['This device’s name', 'Signed-in devices', 'Pair a frame or tablet'] },
+  { path: '/settings/data', title: 'Data', load: () => import('./pages/Data.tsx'), finds: ['Backups', 'Export everything', 'Recent changes'] },
+];
+
+export const pageAt = (path: string): Page | undefined => PAGES.find((p) => p.path === path);
+export const cardPath = (id: string) => `/settings/${id}`;
+
+/** A page's place in the index: its own row, or its parent's. */
+export const rowOf = (path: string): string => pageAt(path)?.parent ?? path;
+
+export interface Hit {
+  label: string;
+  page: string;
+  path: string;
+}
+
+const words = (s: string) => s.toLowerCase().split(/\s+/).filter(Boolean);
+
+/** Settings whose name, or whose page's name, holds every word of `query`. The product's pages are searched too. */
+export function findSettings(query: string, hasGoogle: boolean): Hit[] {
+  const wanted = words(query);
+  if (!wanted.length) return [];
+  const all: Hit[] = PAGES.filter((p) => hasGoogle || !p.google).flatMap((p) => p.finds.map((label) => ({ label, page: p.title, path: p.path })));
+  for (const c of extraSettingsCards()) for (const label of [c.label, ...(c.keywords ?? [])]) all.push({ label, page: c.label, path: cardPath(c.id) });
+  return all.filter((h) => {
+    const text = `${h.label} ${h.page}`.toLowerCase();
+    return wanted.every((w) => text.includes(w));
+  });
+}

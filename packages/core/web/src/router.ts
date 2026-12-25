@@ -1,6 +1,6 @@
 // Tiny history router: a route table with lazy import() per screen. No nesting, no library.
 import { lastCalendarView } from './screens/calendar/lastView.ts';
-import { extraRoutes } from './extensions.ts';
+import { extraRoutes, extraSettingsCards } from './extensions.ts';
 import { signal } from '@preact/signals';
 import type { ComponentType } from 'preact';
 
@@ -17,6 +17,9 @@ export interface Route {
    */
   under?: (params: Record<string, string>) => string;
 }
+
+/** Settings is one screen on every one of its paths (the index beside the page on wide screens), so it stays mounted between them. */
+const settings: Loader = () => import('./screens/settings/Settings.tsx');
 
 /** Order matters: /recipes/new and /recipes/add are listed before /recipes/:id. */
 export const routes: Route[] = [
@@ -46,10 +49,26 @@ export const routes: Route[] = [
   { pattern: '/draw', nav: 'draw', load: () => import('./screens/draw/Draw.tsx') },
   { pattern: '/draw/gallery', nav: 'draw', load: () => import('./screens/draw/Gallery.tsx') },
   { pattern: '/weather', nav: 'weather', load: () => import('./screens/weather/Weather.tsx') },
-  { pattern: '/settings', nav: 'settings', load: () => import('./screens/settings/Settings.tsx') },
+  { pattern: '/settings', nav: 'settings', load: settings },
+  { pattern: '/settings/profile', nav: 'settings', load: settings },
+  { pattern: '/settings/sync', nav: 'settings', load: settings },
+  { pattern: '/settings/sync/google', nav: 'settings', load: settings },
+  { pattern: '/settings/sync/lists', nav: 'settings', load: settings },
+  { pattern: '/settings/apps', nav: 'settings', load: settings },
+  { pattern: '/settings/apps/assistant', nav: 'settings', load: settings },
+  { pattern: '/settings/apps/iphone', nav: 'settings', load: settings },
+  { pattern: '/settings/people', nav: 'settings', load: settings },
+  { pattern: '/settings/family', nav: 'settings', load: settings },
+  { pattern: '/settings/meals', nav: 'settings', load: settings },
+  { pattern: '/settings/meals/pantry', nav: 'settings', load: settings },
+  { pattern: '/settings/devices', nav: 'settings', load: settings },
+  { pattern: '/settings/data', nav: 'settings', load: settings },
   { pattern: '/menu', load: () => import('./screens/shell/Menu.tsx') },
   { pattern: '/pair/approve', load: () => import('./screens/settings/PairApprove.tsx') },
 ];
+
+/** The page of each Settings card the product added: /settings/<id>, inside the Settings screen. A product route for the same path comes first. */
+const cardRoutes = (): Route[] => extraSettingsCards().map((c) => ({ pattern: `/settings/${c.id}`, nav: 'settings', load: settings }));
 
 const redirects: Record<string, () => string> = { '/calendar': () => `/calendar/${lastCalendarView()}` };
 
@@ -64,7 +83,7 @@ export function match(pathname: string, search = ''): Match {
   const path = redirects[pathname]?.() ?? (pathname.length > 1 ? pathname.replace(/\/$/, '') : pathname);
   const parts = path.split('/');
   // the core routes first, then the ones the product added (startApp, extensions.ts)
-  for (const route of [...routes, ...extraRoutes()]) {
+  for (const route of [...routes, ...extraRoutes(), ...cardRoutes()]) {
     const pp = route.pattern.split('/');
     if (pp.length !== parts.length) continue;
     const params: Record<string, string> = {};

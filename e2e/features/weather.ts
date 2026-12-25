@@ -10,7 +10,7 @@ export const weather: Feature[] = [
   {
     id: 'weather',
     title: 'Weather',
-    description: 'Now (temperature, condition, high, low, feels like, rain chance, wind, UV), a one-line summary with the rain window, the next 12 hours with a rain-chance bar, and the week ahead. Metric units; the place is set in Settings > Household.',
+    description: 'Now (temperature, condition, high, low, feels like, rain chance, wind, UV), a one-line summary with the rain window, the next 12 hours with a rain-chance bar, and the week ahead. Metric units; the place is set in Settings > Family details.',
     routes: ['/weather'],
     owns: SRC,
     reach: [{ goto: '/weather' }],

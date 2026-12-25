@@ -71,7 +71,7 @@ const tileFlow = (t: (typeof TILES)[number]): Flow => ({
   ops: [{ goto: '/' }, ...openAdd, { tap: { role: 'button', name: t.tile } }, ...t.outcome],
 });
 
-const LAYOUT_ROUTES = ['/', '/calendar/week', '/calendar/day', '/calendar/month', '/chores', '/rewards', '/lists', '/meals', '/recipes', '/photos', '/weather', '/settings', '/notes', '/draw/gallery', '/menu'];
+const LAYOUT_ROUTES = ['/', '/calendar/week', '/calendar/day', '/calendar/month', '/chores', '/rewards', '/lists', '/meals', '/recipes', '/photos', '/weather', '/settings', '/settings/sync', '/settings/meals/pantry', '/notes', '/draw/gallery', '/menu'];
 
 export const shell: Feature[] = [
   {
@@ -210,7 +210,7 @@ export const shell: Feature[] = [
   {
     id: 'shell.menu',
     title: 'Menu screen',
-    description: 'Phone Menu (top-left button, /menu): who this device is, links to the sections that are not tabs (Recipes, Chores, Photos, Notes, Draw, Weather), Household and Devices (Settings) and Sign out. Back returns to Today.',
+    description: 'Phone Menu (top-left button, /menu): who this device is, links to the sections that are not tabs (Recipes, Chores, Photos, Notes, Draw, Weather), Settings and Devices, and Sign out. Back returns to Today.',
     routes: ['/menu'],
     layouts: ['phone'],
     owns: ['packages/core/web/src/screens/shell/**'],
@@ -231,7 +231,7 @@ export const shell: Feature[] = [
       },
       {
         name: 'menu items open their screens',
-        about: 'Recipes, Chores, Photos, Notes, Draw, Weather, Household and Devices each navigate',
+        about: 'Recipes, Chores, Photos, Notes, Draw, Weather, Settings and Devices each navigate',
         ops: [
           ...(
             [
@@ -241,8 +241,8 @@ export const shell: Feature[] = [
               ['Notes', '/notes'],
               ['Draw', '/draw/gallery'],
               ['Weather', '/weather'],
-              ['Household', '/settings'],
-              ['Devices', '/settings'],
+              ['Settings', '/settings'],
+              ['Devices', '/settings/devices'],
             ] as const
           ).flatMap(([name, url]): Op[] => [{ goto: '/menu' }, { tap: { role: 'link', name, in: { role: 'main' } } }, { url }]),
         ],

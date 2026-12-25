@@ -1,4 +1,4 @@
-// Makes an invitation link (Settings > Household): for a new adult, or for a listed adult who has no email yet. The Worker keeps
+// Makes an invitation link (Settings > People): for a new adult, or for a listed adult who has no email yet. The Worker keeps
 // only a hash of the link, so the sheet shows it once, with a copy button, and says when it ends.
 import { useState } from 'preact/hooks';
 import type { HouseholdResponse } from '@fd/shared';

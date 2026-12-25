@@ -16,6 +16,7 @@ export const ICONS = [
   'list-filter', 'sliders-horizontal', 'folder-plus', 'calendar-plus', 'cake',
   'arrow-up-down', 'list-plus', 'indent-increase', 'indent-decrease', 'corner-left-up',
   'user-plus', 'copy', 'download', 'package',
+  'refresh-cw', 'plug', 'credit-card', 'database', 'history',
 ] as const;
 
 export type IconName = (typeof ICONS)[number];

@@ -24,7 +24,7 @@ import { pkceChallenge, randomToken, safeEqual, signValue, verifySigned } from '
  * talks to Google, the browser sees status and the two redirects.
  *  - GET  /api/google/connect       start the consent screen for the signed-in adult (frames and kids: 403)
  *  - GET  /api/google/callback      Google returns here; stores the sealed refresh token under the adult named in the
- *                                   signed state cookie, then redirects to /settings?google=connected|denied|error
+ *                                   signed state cookie, then redirects to /settings/sync?google=connected|denied|error
  *  - GET  /api/google/status        { me, household }: the caller's connection, and the primary's with the backup record
  *                                   and the chores sync
  *  - POST /api/google/disconnect    the caller's connection: revoke (best effort) and forget it
@@ -83,7 +83,7 @@ function googleFailure(c: Ctx, err: unknown) {
 /** Clears the state cookie and returns to Settings with a result code. */
 function back(c: Ctx, result: 'connected' | 'denied' | 'error') {
   deleteCookie(c, OAUTH_COOKIE, { path: OAUTH_PATH, secure: cookieSettings(c).secure });
-  return c.redirect(`/settings?google=${result}`, 302);
+  return c.redirect(`/settings/sync?google=${result}`, 302);
 }
 
 /** A picker's list for one connection, cached in KV for ten minutes. A failed load is not cached. */

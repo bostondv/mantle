@@ -115,9 +115,13 @@ export function App() {
       failed.value = null;
       request(l).then(
         (mod) => {
-          try {
-            sessionStorage.removeItem(`chunk-reload:${location.pathname}`);
-          } catch {}
+          // cleared once the screen has stood a while: a part of it that loads after it (a Settings page) shares the one reload
+          const key = `chunk-reload:${location.pathname}`;
+          setTimeout(() => {
+            try {
+              if (!reloading) sessionStorage.removeItem(key);
+            } catch {}
+          }, 10_000);
           loaded.set(l, mod.default);
           version.value++;
         },

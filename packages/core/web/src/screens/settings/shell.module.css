@@ -1,0 +1,19 @@
+/* phones: the index or one page. Wide: the index is a column of its own beside the page, and each scrolls by itself. */
+.index { display: grid; gap: 20px; align-content: start; min-width: 0; }
+.index small { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.phonePage { min-width: 0; padding-top: 4px; }
+.failed { padding: 24px 8px; }
+
+.split { display: grid; grid-template-columns: 330px minmax(0, 1fr); min-height: 0; margin: -16px -24px -20px -22px; }
+.side, .main { min-height: 0; overflow-y: auto; overscroll-behavior: contain; }
+.side { padding: 20px 18px 28px 22px; border-right: 1px solid var(--line-2); }
+.main { padding: 26px 32px 40px; }
+.column { max-width: 620px; min-width: 0; }
+.title { font-family: var(--display); font-size: var(--fs-27); font-weight: 400; letter-spacing: -.01em; line-height: 1.15; margin: 0 4px 18px; }
+.up { display: inline-flex; align-items: center; gap: 4px; min-height: var(--hit-min); margin: -14px 0 2px; padding-right: 10px; font-size: var(--fs-15); font-weight: 600; color: var(--accent-deep); }
+.up svg { width: 18px; height: 18px; }
+@media (max-width: 900px) {
+  .split { grid-template-columns: 304px minmax(0, 1fr); }
+  .side { padding: 20px 14px 28px 18px; }
+  .main { padding: 24px 20px 40px; }
+}

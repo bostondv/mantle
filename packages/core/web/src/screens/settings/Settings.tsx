@@ -1,122 +1,147 @@
-// Settings (docs/design/per-user-sync.md, "Settings (personal)"). An adult on a phone or laptop gets You, Household, Calendars,
-// Household Google, Pantry, Devices, Connected apps and Data, then the sections the product adds (startApp settingsCards). A frame (or a kid's
-// phone, which is a frame for every permission) gets its own settings only.
+// Settings. An adult on a phone or laptop gets an index (you, the family, the household account) and a page for each row, at its own
+// address (pages.ts, router.ts). Phones show one or the other; wide screens show the index beside the page, and /settings opens the first
+// one. A frame (or a kid's phone, which is a frame for every permission) gets its own settings only, whatever the address.
 import type { ComponentType } from 'preact';
 import { useEffect, useState } from 'preact/hooks';
 import type { GoogleStatus, HouseholdResponse } from '@fd/shared';
-import { Button, EmptyState, Skeleton, toast } from '@fd/ui';
-import { type SettingsCard, extraSettingsCards } from '../../extensions.ts';
+import { Button, EmptyState, Icon, toast } from '@fd/ui';
+import { extraSettingsCards } from '../../extensions.ts';
 import { useQuery } from '../../data.ts';
-import { session } from '../../layout.ts';
+import { session, useLayout } from '../../layout.ts';
+import { current, navigate } from '../../router.ts';
 import { usePageHeader } from '../../shell/header.ts';
-import { Calendars } from './Calendars.tsx';
-import { ConnectedApps } from './ConnectedApps.tsx';
-import { Data } from './Data.tsx';
-import { Devices } from './Devices.tsx';
-import { FrameSettings } from './Frame.tsx';
 import { GOOGLE_RESULTS, HOUSEHOLD, STATUS } from './common.ts';
-import { Pantry } from './Pantry.tsx';
-import { Household } from './Household.tsx';
-import { HouseholdGoogle } from './HouseholdGoogle.tsx';
-import { SECTIONS } from './sections.ts';
-import { You } from './You.tsx';
-import styles from './Settings.module.css';
+import { FrameSettings } from './Frame.tsx';
+import { Index } from './SettingsIndex.tsx';
+import { type AnyLoader, preload, readyPage } from './loader.ts';
+import { cardPath, pageAt, PAGES, type PageProps } from './pages.ts';
+import { Group, LoadingRows } from './rows.tsx';
+import rows from './rows.module.css';
+import styles from './shell.module.css';
 
 export default function Settings() {
-  usePageHeader({ title: 'Settings', back: '/menu' });
-  if (session.value?.role === 'frame') return <FrameSettings />;
-  return <AdultSettings />;
+  return session.value?.role === 'frame' ? <DeviceSettings /> : <AdultSettings />;
 }
 
-/** The sections an adult sees. Each one reads what it needs; the household and the Google status are shared. */
+function DeviceSettings() {
+  usePageHeader({ title: 'Settings', back: '/menu' });
+  return <FrameSettings />;
+}
+
 function AdultSettings() {
+  const phone = useLayout() === 'phone';
+  const { path, query } = current.value;
   const household = useQuery<HouseholdResponse>(HOUSEHOLD, { poll: false });
   const google = useQuery<GoogleStatus>(STATUS, { poll: false });
   const h = household.data.value;
   const status = google.data.value;
-  const statusFailed = !status && !!google.error.value;
-  const me = h?.members.find((m) => m.id === session.value?.member_id);
-  const extra = extraSettingsCards();
 
+  // wide screens always show a page: the first one, until one is chosen
+  const shown = path === '/settings' && !phone ? PAGES[0]!.path : path;
+  const page = pageAt(shown);
+  const card = page ? undefined : extraSettingsCards().find((c) => cardPath(c.id) === shown);
+  const title = page?.title ?? card?.label;
+  const parent = page?.parent ? pageAt(page.parent) : undefined;
+  usePageHeader(phone && title ? { title, back: parent?.path ?? '/settings' } : { title: 'Settings', back: '/menu', fill: true });
+
+  const result = query.get('google');
   useEffect(() => {
-    // the Google connect callback comes back here with the result in the URL
-    const result = new URLSearchParams(location.search).get('google');
+    // the Google connect callback comes back with the result in the URL (an older link lands on /settings)
     if (!result) return;
     const message = GOOGLE_RESULTS[result];
     if (message) toast(message.text, message.error ? { kind: 'error' } : {});
-    history.replaceState(null, '', '/settings');
-  }, []);
+    navigate('/settings/sync', { replace: true });
+  }, [result]);
 
-  if (household.error.value && !h) {
-    return (
-      <EmptyState class={styles.err} icon="wifi" title="Couldn’t load Settings" action={<Button variant="primary" onClick={() => void household.refresh()}>Try again</Button>}>
+  const me = h?.members.find((m) => m.id === session.value?.member_id);
+  let body;
+  if (card) {
+    body = <Loaded key={shown} load={card.load} props={{}} />;
+  } else if (household.error.value && !h) {
+    body = (
+      <EmptyState class={styles.failed} icon="wifi" title="Couldn’t load Settings" action={<Button variant="primary" onClick={() => void household.refresh()}>Try again</Button>}>
         Check your connection and try again.
       </EmptyState>
     );
+  } else if (page) {
+    const statusFailed = !status && !!google.error.value;
+    // undefined while the Google status loads; a failed status counts as not connected
+    const connected = status ? status.me.connected : statusFailed ? false : undefined;
+    const props: PageProps | null =
+      h && me
+        ? {
+            household: h,
+            me,
+            isPrimary: me.id === h.primaryMember,
+            primaryName: h.members.find((m) => m.id === h.primaryMember)?.name ?? 'the primary member',
+            status,
+            statusFailed,
+            connected,
+            canSync: h.mockCalendar ? true : connected,
+          }
+        : null;
+    body = <Loaded key={shown} load={page.load} props={props} />;
   }
-  if (!h || !me) {
-    return (
-      <div class={styles.skel}>
-        <Skeleton height={28} width="40%" />
-        <Skeleton height={160} radius={20} />
-        <Skeleton height={160} radius={20} />
-      </div>
-    );
+
+  if (phone) {
+    if (title) return <div class={styles.phonePage}>{body}</div>;
+    return <Index household={h} me={me} status={status} statusFailed={!status && !!google.error.value} path={null} />;
   }
-  // undefined while the Google status loads; a failed status counts as not connected
-  const connected = status ? status.me.connected : statusFailed ? false : undefined;
   return (
-    <div class={styles.page}>
-      <nav class={styles.nav} aria-label="Settings sections">
-        {SECTIONS.map((s) => (
-          <button key={s.id} type="button" onClick={() => document.getElementById(s.id)?.scrollIntoView({ behavior: 'smooth', block: 'start' })}>
-            {s.label}
-          </button>
-        ))}
-        {extra.map((c) => (
-          <button key={c.id} type="button" onClick={() => document.getElementById(c.id)?.scrollIntoView({ behavior: 'smooth', block: 'start' })}>
-            {c.label}
-          </button>
-        ))}
-      </nav>
-      <div class={styles.content}>
-        <You me={me} primary={h.primaryMember} householdName={h.name} status={status} statusFailed={statusFailed} />
-        <Household household={h} me={me} primary={h.primaryMember} connected={connected} />
-        <Calendars household={h} me={me} primary={h.primaryMember} status={status} statusFailed={statusFailed} />
-        <HouseholdGoogle household={h} me={me} primary={h.primaryMember} status={status} statusFailed={statusFailed} />
-        <Pantry />
-        <Devices />
-        <ConnectedApps />
-        <Data />
-        {extra.map((c) => (
-          <ExtraCard key={c.id} card={c} />
-        ))}
+    <div class={styles.split}>
+      <div class={styles.side}>
+        <Index household={h} me={me} status={status} statusFailed={!status && !!google.error.value} path={shown} />
+      </div>
+      <div class={styles.main} key={shown}>
+        <div class={styles.column}>
+          {parent ? (
+            <a class={styles.up} href={parent.path}>
+              <Icon name="chevron-left" />
+              {parent.title}
+            </a>
+          ) : null}
+          <h2 class={styles.title}>{title}</h2>
+          {body}
+        </div>
       </div>
     </div>
   );
 }
 
-/** A Settings section the product added (startApp settingsCards): its code loads on first view. A failed load says so. */
-function ExtraCard({ card }: { card: SettingsCard }) {
-  const [Body, setBody] = useState<ComponentType | null>(null);
+/** A page whose code loads when it is opened. `props` is null while what it needs loads. */
+function Loaded({ load, props }: { load: AnyLoader; props: object | null }) {
+  const [C, setC] = useState<ComponentType<object> | undefined>(() => readyPage(load));
   const [failed, setFailed] = useState(false);
   useEffect(() => {
+    if (C) return;
     let live = true;
-    card.load().then(
-      (m) => {
-        if (live) setBody(() => m.default);
-      },
-      () => {
-        if (live) setFailed(true);
-      },
+    preload(load).then(
+      (loaded) => live && setC(() => loaded),
+      () => live && setFailed(true),
     );
     return () => {
       live = false;
     };
-  }, [card]);
+  }, [load]);
+  if (failed) {
+    return (
+      <EmptyState class={styles.failed} icon="wifi" title="Couldn’t open this page" action={<Button variant="primary" onClick={() => location.reload()}>Reload</Button>}>
+        Check your connection and try again.
+      </EmptyState>
+    );
+  }
+  if (!C || !props) {
+    return (
+      <div class={rows.page} aria-busy="true">
+        <Group>
+          <LoadingRows n={3} />
+        </Group>
+      </div>
+    );
+  }
   return (
-    <div id={card.id} class={styles.section}>
-      {Body ? <Body /> : failed ? <EmptyState class={styles.err} icon="wifi" title={`Couldn’t open ${card.label}`}>Check your connection and try again.</EmptyState> : <Skeleton height={160} radius={20} />}
+    <div class={rows.page}>
+      <C {...props} />
     </div>
   );
 }

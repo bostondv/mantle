@@ -10,6 +10,7 @@ import type {
 import {
   Button,
   Segmented,
+  Select,
   Sheet,
   TextField,
   Toggle,
@@ -19,8 +20,7 @@ import {
 import { api } from "../../../api.ts";
 import { refresh, useQuery } from "../../../data.ts";
 import { navigate } from "../../../router.ts";
-import { useTasklists } from "../../settings/common.ts";
-import { TasksPicker, toBind } from "../../settings/You.tsx";
+import { NEW_LIST_CHOICE, taskChoices, toBind, useTasklists } from "../../settings/common.ts";
 import styles from "./ListSheet.module.css";
 
 const LISTS = "/api/lists";
@@ -114,7 +114,7 @@ export function ListSheet({
         toast(
           synced
             ? "List added"
-            : "List added, but it couldn’t sync to Google Tasks. Try again in Settings.",
+            : "List added, but it couldn’t sync to Google Tasks. Try again in Settings, under Sync.",
           synced ? undefined : { kind: "error" },
         );
         close();
@@ -240,13 +240,12 @@ export function ListSheet({
               />
             </div>
             {sync ? (
-              <TasksPicker
-                label="Google Tasks list"
+              <Select
+                aria-label="Google Tasks list"
                 value={target}
                 disabled={busy !== null}
-                connected
-                tasklists={tasklists}
                 onValue={setTarget}
+                options={[{ value: "", label: "Choose a list…" }, NEW_LIST_CHOICE, ...taskChoices(tasklists.data.value)]}
               />
             ) : null}
           </>

@@ -15,7 +15,7 @@ Every deployment serves an [MCP](https://modelcontextprotocol.io) server at `<yo
 
 **Assistants that send a Bearer header:**
 
-1. As an adult, open Settings > Connected apps and make a token: **Read only**, or **Read, add and change**. It is shown once.
+1. As an adult, open Settings > Connected apps > Connect an assistant and make a token: **Read only**, or **Read, add and change**. It is shown once.
 2. Add the server to the assistant. For Claude Code:
 
    ```sh

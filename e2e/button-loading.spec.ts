@@ -16,7 +16,7 @@ test('a loading button keeps its size and sends one request', { tag: ['@feat:set
     await held;
     await route.fulfill({ status: 200, contentType: 'application/json', body: '{}' });
   });
-  await page.goto('/settings');
+  await page.goto('/settings/data');
   const button = page.getByRole('button', { name: 'Export everything', exact: true });
   await button.scrollIntoViewIfNeeded();
   // layout size, not boundingBox: the pressed state scales the button for a moment

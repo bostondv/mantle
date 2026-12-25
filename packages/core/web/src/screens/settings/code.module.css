@@ -1,0 +1,7 @@
+/* tokens, addresses and setup steps (Connected apps) */
+.token { display: block; font: 500 var(--fs-14)/1.45 ui-monospace, Menlo, monospace; overflow-wrap: anywhere; user-select: all; }
+.once { display: grid; gap: 10px; justify-items: start; padding: 16px; border-radius: var(--r-l); background: var(--good-soft); color: var(--ink); font-size: var(--fs-15); line-height: 1.4; }
+.once .token { width: 100%; padding: 10px 12px; border-radius: var(--r-s); background: var(--surface); }
+.form { display: grid; gap: 14px; justify-items: start; }
+.form > section { width: 100%; }
+.pre { white-space: pre-wrap; overflow-wrap: anywhere; font: 400 var(--fs-14)/1.5 var(--font); margin: 0; padding: 14px; color: var(--ink-2); }

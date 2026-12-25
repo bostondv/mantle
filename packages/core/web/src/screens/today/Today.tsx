@@ -206,7 +206,7 @@ function FirstRunTip({ onDismiss }: { onDismiss: () => void }) {
         <Button size="sm" icon="check" onClick={() => openSheet('add-chore')}>
           Add a chore
         </Button>
-        <Button size="sm" icon="user-plus" href="/settings">
+        <Button size="sm" icon="user-plus" href="/settings/people">
           Invite someone
         </Button>
       </div>

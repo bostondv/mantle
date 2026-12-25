@@ -26,10 +26,16 @@ export function routerPatterns(): string[] {
 /** apps/cloud/web/extensions.ts when the hosted entry is the one under test, else null (the public repo has none). */
 const cloudExtensions = (): string | null => (layout.isCloud ? fs.readFileSync(layout.rootPath('apps/cloud/web/extensions.ts'), 'utf8') : null);
 
-/** The pages the cloud entry adds to the core router (apps/cloud/web/extensions.ts), and /welcome, which the cloud's sign-up serves. */
+/**
+ * The pages the cloud entry adds to the core router (apps/cloud/web/extensions.ts): its `routes`, and /settings/<id> for each of its
+ * `settingsCards`. Also /welcome, which the cloud's sign-up serves.
+ */
 export function cloudPatterns(): string[] {
   const src = cloudExtensions();
-  return src === null ? [] : ['/welcome', ...[...src.matchAll(/pattern:\s*'([^']+)'/g)].map((m) => m[1]!)];
+  if (src === null) return [];
+  const cards = /settingsCards:\s*\[([\s\S]*?)\n\s*\],|settingsCards:\s*\[(.*)\]/.exec(src);
+  const ids = [...(cards?.[1] ?? cards?.[2] ?? '').matchAll(/\bid:\s*'([^']+)'/g)].map((m) => `/settings/${m[1]!}`);
+  return [...new Set(['/welcome', ...[...src.matchAll(/pattern:\s*'([^']+)'/g)].map((m) => m[1]!), ...ids])];
 }
 
 /** The sheets the cloud entry adds (apps/cloud/web/extensions.ts, its `sheets` object). */

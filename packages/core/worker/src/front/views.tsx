@@ -318,7 +318,7 @@ export const PairPage: FC<PairPageProps> = ({ from, pairing, next }) => {
             <li>
               <b>1</b>
               <span>
-                On your phone, open Mantle, then Settings, then <b>Add a device</b>
+                On your phone, open Mantle, go to Settings, then Devices, then <b>Pair a frame or tablet</b>
               </span>
             </li>
             <li>

@@ -1,4 +1,4 @@
-// Dialogs for the household members in Settings: add a person, edit one, archive one. Opened from Settings.tsx (not
+// Dialogs for the household members in Settings: add a person, edit one, archive one. Opened from pages/People.tsx (not
 // registered in sheets.ts). Each one calls its API and reports back through onSaved/onDone; errors stay in the sheet.
 import { useState } from 'preact/hooks';
 import type { CreateMemberRequest, GoogleCalendarsResponse, Member, PatchMemberRequest } from '@fd/shared';
@@ -194,7 +194,7 @@ function CalendarChoice({
 /**
  * Edits one member. Only changed fields are sent. Removing or changing an adult's email signs them out everywhere;
  * when that is you, the sheet says so first. A calendar is set here only for a kid by the primary member (through the
- * primary's connection). Your own calendar is set under You, and another adult's on their phone.
+ * primary's connection). Your own calendar is set under Sync, and another adult's on their phone.
  */
 export function EditMemberSheet({
   member,
@@ -303,7 +303,7 @@ export function EditMemberSheet({
         }
       />
       {isSelf ? (
-        <p class={styles.body}>Your calendar and your Google account are under You.</p>
+        <p class={styles.body}>Your calendar and your Google account are under Sync.</p>
       ) : kidCalendar ? (
         <CalendarChoice value={calendar} connected={connected} calendars={calendars} onValue={setCalendar} />
       ) : (

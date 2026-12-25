@@ -12,8 +12,10 @@ Object.assign(globalThis, {
 
 const ext = await import('../src/extensions.ts');
 const router = await import('../src/router.ts');
+const pages = await import('../src/screens/settings/pages.ts');
+const { CORE_SECTIONS } = await import('../src/screens/settings/sections.ts');
 
-const CORE = { routes: ['/', '/settings', '/lists/:id'], sheets: ['add-event'], settingsSections: ['you', 'household'] };
+const CORE = { routes: ['/', '/settings', '/lists/:id'], sheets: ['add-event'], settingsSections: ['profile', 'people'] };
 const load = () => Promise.resolve({ default: () => null });
 
 /** Registers, then puts the registry back to nothing for the next test. */
@@ -75,9 +77,10 @@ describe('startApp extension points', () => {
   it('refuses a Settings card whose id is malformed, taken by the core, or has no label or code', () => {
     assert.throws(() => start({ settingsCards: [{ id: 'Plan', label: 'Plan', load }] }), /must be lower-case words joined by -/);
     assert.throws(() => start({ settingsCards: [{ id: 'plan billing', label: 'Plan', load }] }), /must be lower-case words joined by -/);
-    assert.throws(() => start({ settingsCards: [{ id: 'household', label: 'Household', load }] }), /section "household" is already taken/);
+    assert.throws(() => start({ settingsCards: [{ id: 'people', label: 'People', load }] }), /section "people" is already taken/);
     assert.throws(() => start({ settingsCards: [{ id: 'plan', label: '  ', load }] }), /needs a label/);
     assert.throws(() => start({ settingsCards: [{ id: 'plan', label: 'Plan', load: undefined as unknown as typeof load }] }), /needs a load function/);
+    assert.throws(() => start({ settingsCards: [{ id: 'plan', label: 'Plan', load, summary: 'Plus' as unknown as typeof load }] }), /summary needs a load function/);
     reset();
   });
 
@@ -101,9 +104,46 @@ describe('startApp extension points', () => {
     assert.equal(router.match('/settings/plan').route, null);
   });
 
+  it('a Settings card has a page of its own at /settings/<id>, unless the product has a route there', () => {
+    const settings = router.match('/settings').route?.load;
+    start({ settingsCards: [{ id: 'plan', label: 'Plan and billing', load }] });
+    assert.equal(router.match('/settings/plan').route?.load, settings, 'the Settings screen, which shows the page');
+    start({ routes: [{ pattern: '/settings/plan', load }], settingsCards: [{ id: 'plan', label: 'Plan and billing', load }] });
+    assert.equal(router.match('/settings/plan').route?.load, load);
+    reset();
+  });
+
   it('an unknown address matches nothing', () => {
     reset();
     assert.equal(router.match('/nowhere').route, null);
+  });
+});
+
+describe('Settings pages', () => {
+  it('every page is a core route on the one Settings screen, under a section no product card may take', () => {
+    const settings = router.match('/settings').route?.load;
+    for (const p of pages.PAGES) {
+      assert.equal(router.match(p.path).route?.load, settings, p.path);
+      assert.ok(CORE_SECTIONS.includes(p.path.split('/')[2]!), p.path);
+      if (p.parent) assert.ok(pages.pageAt(p.parent), `${p.path} has a parent page`);
+    }
+  });
+
+  it('search finds a setting by its own name or its page, every word of the query, in any case', () => {
+    const paths = (q: string, google = true) => [...new Set(pages.findSettings(q, google).map((h) => h.path))];
+    assert.deepEqual(paths('time zone'), ['/settings/family']);
+    assert.deepEqual(paths('PANTRY'), ['/settings/meals/pantry']);
+    assert.deepEqual(paths('disconnect google'), ['/settings/sync/google']);
+    assert.ok(paths('calendar').includes('/settings/sync') && paths('calendar').includes('/settings/meals'));
+    assert.deepEqual(paths('  '), []);
+    assert.deepEqual(paths('zebra'), []);
+  });
+
+  it('search leaves out Google where the server has none, and finds a product page by its keywords', () => {
+    assert.ok(!pages.findSettings('google account', false).length);
+    start({ settingsCards: [{ id: 'plan', label: 'Plan and billing', load, keywords: ['Invoices'] }] });
+    assert.deepEqual(pages.findSettings('invoices', true), [{ label: 'Invoices', page: 'Plan and billing', path: '/settings/plan' }]);
+    reset();
   });
 });
 

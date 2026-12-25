@@ -298,7 +298,7 @@ export function selectToday(i: NowInput): NowOutput {
     nowCard = {
       kind: 'setup', label: 'Today', ...headline(`Welcome, ${i.name ?? 'everyone'}`, { subtitle: 'Connect Google Calendar to see the family’s day here.' }),
       lines: [
-        { tone: 'family', icon: '📅', text: 'Connect Google Calendar in Settings', href: '/settings' },
+        { tone: 'family', icon: '📅', text: 'Connect Google Calendar in Settings', href: '/settings/sync' },
         { tone: 'family', icon: '＋', text: 'Add your first recipe or meal', href: '/meals' },
       ],
     };

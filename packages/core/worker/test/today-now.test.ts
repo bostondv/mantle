@@ -259,7 +259,7 @@ describe('Now: quiet states', () => {
   it('is setup tips for a household with no calendar connected and nothing to show', () => {
     const r = run([9, 0], { connected: false });
     expect(r.now).toMatchObject({ kind: 'setup', title: 'Welcome, Morgan', subtitle: 'Connect Google Calendar to see the family’s day here.' });
-    expect(r.now.lines.map((l) => l.href)).toEqual(['/settings', '/meals']);
+    expect(r.now.lines.map((l) => l.href)).toEqual(['/settings/sync', '/meals']);
     expect(run([9, 0], { connected: false, events: [ev('Gym', [10, 0], [11, 0])] }).now.kind).toBe('quiet');
   });
 });
