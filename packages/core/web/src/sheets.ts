@@ -66,6 +66,9 @@ export function preloadSheets() {
   for (const name of allSheetNames()) preloadSheet(name);
 }
 
+/** preloadSheets for the pointer down on +: after the Add menu has opened, so evaluating the chunks does not delay it on a slow device. */
+export const preloadSheetsSoon = () => void setTimeout(preloadSheets, 200);
+
 // Idle preload: a few seconds after load, one chunk at a time, only when the browser has nothing better to do and the connection isn't saving data.
 if (typeof window !== 'undefined') {
   const conn = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection;

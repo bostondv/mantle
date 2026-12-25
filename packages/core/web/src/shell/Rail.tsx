@@ -1,6 +1,6 @@
 import { Icon, Monogram } from '@fd/ui';
 import { current } from '../router.ts';
-import { preloadSheets } from '../sheets.ts';
+import { preloadSheetsSoon } from '../sheets.ts';
 import { openAddMenu } from './addMenuState.ts';
 import { NAV } from './nav.ts';
 import styles from './shell.module.css';
@@ -20,7 +20,7 @@ export function Rail() {
         </a>
       ))}
       <div class={styles.spacer} />
-      <button type="button" class={styles.addBtn} aria-label="Add" aria-haspopup="dialog" onPointerDown={preloadSheets} onClick={openAddMenu}>
+      <button type="button" class={styles.addBtn} aria-label="Add" aria-haspopup="dialog" onPointerDown={preloadSheetsSoon} onClick={openAddMenu}>
         <Icon name="plus" />
         <span>Add</span>
       </button>

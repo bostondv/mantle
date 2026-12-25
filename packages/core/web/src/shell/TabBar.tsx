@@ -1,6 +1,6 @@
 import { Icon } from '@fd/ui';
 import { current } from '../router.ts';
-import { preloadSheets } from '../sheets.ts';
+import { preloadSheetsSoon } from '../sheets.ts';
 import { openAddMenu } from './addMenuState.ts';
 import { TAB_FOR } from './nav.ts';
 import styles from './shell.module.css';
@@ -20,7 +20,7 @@ export function TabBar() {
     <nav class={styles.tabbar} aria-label="Main" data-tabbar>
       {tab('today', 'house', 'Today', '/', on)}
       {tab('calendar', 'calendar', 'Calendar', '/calendar', on)}
-      <button type="button" class={styles.tabAdd} aria-label="Add" aria-haspopup="dialog" onPointerDown={preloadSheets} onClick={openAddMenu}>
+      <button type="button" class={styles.tabAdd} aria-label="Add" aria-haspopup="dialog" onPointerDown={preloadSheetsSoon} onClick={openAddMenu}>
         <Icon name="plus" />
       </button>
       {tab('meals', 'utensils', 'Meals', '/meals', on)}
