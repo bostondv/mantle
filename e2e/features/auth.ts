@@ -1,4 +1,5 @@
 import type { Feature, Op, Target } from 'featuremap';
+import { layout } from '../../scripts/lib/layout.ts';
 
 const SRC_OAUTH = ['packages/core/worker/src/front/oauth.tsx', 'packages/core/worker/src/front/views.tsx', 'packages/core/worker/src/oauth/**', 'e2e/features/auth.ts', 'e2e/actions/auth.ts'];
 const SRC_APP = ['packages/core/web/src/screens/settings/PairApprove.tsx', 'packages/core/worker/src/auth/**', 'packages/core/worker/src/routes/auth.ts', 'packages/core/worker/src/routes/devices.ts', 'e2e/features/auth.ts', 'e2e/actions/auth.ts'];
@@ -118,12 +119,16 @@ export const auth: Feature[] = [
     owns: SRC_APP,
     reach: [...signedOut, { goto: '/signup' }],
     states: { default: { about: 'signed out: start a household with an email address' } },
-    checks: [
+    // only the hosted entry offers sign-up: the self-hosted app sends /signup to the sign-in page
+    checks: layout.isCloud ? [
       { visible: { role: 'heading', name: 'Start your household' } },
       { visible: { role: 'button', name: 'Email me a code', exact: true } },
       { notVisible: { role: 'link', name: 'Use another signed-in device', exact: true } },
+    ] : [
+      { url: '/signin' },
+      { notVisible: { role: 'heading', name: 'Start your household' } },
     ],
-    flows: [
+    flows: !layout.isCloud ? [] : [
       {
         name: 'Sign in and Sign up are a tap apart',
         layouts: phone,
