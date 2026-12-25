@@ -39,6 +39,7 @@ export interface OpenSheet {
 export const activeSheet = signal<OpenSheet | null>(null);
 
 export function openSheet(name: SheetName, props: Record<string, unknown> = {}) {
+  clearTimeout(soon);
   const open: OpenSheet = { name, props, Component: null };
   activeSheet.value = open;
   const load = loaderOf(name);
@@ -66,8 +67,15 @@ export function preloadSheets() {
   for (const name of allSheetNames()) preloadSheet(name);
 }
 
-/** preloadSheets for the pointer down on +: after the Add menu has opened, so evaluating the chunks does not delay it on a slow device. */
-export const preloadSheetsSoon = () => void setTimeout(preloadSheets, 200);
+let soon: ReturnType<typeof setTimeout> | undefined;
+/**
+ * preloadSheets for the pointer down on +, put off so evaluating the chunks delays neither the Add menu nor, on a slow device, the
+ * sheet picked from it: opening a sheet drops it (the tile picked fetches its own code, and the idle preload gets the rest).
+ */
+export function preloadSheetsSoon() {
+  clearTimeout(soon);
+  soon = setTimeout(preloadSheets, 600);
+}
 
 // Idle preload: a few seconds after load, one chunk at a time, only when the browser has nothing better to do and the connection isn't saving data.
 if (typeof window !== 'undefined') {
