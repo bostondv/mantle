@@ -35,6 +35,12 @@ const GoogleG = () => (
   </svg>
 );
 
+const AppleLogo = () => (
+  <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true">
+    <path d="M16.36 12.66c-.02-2.06 1.68-3.05 1.76-3.1-.96-1.4-2.46-1.6-2.99-1.62-1.27-.13-2.48.75-3.13.75-.64 0-1.64-.73-2.7-.71-1.39.02-2.67.81-3.39 2.05-1.45 2.51-.37 6.23 1.04 8.27.69 1 1.51 2.12 2.59 2.08 1.04-.04 1.43-.67 2.69-.67 1.25 0 1.61.67 2.7.65 1.12-.02 1.83-1.01 2.51-2.01.79-1.15 1.12-2.27 1.14-2.33-.02-.01-2.2-.84-2.22-3.36zM14.3 6.6c.57-.7.96-1.66.85-2.62-.83.03-1.83.55-2.42 1.25-.53.61-.99 1.6-.87 2.54.92.07 1.87-.47 2.44-1.17z" />
+  </svg>
+);
+
 /** The sentences that explain a refused step. Keys are the error codes the routes redirect with. */
 export const ERRORS: Record<string, string> = {
   not_allowed: 'That address is not in a family on Mantle. Ask a family member to invite you.',
@@ -43,6 +49,7 @@ export const ERRORS: Record<string, string> = {
   invite_gone: 'That invitation has ended or was already used. Ask for a new one.',
   plan_limit: 'This family has no room for another member on its plan. Ask the primary member to look at the plan.',
   google: 'Google sign-in did not work. Try again.',
+  apple: 'Apple sign-in did not work. Try again.',
   email: 'Enter a valid email address.',
   rate_limited: 'Too many tries. Wait a few minutes and try again.',
   wrong_code: 'That code is not right. Check the email and try again.',
@@ -54,6 +61,8 @@ export const ERRORS: Record<string, string> = {
 export interface SignInProps {
   devMembers: { id: string; name: string }[] | null;
   google: boolean;
+  /** Sign in with Apple (web Services ID) is configured. */
+  apple?: boolean;
   /** Email sign-in is on (MAILER set). */
   email: boolean;
   signUpOpen: boolean;
@@ -101,7 +110,7 @@ const SignInTabs: FC<{ mode: 'signin' | 'signup'; next: string }> = ({ mode, nex
   );
 };
 
-const SignInMethods: FC<SignInProps> = ({ devMembers, google, email, error, next = '/', email_value, signUpOpen, privateSite = true, mode }) => (
+const SignInMethods: FC<SignInProps> = ({ devMembers, google, apple = false, email, error, next = '/', email_value, signUpOpen, privateSite = true, mode }) => (
   <>
     {devMembers && mode !== 'signup' && (
       <section class="stack" aria-label="Local development sign-in">
@@ -113,6 +122,14 @@ const SignInMethods: FC<SignInProps> = ({ devMembers, google, email, error, next
         <p class="note">Local development only.</p>
       </section>
     )}
+    {apple && (
+      <div class="stack">
+        <a class="btn" href={`/api/auth/apple/start?next=${encodeURIComponent(next)}`}>
+          <AppleLogo />
+          Continue with Apple
+        </a>
+      </div>
+    )}
     {google && (
       <div class="stack">
         <a class="btn" href={`/api/auth/google/start?next=${encodeURIComponent(next)}`}>
@@ -121,9 +138,9 @@ const SignInMethods: FC<SignInProps> = ({ devMembers, google, email, error, next
         </a>
       </div>
     )}
-    {google && email && <div class="or">or use your email</div>}
+    {(google || apple) && email && <div class="or">or use your email</div>}
     {email && <EmailForm next={next} value={email_value} from={mode} />}
-    {!email && !google && <p class="note">Sign-in is not set up on this site yet.</p>}
+    {!email && !google && !apple && <p class="note">Sign-in is not set up on this site yet.</p>}
     {mode !== 'signup' && (
       <div class="stack foot">
         <a class="btn alt" href={`/signin/device${next === '/' ? '' : `?next=${encodeURIComponent(next)}`}`}>
@@ -255,10 +272,11 @@ export interface JoinPageProps {
   /** The name the invitation creates a member with (a new adult); null when it claims an existing member. */
   newName: string | null;
   google: boolean;
+  apple?: boolean;
   email: boolean;
 }
 
-export const JoinPage: FC<JoinPageProps> = ({ familyName, inviterName, newName, google, email }) => (
+export const JoinPage: FC<JoinPageProps> = ({ familyName, inviterName, newName, google, apple = false, email }) => (
   <Layout title="Join the family">
     <Wordmark />
     <h1>Join {familyName}</h1>
@@ -266,6 +284,14 @@ export const JoinPage: FC<JoinPageProps> = ({ familyName, inviterName, newName, 
       <b>{inviterName}</b> invited you to <b>{familyName}</b>
       {newName ? ` as ${newName}` : ''}. The invitation works once and ends in 7 days.
     </div>
+    {apple && (
+      <div class="stack">
+        <a class="btn" href="/api/auth/apple/start?next=%2F">
+          <AppleLogo />
+          Continue with Apple
+        </a>
+      </div>
+    )}
     {google && (
       <div class="stack">
         <a class="btn" href="/api/auth/google/start?next=%2F">
@@ -274,7 +300,7 @@ export const JoinPage: FC<JoinPageProps> = ({ familyName, inviterName, newName, 
         </a>
       </div>
     )}
-    {google && email && <div class="or">or use your email</div>}
+    {(google || apple) && email && <div class="or">or use your email</div>}
     {email && <EmailForm next="/" />}
     <p class="note">Use the address you want on your account. It must be the one you sign in with.</p>
   </Layout>

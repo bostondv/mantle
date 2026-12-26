@@ -77,6 +77,8 @@ export function appConfig({ appDir, configPath, stateDir = '.wrangler/state' }: 
       port: Number(process.env.PORT) || 5173,
       strictPort: false,
       host: process.env.HOST || 'localhost',
+      // Allow Capacitor iOS (capacitor://localhost) and Android (https://localhost) WebViews in local dev.
+      cors: { origin: [/^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/, 'capacitor://localhost'] },
     },
     preview: { port: Number(process.env.PORT) || 5173 },
     define: { __ICON_SPRITE__: JSON.stringify(`/icons.svg?v=${spriteVersion}`) },

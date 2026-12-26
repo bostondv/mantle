@@ -6,18 +6,26 @@
 import { zValidator } from '@hono/zod-validator';
 import { Hono, type Context, type MiddlewareHandler } from 'hono';
 import { bodyLimit } from 'hono/body-limit';
-import { getCookie } from 'hono/cookie';
+import { deleteCookie, getCookie, setCookie } from 'hono/cookie';
 import { renderSVG } from 'uqr';
 import { z } from 'zod';
 import type { PairPollResponse, PairStartResponse } from '@fd/shared';
+import {
+  appleAuthorizeUrl,
+  appleExpectedAudiences,
+  appleNativeConfigured,
+  appleWebConfigured,
+  exchangeAppleCode,
+  verifyAppleIdToken,
+} from '../auth/apple.ts';
 import { AUTH_CSS, AUTH_JS } from '../auth/assets.ts';
-import { sessionCookieName } from '../auth/cookie.ts';
+import { cookieSecure, sessionCookieName } from '../auth/cookie.ts';
 import { safeNext, signinPath, withNext } from '../auth/next.ts';
 import { PAIR_TTL, startPairing, type PairStart } from '../auth/pairing.ts';
 import { clientIp, setSessionCookie } from '../auth/session.ts';
 import { browserHash, emailLinkHash, inviteTokenHash, isToken, linkTokenHash, pairSecretHash, SIX_DIGITS } from '../auth/tokens.ts';
-import { parseCredential } from '../household/id.ts';
-import { pkceChallenge, randomToken, signValue, verifySigned } from '../lib/crypto.ts';
+import { parseCredential, scopedCredential } from '../household/id.ts';
+import { pkceChallenge, randomToken, safeEqual, signValue, verifySigned } from '../lib/crypto.ts';
 import { burstLimit } from '../lib/ratelimit.ts';
 import { identityFor } from '../providers/identity.ts';
 import { oauthConfigured } from '../google/oauth.ts';
@@ -31,9 +39,66 @@ const NOT_FOUND = { error: 'not_found' } as const;
 /** The answer to a code request: the same whether a code went out, a limit held it back, or the address is unknown. */
 const EMAIL_SENT = { ok: true, expires_in: EMAIL_TTL_MS / 1000, resend_in: RESEND_MS / 1000 } as const;
 const FORM_LIMIT = 4096;
+const APPLE_CALLBACK_LIMIT = 16 * 1024;
+const APPLE_CALLBACK_PATH = '/api/auth/apple/callback';
+const APPLE_NATIVE_PATH = '/api/auth/apple/native';
+const APPLE_OAUTH_COOKIE = 'apple_oauth';
+const MOBILE_COMPLETE_PATH = '/auth/mobile/complete';
+
+/** Destination after sign-in: `?mobile=1` always routes through the one-time mobile code handoff. */
+const nextFor = (c: Context<FrontEnv>): string => (c.req.query('mobile') === '1' ? MOBILE_COMPLETE_PATH : safeNext(c.req.query('next')));
+
+/** Trusted Capacitor WebView origins allowed on /api/auth/apple/native (http://localhost only when ENV=local). */
+function isTrustedNativeOrigin(origin: string, env: string): boolean {
+  if (origin === 'capacitor://localhost' || origin === 'https://localhost') return true;
+  if (env === 'local' && (origin === 'http://localhost' || origin.startsWith('http://localhost:'))) return true;
+  return false;
+}
+
+/**
+ * Apple's response_mode=form_post submits cross-site from https://appleid.apple.com, so browsers only send the state
+ * cookie back when it carries SameSite=None; Secure. Over plain http://localhost (ENV=local), Secure cookies are
+ * rejected, so local dev falls back to Lax.
+ */
+const appleCookieName = (c: Context<FrontEnv>) => (cookieSecure(c.req.url, c.env) ? `__Host-${APPLE_OAUTH_COOKIE}` : APPLE_OAUTH_COOKIE);
+function setAppleFlowCookie(c: Context<FrontEnv>, value: string): void {
+  const secure = cookieSecure(c.req.url, c.env);
+  setCookie(c, appleCookieName(c), value, { httpOnly: true, secure, sameSite: secure ? 'None' : 'Lax', path: '/', maxAge: 600 });
+}
+function readAndClearAppleFlowCookie(c: Context<FrontEnv>): string | undefined {
+  const name = appleCookieName(c);
+  const value = getCookie(c, name);
+  deleteCookie(c, name, { path: '/', secure: cookieSecure(c.req.url, c.env) });
+  return value;
+}
 
 /** The request rule of the JSON endpoints, as the household's apiGuard states it: same origin, and a JSON body. */
 const jsonRequest: MiddlewareHandler<FrontEnv> = async (c, next) => {
+  const path = new URL(c.req.url).pathname;
+  // Apple posts form-encoded data cross-site to /api/auth/apple/callback; it is verified via signed state cookie + RS256 ID token.
+  if (path === APPLE_CALLBACK_PATH) return next();
+  if (path === APPLE_NATIVE_PATH) {
+    const origin = c.req.header('origin');
+    const reqOrigin = new URL(c.req.url).origin;
+    if (origin && isTrustedNativeOrigin(origin, c.env.ENV)) {
+      if (!c.res.headers.get('access-control-allow-origin')) {
+        c.header('access-control-allow-origin', origin);
+        c.header('vary', 'Origin');
+      }
+      if (c.req.method === 'OPTIONS') {
+        c.header('access-control-allow-methods', 'POST, OPTIONS');
+        c.header('access-control-allow-headers', 'Authorization, Content-Type');
+        c.header('access-control-max-age', '86400');
+        return c.body(null, 204);
+      }
+    }
+    if (c.req.method !== 'GET' && c.req.method !== 'HEAD') {
+      // Native iOS clients may omit Origin, or Capacitor WebView sends capacitor://localhost / https://localhost.
+      if (origin && origin !== reqOrigin && !isTrustedNativeOrigin(origin, c.env.ENV)) return c.json({ error: 'bad_origin' }, 403);
+      if (!(c.req.header('content-type') ?? '').toLowerCase().startsWith('application/json')) return c.json({ error: 'bad_content_type' }, 415);
+    }
+    return next();
+  }
   if (c.req.method !== 'GET' && c.req.method !== 'HEAD') {
     if (c.req.header('origin') !== new URL(c.req.url).origin) return c.json({ error: 'bad_origin' }, 403);
     if (!(c.req.header('content-type') ?? '').toLowerCase().startsWith('application/json')) return c.json({ error: 'bad_content_type' }, 415);
@@ -132,6 +197,11 @@ const emailStartBody = z.object({ email: z.string().max(254), next: z.string().m
 const emailVerifyBody = z.object({ code: z.string().max(12) });
 const pairStartBody = z.object({ from: z.enum(['pair', 'signin']).default('pair') });
 const devSignInBody = z.object({ member_id: z.string().min(1).max(40), next: z.string().max(2048).optional() });
+const appleNativeBody = z.object({
+  identity_token: z.string().min(1).max(8192),
+  nonce: z.string().min(1).max(512).optional(),
+  device_name: z.string().min(1).max(120).optional(),
+});
 
 /**
  * The household the local "Sign in as" buttons sign into: the front's devHousehold, and only where the identity provider allows
@@ -155,7 +225,7 @@ export function authFrontRoutes(): Hono<FrontEnv> {
   /** /signin, and /signup where a stranger may start a household. The methods are the same: the verified address decides. */
   const signInPage = async (c: Context<FrontEnv>, mode: 'signin' | 'signup'): Promise<Response> => {
     c.header('cache-control', 'no-store');
-    const next = safeNext(c.req.query('next'));
+    const next = nextFor(c);
     if (await signedInSession(c)) return c.redirect(next, 302);
     const f = c.var.front;
     const identity = identityFor(c.env);
@@ -166,6 +236,7 @@ export function authFrontRoutes(): Hono<FrontEnv> {
       <SignInPage
         devMembers={devMembers}
         google={identity.id === 'google' && oauthConfigured(c.env)}
+        apple={appleWebConfigured(c.env)}
         email={emailSignInOn(c.env)}
         signUpOpen={f.options.signUpOpen === true}
         privateSite={f.fixed !== null}
@@ -217,6 +288,7 @@ export function authFrontRoutes(): Hono<FrontEnv> {
         inviterName={invite.inviter_name}
         newName={invite.new_member ? invite.name : null}
         google={identity.id === 'google' && oauthConfigured(c.env)}
+        apple={appleWebConfigured(c.env)}
         email={emailSignInOn(c.env)}
       />,
     );
@@ -318,7 +390,7 @@ export function authFrontRoutes(): Hono<FrontEnv> {
     const state = randomToken(16);
     const nonce = randomToken(16);
     const verifier = randomToken(32);
-    const next = safeNext(c.req.query('next'));
+    const next = nextFor(c);
     const redirectUri = `${new URL(c.req.url).origin}/api/auth/google/callback`;
     const url = identity.authorizeUrl({ state, nonce, codeChallenge: await pkceChallenge(verifier), redirectUri });
     if (!url) return c.json(NOT_FOUND, 404);
@@ -351,6 +423,113 @@ export function authFrontRoutes(): Hono<FrontEnv> {
       return fail('google');
     }
     return formOutcome(c, await completeSignIn(c, email, next), next, 302);
+  });
+
+  // ---- Apple -----------------------------------------------------------------------------------------
+
+  app.get('/api/auth/apple/start', async (c) => {
+    if (!appleWebConfigured(c.env)) return c.json(NOT_FOUND, 404);
+    const next = nextFor(c);
+    if (!(await burstLimit(c.env, c.var.front.lobby, 'login', clientIp(c)))) {
+      return c.redirect(signinPath(next, 'rate_limited'), 302);
+    }
+    const state = randomToken(16);
+    const nonce = randomToken(16);
+    const mobile = c.req.query('mobile') === '1';
+    const redirectUri = `${new URL(c.req.url).origin}${APPLE_CALLBACK_PATH}`;
+    const url = appleAuthorizeUrl({ clientId: c.env.APPLE_CLIENT_ID!, redirectUri, state, nonce });
+    // state, nonce, mobile flag and next travel in a signed SameSite=None; Secure cookie so Apple's cross-site form_post includes it.
+    setAppleFlowCookie(c, await signValue(`${state}:${nonce}:${mobile ? '1' : '0'}:${encodeURIComponent(next)}`, c.env.SESSION_KEY));
+    return c.redirect(url, 302);
+  });
+
+  // Apple posts form-encoded data cross-site (response_mode=form_post). Note that the separate INVITE cookie is SameSite=Lax,
+  // so invite acceptance flows rely on email/Google or a follow-up sign-in; here we verify state via the SameSite=None cookie.
+  app.post(APPLE_CALLBACK_PATH, async (c) => {
+    if (!appleWebConfigured(c.env)) return c.json(NOT_FOUND, 404);
+    const stored = readAndClearAppleFlowCookie(c);
+    const plain = stored ? await verifySigned(stored, c.env.SESSION_KEY) : null;
+    const [state, nonce, mobileFlag, nextPart = ''] = plain?.split(':') ?? [];
+    let next = mobileFlag === '1' ? '/auth/mobile/complete' : '/';
+    try {
+      next = safeNext(decodeURIComponent(nextPart));
+    } catch {
+      next = mobileFlag === '1' ? '/auth/mobile/complete' : '/';
+    }
+    const fail = (reason: string) => c.redirect(signinPath(next, reason), 302);
+    if (Number(c.req.header('content-length') ?? 0) > APPLE_CALLBACK_LIMIT) return fail('apple');
+    let rawBody: Record<string, unknown>;
+    try {
+      rawBody = await c.req.parseBody();
+    } catch {
+      return fail('apple');
+    }
+    const postedState = typeof rawBody.state === 'string' ? rawBody.state : '';
+    const postedCode = typeof rawBody.code === 'string' ? rawBody.code : '';
+    const postedIdToken = typeof rawBody.id_token === 'string' ? rawBody.id_token : '';
+    if (!state || !nonce || !postedState || !safeEqual(postedState, state)) return fail('apple');
+    if (typeof rawBody.error === 'string' && rawBody.error) return fail('apple');
+    if (!postedCode && !postedIdToken) return fail('apple');
+    if (!(await burstLimit(c.env, c.var.front.lobby, 'login', clientIp(c)))) return fail('rate_limited');
+    let idToken = postedIdToken;
+    if (postedCode) {
+      try {
+        const exchanged = await exchangeAppleCode(c.env, {
+          code: postedCode,
+          redirectUri: `${new URL(c.req.url).origin}${APPLE_CALLBACK_PATH}`,
+        });
+        if (exchanged.id_token) idToken = exchanged.id_token;
+      } catch {
+        return fail('apple');
+      }
+    }
+    if (!idToken) return fail('apple');
+    let email: string;
+    try {
+      ({ email } = await verifyAppleIdToken(idToken, {
+        expectedAudiences: [c.env.APPLE_CLIENT_ID!],
+        expectedNonce: nonce,
+      }));
+    } catch {
+      return fail('apple');
+    }
+    return formOutcome(c, await completeSignIn(c, email, next), next, 302);
+  });
+
+  // Native iOS Sign in with Apple (ASAuthorizationAppleIDProvider). Returns a scoped Bearer phone session credential.
+  app.post(APPLE_NATIVE_PATH, zValidator('json', appleNativeBody), async (c) => {
+    c.header('cache-control', 'no-store');
+    const isLocal = c.env.ENV === 'local';
+    if (!appleNativeConfigured(c.env) && !isLocal) return c.json(NOT_FOUND, 404);
+    if (!(await burstLimit(c.env, c.var.front.lobby, 'login', clientIp(c)))) return c.json({ error: 'rate_limited' }, 429);
+    const body = c.req.valid('json');
+    let email: string;
+    if (isLocal && body.identity_token.startsWith('mock:')) {
+      // ENV=local dev helper only; fails closed in production and staging.
+      email = body.identity_token.slice(5).trim().toLowerCase();
+      if (!email) return c.json({ error: 'invalid_token' }, 401);
+    } else {
+      if (!appleNativeConfigured(c.env)) return c.json(NOT_FOUND, 404);
+      try {
+        ({ email } = await verifyAppleIdToken(body.identity_token, {
+          expectedAudiences: appleExpectedAudiences(c.env),
+          expectedNonce: body.nonce,
+        }));
+      } catch {
+        return c.json({ error: 'invalid_token' }, 401);
+      }
+    }
+    const placed = await c.var.front.directory.lookup(email);
+    if (!placed) return c.json({ error: 'not_allowed' }, 403);
+    const sessionToken = await c.var.front.household(placed.household_id).createSession({
+      kind: 'phone',
+      member_id: placed.member_id,
+      device_name: body.device_name ?? null,
+      user_agent: c.req.header('user-agent') ?? null,
+    });
+    if (!sessionToken) return c.json({ error: 'not_allowed' }, 403);
+    const token = await scopedCredential(placed.household_id, sessionToken, c.env.SESSION_KEY);
+    return c.json({ token, household_id: placed.household_id, member_id: placed.member_id });
   });
 
   // ---- JSON endpoints --------------------------------------------------------------------------------

@@ -2,6 +2,7 @@ import type { MiddlewareHandler } from 'hono';
 import { bodyLimit } from 'hono/body-limit';
 import { csrf } from 'hono/csrf';
 import { secureHeaders } from 'hono/secure-headers';
+import { bearerOf, shouldAllowBearerOrigin } from './auth/bearer.ts';
 import type { AppEnv, Env } from './env.ts';
 
 const strictCsp = {
@@ -63,20 +64,27 @@ export const headers: MiddlewareHandler<{ Bindings: Pick<Env, 'ENV'>; Variables:
 /** Multipart uploads are the only non-JSON bodies. */
 const UPLOAD_PATH = /^\/api\/(photos\/albums\/[^/]+\/upload|import\/(?:photo|file)|recipes\/photo|drawings)$/;
 
-/** hono's csrf(): Origin must equal this origin for form-type posts. Registered before apiGuard. */
-export const csrfCheck: MiddlewareHandler<AppEnv> = (c, next) =>
-  csrf({ origin: (o) => o === new URL(c.req.url).origin })(c, next);
+/** hono's csrf(): Origin must equal this origin for form-type posts. Trusted native Bearer requests bypass it. Registered before apiGuard. */
+export const csrfCheck: MiddlewareHandler<AppEnv> = (c, next) => {
+  const url = new URL(c.req.url);
+  const origin = c.req.header('origin');
+  if (shouldAllowBearerOrigin(origin, bearerOf(c.req.raw) !== undefined, c.env)) return next();
+  return csrf({ origin: (o) => o === url.origin })(c, next);
+};
 
 /**
- * Our stricter rule for /api: every non-GET request must carry an Origin equal to this origin and a JSON content
- * type (multipart only on the upload paths), within the body limit (1 MB, 15 MB for uploads).
+ * Our stricter rule for /api: every non-GET request must carry an Origin equal to this origin (or a valid Bearer header from
+ * a trusted Capacitor origin / no Origin for native share extensions) and a JSON content type (multipart only on the upload
+ * paths), within the body limit (1 MB, 15 MB for uploads).
  */
 export const apiGuard: MiddlewareHandler<AppEnv> = async (c, next) => {
   const m = c.req.method;
   c.header('cache-control', 'private, no-store');
   if (m === 'GET' || m === 'HEAD' || m === 'OPTIONS') return next();
   const url = new URL(c.req.url);
-  if (c.req.header('origin') !== url.origin) return c.json({ error: 'bad_origin' }, 403);
+  const origin = c.req.header('origin');
+  const hasBearer = bearerOf(c.req.raw) !== undefined;
+  if (origin !== url.origin && !shouldAllowBearerOrigin(origin, hasBearer, c.env)) return c.json({ error: 'bad_origin' }, 403);
   const ct = (c.req.header('content-type') ?? '').toLowerCase();
   const upload = UPLOAD_PATH.test(url.pathname);
   if (!(ct.startsWith('application/json') || (upload && ct.startsWith('multipart/form-data')))) return c.json({ error: 'json_required' }, 415);

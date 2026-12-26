@@ -4,7 +4,7 @@ import { migrate, MigrationError } from '../household/migrate.ts';
 import { safeEqual } from '../lib/crypto.ts';
 import { LOBBY_MIGRATIONS } from './schema.ts';
 import type {
-  EmailPending, EmailStart, EmailVerify, InviteRow, LobbyRpc, MailRow, NewInvite, NewPairing, OauthClient, OauthCode, OauthCodeTake, PairingRow, Placement,
+  EmailPending, EmailStart, EmailVerify, InviteRow, LobbyRpc, MailRow, MobileAuthCode, NewInvite, NewPairing, OauthClient, OauthCode, OauthCodeTake, PairingRow, Placement,
 } from './rpc.ts';
 
 /** Pending pairings at once, across every IP: the per-IP limit is the front's; this is the ceiling for the whole lobby. */
@@ -270,6 +270,21 @@ export class LobbyDO extends DurableObject<HostEnv> implements LobbyRpc {
     return this.one('SELECT code_hash FROM oauth_codes WHERE code_hash = ? AND replayed_at IS NOT NULL', codeHash) !== null;
   }
 
+  // ---- mobile sign-in exchange codes --------------------------------------------------------------------
+
+  async mobileCodeCreate(codeHash: string, entry: MobileAuthCode): Promise<void> {
+    this.ctx.storage.kv.put(`mobile_code:${codeHash}`, entry);
+  }
+
+  async mobileCodeConsume(codeHash: string, now: number): Promise<MobileAuthCode | null> {
+    const key = `mobile_code:${codeHash}`;
+    const entry = this.ctx.storage.kv.get<MobileAuthCode>(key);
+    if (!entry) return null;
+    this.ctx.storage.kv.delete(key);
+    if (entry.expires_at <= now) return null;
+    return entry;
+  }
+
   // ---- counters, mail, purge ------------------------------------------------------------------------------
 
   async tombstone(householdId: string, now: number): Promise<void> {
@@ -312,6 +327,9 @@ export class LobbyDO extends DurableObject<HostEnv> implements LobbyRpc {
     this.sql('DELETE FROM oauth_codes WHERE expires_at < ?', past);
     this.sql('DELETE FROM oauth_clients WHERE last_used_at IS NULL AND created_at < ?', now - UNUSED_CLIENT_KEPT);
     this.sql('DELETE FROM oauth_clients WHERE last_used_at < ?', now - IDLE_CLIENT_KEPT);
+    for (const [key, entry] of this.ctx.storage.kv.list<MobileAuthCode>({ prefix: 'mobile_code:' })) {
+      if (!entry || entry.expires_at < now) this.ctx.storage.kv.delete(key);
+    }
   }
 
   private hitNow(key: string, limit: number, windowMs: number, now: number): boolean {

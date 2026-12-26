@@ -1,7 +1,7 @@
 import type { Check, Feature, Op, Target } from 'featuremap';
 import { pairAsFrame } from './auth.ts';
 
-const SRC = ['packages/core/web/src/screens/settings/**', 'packages/core/worker/src/routes/household.ts', 'packages/core/worker/src/routes/google.ts', 'packages/core/worker/src/routes/me-sync.ts', 'packages/core/worker/src/routes/devices.ts', 'packages/core/worker/src/routes/geocode.ts', 'packages/core/worker/src/household.ts', 'packages/core/worker/src/routes/mcp-tokens.ts', 'packages/core/worker/src/mcp/**', 'e2e/features/settings.ts', 'e2e/actions/settings.ts'];
+const SRC = ['packages/core/web/src/screens/settings/**', 'packages/core/worker/src/routes/household.ts', 'packages/core/worker/src/routes/google.ts', 'packages/core/worker/src/routes/me-sync.ts', 'packages/core/worker/src/routes/devices.ts', 'packages/core/worker/src/routes/geocode.ts', 'packages/core/worker/src/routes/push.ts', 'packages/core/worker/src/push/**', 'packages/core/worker/src/household.ts', 'packages/core/worker/src/routes/mcp-tokens.ts', 'packages/core/worker/src/mcp/**', 'e2e/features/settings.ts', 'e2e/actions/settings.ts'];
 const wide = ['tablet'];
 const phone = ['phone'];
 const dialog = (name: string): Target => ({ role: 'dialog', name, exact: true });
@@ -39,7 +39,7 @@ export const settings: Feature[] = [
       { visible: heading('You') },
       { visible: heading('Family') },
       { visible: heading('Household account') },
-      ...['Profile', 'Sync', 'Connected apps', 'People', 'Family details', 'Meals and groceries', 'Devices', 'Data'].map((name): Check => ({ visible: link(name, { in: index }) })),
+      ...['Profile', 'Sync', 'Connected apps', 'Notifications', 'People', 'Family details', 'Meals and groceries', 'Devices', 'Data'].map((name): Check => ({ visible: link(name, { in: index }) })),
       { visible: { text: '4 members' } },
       { visible: { role: 'searchbox', name: 'Search settings' } },
       { visible: heading('Profile'), layouts: wide },
@@ -415,6 +415,27 @@ export const settings: Feature[] = [
           { visible: button('Make an import token') },
         ],
       },
+    ],
+  },
+  {
+    id: 'settings.notifications',
+    title: 'Notifications',
+    description: 'Per-member push notification preferences for mobile devices: a master switch, toggles for Calendar (leave soon), Chores (evening reminder), Meal prep and Shared lists, and the count of registered devices (with an enable action inside the native app).',
+    routes: ['/settings/notifications'],
+    owns: SRC,
+    reach: [{ goto: '/settings/notifications' }],
+    states: { default: {} },
+    checks: [
+      { visible: heading('Notifications') },
+      { visible: heading('Push notifications') },
+      { visible: heading('Alerts') },
+      { visible: { role: 'switch', name: 'Allow notifications' } },
+      { visible: { role: 'switch', name: 'Calendar' } },
+      { visible: { role: 'switch', name: 'Chores' } },
+      { visible: { role: 'switch', name: 'Meal prep' } },
+      { visible: { role: 'switch', name: 'Shared lists' } },
+      { visible: heading('Devices') },
+      marked('Notifications'),
     ],
   },
   {

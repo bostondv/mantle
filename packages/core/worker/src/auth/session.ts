@@ -1,4 +1,4 @@
-import { eq, lt } from 'drizzle-orm';
+import { eq, inArray, lt } from 'drizzle-orm';
 import type { Context } from 'hono';
 import { deleteCookie, getCookie, setCookie } from 'hono/cookie';
 import type { SessionKind } from '@fd/shared';
@@ -6,6 +6,7 @@ import { schema, type Db } from '../db/index.ts';
 import type { AppEnv } from '../env.ts';
 import { hmacHex, randomToken } from '../lib/crypto.ts';
 import { parseCredential, scopedCredential } from '../household/id.ts';
+import { bearerOf } from './bearer.ts';
 import { cookieSecure, sessionCookieName } from './cookie.ts';
 
 const DAY = 86_400_000;
@@ -91,19 +92,26 @@ export async function sessionOf(db: Db, key: string, token: string, now = Date.n
 }
 
 /**
- * The session token in the cookie, or null. The cookie must name this household. A wrong tag is no credential at all (household/id.ts).
+ * The session token from `Authorization: Bearer` (taking precedence when present) or the session cookie.
+ * The credential must name this household; a wrong tag is no credential at all (household/id.ts).
  */
-async function sessionToken(c: Ctx): Promise<string | null> {
+async function sessionToken(c: Ctx): Promise<{ token: string; source: 'bearer' | 'cookie' } | null> {
+  const bearer = bearerOf(c.req.raw);
+  if (bearer !== undefined) {
+    const credential = await parseCredential(bearer, c.env.SESSION_KEY);
+    return credential?.id === c.var.householdId ? { token: credential.token, source: 'bearer' } : null;
+  }
   const raw = getCookie(c, cookieSettings(c).name);
   if (!raw) return null;
   const credential = await parseCredential(raw, c.env.SESSION_KEY);
-  return credential?.id === c.var.householdId ? credential.token : null;
+  return credential?.id === c.var.householdId ? { token: credential.token, source: 'cookie' } : null;
 }
 
-/** Looks the cookie up; returns null when missing, unknown, expired or for another household. Slides the expiry. */
+/** Looks the Bearer token or cookie up; returns null when missing, unknown, expired or for another household. Slides the expiry. */
 export async function loadSession(c: Ctx): Promise<Session | null> {
-  const token = await sessionToken(c);
-  if (!token || token.length < 32 || token.length > 128) return null;
+  const found = await sessionToken(c);
+  if (!found || found.token.length < 32 || found.token.length > 128) return null;
+  const { token, source } = found;
   const id = await hashToken(token, c.env.SESSION_KEY);
   const row = await c.var.db.select().from(schema.sessions).where(eq(schema.sessions.id, id)).get();
   const now = Date.now();
@@ -112,12 +120,13 @@ export async function loadSession(c: Ctx): Promise<Session | null> {
   if (now - row.last_seen_at > TOUCH_AFTER) {
     expires_at = now + SESSION_TTL[row.kind];
     await c.var.db.update(schema.sessions).set({ last_seen_at: now, expires_at }).where(eq(schema.sessions.id, id));
-    await setSessionCookie(c, c.var.householdId, token, row.kind);
+    if (source === 'cookie') await setSessionCookie(c, c.var.householdId, token, row.kind);
   }
   return { id, kind: row.kind, member_id: row.member_id, device_name: row.device_name, expires_at };
 }
 
 export async function revokeSession(c: Ctx, id: string) {
+  await c.var.db.delete(schema.pushDevices).where(eq(schema.pushDevices.session_id, id));
   await c.var.db.delete(schema.sessions).where(eq(schema.sessions.id, id));
 }
 
@@ -127,7 +136,10 @@ export function clearSessionCookie<E extends { Bindings: { ENV: string } }>(c: C
 }
 
 export async function purgeExpiredSessions(db: Db, now = Date.now()) {
-  await db.delete(schema.sessions).where(lt(schema.sessions.expires_at, now));
+  const expired = await db.delete(schema.sessions).where(lt(schema.sessions.expires_at, now)).returning({ id: schema.sessions.id });
+  if (expired.length > 0) {
+    await db.delete(schema.pushDevices).where(inArray(schema.pushDevices.session_id, expired.map((r) => r.id)));
+  }
 }
 
 /** The caller's IP as Cloudflare reports it, for the rate limits. */

@@ -703,3 +703,32 @@ export const calendarSubscriptions = sqliteTable('calendar_subscriptions', {
   next_sync_at: integer('next_sync_at').notNull().default(0),
   failures: integer('failures').notNull().default(0),
 });
+
+// ---- push notifications -----------------------------------------------------------------------
+
+/** A member's native mobile push token (APNs / FCM). Pruned when the provider reports it permanently invalid. */
+export const pushDevices = sqliteTable(
+  'push_devices',
+  {
+    id: text('id').primaryKey(),
+    member_id: text('member_id').notNull(),
+    session_id: text('session_id'),
+    platform: text('platform', { enum: ['ios', 'android'] }).notNull(),
+    token: text('token').notNull(),
+    device_name: text('device_name'),
+    created_at: integer('created_at').notNull(),
+    updated_at: integer('updated_at').notNull(),
+  },
+  (t) => [uniqueIndex('push_devices_token').on(t.token), index('push_devices_member').on(t.member_id)],
+);
+
+/** Per-member push notification preferences. Absent row uses defaults (enabled, calendar/chores/meals on, lists off). */
+export const pushPrefs = sqliteTable('push_prefs', {
+  member_id: text('member_id').primaryKey(),
+  enabled: bool('enabled').notNull().default(true),
+  calendar: bool('calendar').notNull().default(true),
+  chores: bool('chores').notNull().default(true),
+  meals: bool('meals').notNull().default(true),
+  lists: bool('lists').notNull().default(false),
+  updated_at: integer('updated_at').notNull(),
+});

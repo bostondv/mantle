@@ -43,6 +43,15 @@ export interface Env {
   GOOGLE_CLIENT_SECRET?: string;
   /** Workers AI binding (production only: env.local has no AI binding, so the extractor is the mock there) */
   AI?: Ai;
+  /** Optional native push notification credentials (APNs ES256 .p8 key + FCM HTTP v1 service account). */
+  APNS_KEY_ID?: string;
+  APNS_TEAM_ID?: string;
+  APNS_PRIVATE_KEY?: string;
+  APNS_BUNDLE_ID?: string;
+  APNS_SANDBOX?: string;
+  FCM_PROJECT_ID?: string;
+  FCM_CLIENT_EMAIL?: string;
+  FCM_PRIVATE_KEY?: string;
 }
 
 /**
@@ -64,6 +73,16 @@ export interface HostEnv extends Omit<Env, 'CACHE'> {
   EMAIL_FROM?: string;
   /** secret: the bearer token of the operator routes (routes/operator.ts). Unset: those routes do not exist (404). */
   OPERATOR_TOKEN?: string;
+  /** Optional Sign in with Apple OIDC credentials (web Services ID + native iOS Bundle ID). */
+  APPLE_CLIENT_ID?: string;
+  APPLE_BUNDLE_ID?: string;
+  APPLE_TEAM_ID?: string;
+  APPLE_KEY_ID?: string;
+  APPLE_PRIVATE_KEY?: string;
+  /** Optional Universal Links / Android App Links association config for native mobile apps. */
+  APPLE_APP_ID?: string;
+  ANDROID_APP_PACKAGE?: string;
+  ANDROID_APP_SHA256?: string;
 }
 
 export type AppEnv = {

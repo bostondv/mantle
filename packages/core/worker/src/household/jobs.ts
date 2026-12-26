@@ -19,6 +19,7 @@ import { recountPhotoBytes } from '../entitlements/usage.ts';
 import { sweepOrphanPhotos } from '../meals/photo.ts';
 import { sweepShares } from '../meals/share.ts';
 import { getProviders, googleCalendarLive } from '../providers/index.ts';
+import { evaluatePushTriggers, hasPushDevices } from '../push/triggers.ts';
 import type { KvStore } from './kv.ts';
 
 export type JobName = 'sync' | 'nightly' | 'ics';
@@ -89,6 +90,7 @@ export async function runSync(ctx: JobContext): Promise<JobReport> {
   }
   if (ctx.plan.features.google_meals) parts.push(['meals-calendar', () => syncMealsToCalendar({ db, providers, household, origin: env.PUBLIC_ORIGIN })]);
   if (googleCalendarLive(env)) parts.push(['calendar-cache', () => syncCalendarCache(env, db, household)]);
+  if (await hasPushDevices(db)) parts.push(['push-triggers', () => evaluatePushTriggers(ctx)]);
   return { job: 'sync', parts: await runParts('sync', parts) };
 }
 

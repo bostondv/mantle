@@ -101,6 +101,7 @@ export function Index({
             />
             {row('/settings/sync', 'refresh-cw', syncLine(status, statusFailed))}
             {row('/settings/apps', 'plug', line([connected, recipes], 'Assistants, iPhone recipes'))}
+            {row('/settings/notifications', 'alarm-clock', 'Alerts, reminders, devices')}
           </Group>
           <Group title="Family" level={2}>
             {row('/settings/people', 'users', line([h && many(h.members.length, 'member'), pending ? many(pending, 'invitation') : null], WAIT))}

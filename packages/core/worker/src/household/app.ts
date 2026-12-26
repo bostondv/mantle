@@ -39,6 +39,7 @@ import { mealsRoutes } from '../routes/meals.ts';
 import { notesRoutes } from '../routes/notes.ts';
 import { pantryRoutes } from '../routes/pantry.ts';
 import { photosRoutes } from '../routes/photos.ts';
+import { pushRoutes } from '../routes/push.ts';
 import { qrRoutes } from '../routes/qr.ts';
 import { recipesRoutes } from '../routes/recipes.ts';
 import { rewardsRoutes, starsRoutes } from '../routes/rewards.ts';
@@ -152,6 +153,7 @@ export function createHouseholdApp({ db, householdId, afterChange, directory, lo
   app.route('/api/groceries', groceriesRoutes);
   app.route('/api/pantry', pantryRoutes);
   app.route('/api/photos', photosRoutes);
+  app.route('/api/push', pushRoutes);
   app.route('/api/weather', weatherRoutes);
   app.route('/api/geocode', geocodeRoutes);
   app.route('/api/devices', devicesRoutes);

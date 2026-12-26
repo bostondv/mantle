@@ -92,6 +92,14 @@ export interface OauthCode {
 
 export type OauthCodeTake = { status: 'ok'; code: OauthCode } | { status: 'replayed'; household_id: string; grant_id: string } | { status: 'invalid' };
 
+/** A short-lived single-use mobile sign-in exchange code stored in the lobby (token is sealed by the caller). */
+export interface MobileAuthCode {
+  token: string;
+  household_id: string;
+  member_id: string;
+  expires_at: number;
+}
+
 /** Every method is one transaction in the lobby object, so a check and the write that depends on it cannot interleave. */
 export interface LobbyRpc {
   pairCreate(row: NewPairing): Promise<'ok' | 'full' | 'clash'>;
@@ -141,6 +149,11 @@ export interface LobbyRpc {
   oauthCodeTake(codeHash: string, now: number): Promise<OauthCodeTake>;
   /** Whether the code was presented again since it was taken. */
   oauthCodeReplayed(codeHash: string): Promise<boolean>;
+
+  /** Stores a short-lived single-use mobile sign-in exchange code under its hash. */
+  mobileCodeCreate(codeHash: string, entry: MobileAuthCode): Promise<void>;
+  /** Consumes a mobile sign-in exchange code once: deletes it atomically and returns null when missing or expired. */
+  mobileCodeConsume(codeHash: string, now: number): Promise<MobileAuthCode | null>;
 
   /** A fixed-window counter: true when this hit is within `limit` per `window_ms`. Counts the hit either way. */
   hit(key: string, limit: number, windowMs: number, now: number): Promise<boolean>;

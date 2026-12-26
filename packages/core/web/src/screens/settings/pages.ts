@@ -41,6 +41,7 @@ export const PAGES: Page[] = [
   { path: '/settings/apps', title: 'Connected apps', load: () => import('./pages/Apps.tsx'), finds: ['Assistants (Claude, ChatGPT, MCP)'] },
   { path: '/settings/apps/assistant', title: 'Connect an assistant', parent: '/settings/apps', load: () => import('./pages/Assistant.tsx'), finds: ['Access tokens', 'Server URL'] },
   { path: '/settings/apps/iphone', title: 'Recipes from your iPhone', parent: '/settings/apps', load: () => import('./pages/Iphone.tsx'), finds: ['Recipe Shortcut', 'Import token'] },
+  { path: '/settings/notifications', title: 'Notifications', load: () => import('./NotificationsPage.tsx'), finds: ['Push notifications', 'Leave soon reminders', 'Chore reminders', 'Meal prep alerts', 'List notifications'] },
   { path: '/settings/people', title: 'People', load: () => import('./pages/People.tsx'), finds: ['Members, birthdays and stars', 'Invitations', 'Primary member'] },
   { path: '/settings/family', title: 'Family details', load: () => import('./pages/Family.tsx'), finds: ['Family name', 'Time zone', 'Weather place'] },
   { path: '/settings/meals', title: 'Meals and groceries', load: () => import('./pages/Meals.tsx'), finds: ['Meal times', 'Meals on the calendar', 'Grocery list'] },

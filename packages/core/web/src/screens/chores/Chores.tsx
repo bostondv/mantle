@@ -8,6 +8,7 @@ import { api } from '../../api.ts';
 import { now, tick, today } from '../../clock.ts';
 import { mutate, useQuery } from '../../data.ts';
 import { session, useLayout } from '../../layout.ts';
+import { triggerHaptic } from '../../native.ts';
 import { current, navigate } from '../../router.ts';
 import { ControlEnd, ControlRow, MenuChip, TextChip, type MenuOption } from '../../shell/ControlRow.tsx';
 import { usePageHeader } from '../../shell/header.ts';
@@ -122,6 +123,7 @@ export default function Chores() {
     const earns = !!who && starIds.has(who) && o.stars > 0;
     const path = `/api/chores/${o.chore_id}/complete`;
     const body = { date: o.date, profile_id: who };
+    triggerHaptic(checked ? 'success' : 'light');
     try {
       await mutate<unknown, ChoresResponse>({
         optimistic: { [boardKey]: (cur) => applyTick(cur ?? b, o, checked, who, earns) },

@@ -241,4 +241,13 @@ export const MIGRATIONS: readonly Migration[] = [
       "CREATE TABLE `oauth_used_refresh` (\n\t`hash` text PRIMARY KEY NOT NULL,\n\t`grant_id` text NOT NULL,\n\t`used_at` integer NOT NULL\n);",
     ],
   },
+  {
+    name: "0024_third_vance_astro",
+    statements: [
+      "CREATE TABLE `push_devices` (\n\t`id` text PRIMARY KEY NOT NULL,\n\t`member_id` text NOT NULL,\n\t`session_id` text,\n\t`platform` text NOT NULL,\n\t`token` text NOT NULL,\n\t`device_name` text,\n\t`created_at` integer NOT NULL,\n\t`updated_at` integer NOT NULL\n);",
+      "CREATE UNIQUE INDEX `push_devices_token` ON `push_devices` (`token`);",
+      "CREATE INDEX `push_devices_member` ON `push_devices` (`member_id`);",
+      "CREATE TABLE `push_prefs` (\n\t`member_id` text PRIMARY KEY NOT NULL,\n\t`enabled` integer DEFAULT true NOT NULL,\n\t`calendar` integer DEFAULT true NOT NULL,\n\t`chores` integer DEFAULT true NOT NULL,\n\t`meals` integer DEFAULT true NOT NULL,\n\t`lists` integer DEFAULT false NOT NULL,\n\t`updated_at` integer NOT NULL\n);",
+    ],
+  },
 ];

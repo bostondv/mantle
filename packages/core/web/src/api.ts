@@ -2,6 +2,7 @@
 // (the Worker requires it, plus a matching Origin which browsers add themselves).
 import type { PlanRefusal } from '@fd/shared';
 import { reportPlanLimit, reportPlanRequired } from './extensions.ts';
+import { getNativeBridge, resolveApiUrl, type NativeBridge } from './native.ts';
 import { forgetBoot, reachable } from './net.ts';
 
 /** The JSON body of an error answer: `error` is the code, `message` (optional) the sentence to show. */
@@ -61,13 +62,32 @@ async function request<T>(method: string, path: string, body?: unknown, etag?: s
   }
 }
 
+async function prepareFetch(
+  path: string,
+  headers: Record<string, string>,
+): Promise<{ url: string; credentials: RequestCredentials; bridge: NativeBridge | null }> {
+  const bridge = getNativeBridge();
+  if (!bridge) return { url: path, credentials: 'same-origin', bridge: null };
+  const token = await bridge.getToken();
+  if (token) headers['authorization'] = `Bearer ${token}`;
+  return { url: resolveApiUrl(path), credentials: 'omit', bridge };
+}
+
+function handleUnauthorized(bridge: NativeBridge | null): never {
+  forgetBoot();
+  if (bridge) bridge.onUnauthorized();
+  else location.href = '/signin';
+  throw new ApiError(401, 'unauthorized');
+}
+
 async function send<T>(ctl: AbortController, method: string, path: string, body?: unknown, etag?: string | null): Promise<Fetched<T>> {
   const headers: Record<string, string> = { accept: 'application/json' };
   if (method !== 'GET') headers['content-type'] = 'application/json';
   if (etag) headers['if-none-match'] = etag;
+  const { url, credentials, bridge } = await prepareFetch(path, headers);
   let res: Response;
   try {
-    res = await fetch(path, { method, headers, credentials: 'same-origin', body: body === undefined ? undefined : JSON.stringify(body), signal: ctl.signal });
+    res = await fetch(url, { method, headers, credentials, body: body === undefined ? undefined : JSON.stringify(body), signal: ctl.signal });
   } catch {
     // leaving the page is not a network failure
     if (!leaving) reachable(false);
@@ -75,11 +95,7 @@ async function send<T>(ctl: AbortController, method: string, path: string, body?
   }
   reachable(true);
   if (res.status === 304) return { data: undefined, etag: etag ?? null, notModified: true };
-  if (res.status === 401) {
-    forgetBoot();
-    location.href = '/signin';
-    throw new ApiError(401, 'unauthorized');
-  }
+  if (res.status === 401) handleUnauthorized(bridge);
   if (!res.ok) throw await refusal(res);
   let data: T | undefined;
   try {
@@ -110,19 +126,17 @@ async function refusal(res: Response): Promise<ApiError> {
 
 /** A file answer (GET, e.g. the household export): its bytes and the name the Worker gave it in Content-Disposition. */
 async function file(path: string): Promise<{ blob: Blob; filename: string | null }> {
+  const headers: Record<string, string> = { accept: '*/*' };
+  const { url, credentials, bridge } = await prepareFetch(path, headers);
   let res: Response;
   try {
-    res = await fetch(path, { credentials: 'same-origin', headers: { accept: '*/*' } });
+    res = await fetch(url, { credentials, headers });
   } catch {
     if (!leaving) reachable(false);
     throw new ApiError(0, 'network', 'Network error');
   }
   reachable(true);
-  if (res.status === 401) {
-    forgetBoot();
-    location.href = '/signin';
-    throw new ApiError(401, 'unauthorized');
-  }
+  if (res.status === 401) handleUnauthorized(bridge);
   if (!res.ok) throw await refusal(res);
   const filename = /filename="([^"]+)"/.exec(res.headers.get('content-disposition') ?? '')?.[1] ?? null;
   return { blob: await res.blob(), filename };

@@ -5,6 +5,7 @@
 // answers the gate itself and never touches a household object.
 import { Hono, type Context } from 'hono';
 import { getCookie } from 'hono/cookie';
+import { applyCorsHeaders, bearerOf, corsOriginFor, corsPreflightResponse } from '../auth/bearer.ts';
 import { sessionCookieName } from '../auth/cookie.ts';
 import { clearSessionCookie } from '../auth/session.ts';
 import { unauthenticatedRedirect } from '../auth/gate.ts';
@@ -20,6 +21,7 @@ import { operatorRoutes } from '../routes/operator.ts';
 import { authFrontRoutes } from './auth.tsx';
 import { DeletedHouseholds } from './deleted.ts';
 import { localRoutes } from './local.ts';
+import { mobileAuthRoutes } from './mobile-auth.ts';
 import { oauthRoutes } from './oauth.tsx';
 import { frontContextFor, householdOf, type FrontEnv, type FrontOptions } from './context.ts';
 
@@ -81,7 +83,7 @@ function goneHousehold(c: Context<FrontEnv>): Response {
   return c.json({ error: 'household_deleted', message: 'This household was deleted.' }, 410);
 }
 
-const bearerOf = (req: Request): string | undefined => /^Bearer (\S+)$/.exec(req.headers.get('authorization') ?? '')?.[1];
+const UNIVERSAL_LINK_PATHS = ['/auth/mobile-callback', '/recipes/add', '/join', '/pair/approve'];
 
 export function createFront(options: FrontOptions = {}): Hono<FrontEnv> {
   if ((options.fixedHousehold ?? null) === null && !options.directory) {
@@ -103,8 +105,39 @@ export function createFront(options: FrontOptions = {}): Hono<FrontEnv> {
     c.set('front', frontContextFor(c.env, options));
     await next();
   });
+  // CORS for trusted native Capacitor origins on /api/* (preflight + response headers).
+  front.use('/api/*', async (c, next) => {
+    const origin = corsOriginFor(c.req.raw, c.env);
+    if (origin && c.req.method === 'OPTIONS') return corsPreflightResponse(origin);
+    await next();
+    if (origin) applyCorsHeaders(c.res.headers, origin);
+  });
+  // Universal Links (iOS) and Android App Links association documents.
+  front.get('/.well-known/apple-app-site-association', (c) => {
+    const appId = c.env.APPLE_APP_ID?.trim();
+    if (!appId) return c.json({ error: 'not_found' }, 404);
+    c.header('cache-control', 'public, max-age=3600');
+    return c.json({ applinks: { apps: [], details: [{ appID: appId, paths: UNIVERSAL_LINK_PATHS }] } });
+  });
+  front.get('/.well-known/assetlinks.json', (c) => {
+    const pkg = c.env.ANDROID_APP_PACKAGE?.trim();
+    const fingerprints = (c.env.ANDROID_APP_SHA256 ?? '')
+      .split(',')
+      .map((s) => s.trim())
+      .filter(Boolean);
+    if (!pkg || fingerprints.length === 0) return c.json({ error: 'not_found' }, 404);
+    c.header('cache-control', 'public, max-age=3600');
+    return c.json([
+      {
+        relation: ['delegate_permission/common.handle_all_urls'],
+        target: { namespace: 'android_app', package_name: pkg, sha256_cert_fingerprints: fingerprints },
+      },
+    ]);
+  });
   options.routes?.(front);
   front.route('/', operatorRoutes({ setup: options.operatorSetup === true }));
+  // Mounted before authFrontRoutes so authFrontRoutes' strict same-origin /api/auth/* middleware does not block Capacitor origins on mobile exchange/dev-signin.
+  front.route('/', mobileAuthRoutes());
   front.route('/', authFrontRoutes());
   front.route('/', oauthRoutes); // OAuth for hosted assistants: discovery, consent, tokens (front/oauth.tsx)
   front.route('/', localRoutes); // POST /api/test/seed, ENV=local only (front/local.ts)
@@ -121,9 +154,13 @@ async function dispatch(c: Context<FrontEnv>, deleted: DeletedHouseholds): Promi
   const fixed = c.var.front.fixed;
   const path = new URL(c.req.url).pathname;
   const mcp = path === MCP_PATH;
-  const bearer = mcp || path === INBOX_PATH;
-  // the import inbox and /mcp take their Bearer token; every other request takes the session cookie
-  const credential = bearer ? bearerOf(c.req.raw) : getCookie(c, sessionCookieName(c.req.url, env));
+  const inbox = path === INBOX_PATH;
+  const specialBearer = mcp || inbox;
+  const bearer = bearerOf(c.req.raw);
+  const cookie = getCookie(c, sessionCookieName(c.req.url, env));
+  // /mcp and the import inbox take their Bearer token only. Every other request accepts a Bearer session credential
+  // (taking precedence when present), falling back to the session cookie when no Authorization: Bearer header is sent.
+  const credential = specialBearer ? bearer : (bearer ?? cookie);
   const routed = credential ? await householdOf(credential, env) : null;
   // /mcp never falls back to the fixed household: no valid credential, no household object
   if (mcp && routed === null) {
@@ -133,8 +170,8 @@ async function dispatch(c: Context<FrontEnv>, deleted: DeletedHouseholds): Promi
   const id = routed ?? fixed;
   if (id === null) return gateOnly(c);
   if (await deleted.check(c.var.front.lobby, id, Date.now())) return goneHousehold(c);
-  // a session cookie that names no household is dropped, so the household it falls back to sees no session
-  const dropSessionCookies = !bearer && credential !== undefined && routed === null;
+  // Drop session cookies when a Bearer credential is present or when a cookie names no household, so the target DO sees only the active credential.
+  const dropSessionCookies = !specialBearer && (bearer !== undefined || (cookie !== undefined && routed === null));
   const stub = env.HOUSEHOLD.get(env.HOUSEHOLD.idFromName(id));
 
   let res: Response;

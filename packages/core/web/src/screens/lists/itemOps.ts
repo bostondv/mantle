@@ -4,6 +4,7 @@ import type { ListResponse, ListsResponse, PatchItemRequest, PatchItemResponse, 
 import { toast } from '@fd/ui';
 import { api } from '../../api.ts';
 import { mutate, peek, refresh, refreshPrefix, setData } from '../../data.ts';
+import { triggerHaptic } from '../../native.ts';
 import { LISTS, listPath } from './addItem.ts';
 import { placed, placedUnder } from './itemOrder.ts';
 
@@ -59,6 +60,7 @@ export function patchItem(item: TaskItem, patch: PatchItemRequest, failed?: stri
 
 /** Ticks or unticks an item. Ticking a parent ticks its open subtasks with it (shown at once) and offers Undo for the lot. */
 export function tickItem(item: TaskItem, completed: boolean, failed?: string) {
+  triggerHaptic(completed ? 'success' : 'light');
   const open = (item.subtask_total ?? 0) - (item.subtask_done ?? 0);
   if (!completed || item.parent_id || open <= 0) return patchItem(item, { completed }, failed);
   let ticked: string[] = [];

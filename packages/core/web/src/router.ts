@@ -57,6 +57,7 @@ export const routes: Route[] = [
   { pattern: '/settings/apps', nav: 'settings', load: settings },
   { pattern: '/settings/apps/assistant', nav: 'settings', load: settings },
   { pattern: '/settings/apps/iphone', nav: 'settings', load: settings },
+  { pattern: '/settings/notifications', nav: 'settings', load: settings },
   { pattern: '/settings/people', nav: 'settings', load: settings },
   { pattern: '/settings/family', nav: 'settings', load: settings },
   { pattern: '/settings/meals', nav: 'settings', load: settings },
