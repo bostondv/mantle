@@ -116,6 +116,7 @@ const basePort = Number(env.QUALITY_PORT ?? 5192);
 const phonePort = String(basePort);
 const framePort = env.QUALITY_FRAME_PORT ?? String(basePort === 5198 ? 5195 : basePort + 1);
 
+const qualityStateRoot = path.join(os.tmpdir(), `mantle-quality-${process.pid}`);
 const pass1Tasks: TaskSpec[] = [];
 if (runPhonePass1) {
   pass1Tasks.push({
@@ -125,7 +126,7 @@ if (runPhonePass1) {
       ...env,
       QUALITY_MODE: 'scans',
       QUALITY_PORT: phonePort,
-      FD_STATE_DIR: '.wrangler/state-quality-phone',
+      FD_STATE_DIR: path.join(qualityStateRoot, 'phone'),
       QUALITY_OUT_DIR: path.join(ROOT, 'test-results/quality-phone'),
     },
   });
@@ -138,7 +139,7 @@ if (runFramePass1) {
       ...env,
       QUALITY_MODE: frameModePass1,
       QUALITY_PORT: framePort,
-      FD_STATE_DIR: '.wrangler/state-quality-frame',
+      FD_STATE_DIR: path.join(qualityStateRoot, 'frame'),
       QUALITY_OUT_DIR: path.join(ROOT, 'test-results/quality-frame'),
     },
   });
@@ -153,7 +154,7 @@ const pass2Task: TaskSpec | null = timedProfiles.length
         QUALITY_MODE: 'timed',
         QUALITY_PROJECTS: timedProfiles.join(','),
         QUALITY_PORT: String(basePort),
-        FD_STATE_DIR: env.FD_STATE_DIR ?? '.wrangler/state-quality',
+        FD_STATE_DIR: env.FD_STATE_DIR ?? path.join(qualityStateRoot, 'perf'),
         QUALITY_OUT_DIR: env.QUALITY_OUT_DIR ?? path.join(ROOT, 'test-results/quality'),
       },
     }
@@ -177,23 +178,27 @@ const partOutOf = (name: string) => (useTempOut ? path.join(partsDir, `${process
 const started = Date.now();
 const results: Array<{ name: string; status: number; seconds: number; partOut: string }> = [];
 
-if (pass1Tasks.length) {
-  const prefixLines = pass1Tasks.length > 1;
-  const p1 = await Promise.all(
-    pass1Tasks.map((t) => {
-      const partOut = partOutOf(t.name);
-      return spawnPlaywright(t.name, t.argv, { ...t.env, QUALITY_OUT: partOut }, prefixLines).then((r) => ({ ...r, partOut }));
-    }),
-  );
-  results.push(...p1);
-}
+try {
+  if (pass1Tasks.length) {
+    const prefixLines = pass1Tasks.length > 1;
+    const p1 = await Promise.all(
+      pass1Tasks.map((t) => {
+        const partOut = partOutOf(t.name);
+        return spawnPlaywright(t.name, t.argv, { ...t.env, QUALITY_OUT: partOut }, prefixLines).then((r) => ({ ...r, partOut }));
+      }),
+    );
+    results.push(...p1);
+  }
 
-if (pass2Task) {
-  // timings are only comparable when nothing else competes for the CPU, and the steps before this one (e2e, the scans) just did
-  await quietMachine();
-  const partOut = partOutOf(pass2Task.name);
-  const p2 = await spawnPlaywright(pass2Task.name, pass2Task.argv, { ...pass2Task.env, QUALITY_OUT: partOut }, false);
-  results.push({ ...p2, partOut });
+  if (pass2Task) {
+    // timings are only comparable when nothing else competes for the CPU, and the steps before this one (e2e, the scans) just did
+    await quietMachine();
+    const partOut = partOutOf(pass2Task.name);
+    const p2 = await spawnPlaywright(pass2Task.name, pass2Task.argv, { ...pass2Task.env, QUALITY_OUT: partOut }, false);
+    results.push({ ...p2, partOut });
+  }
+} finally {
+  fs.rmSync(qualityStateRoot, { recursive: true, force: true });
 }
 
 if (useTempOut) mergeResults(results, finalPrefix, date, label, target);

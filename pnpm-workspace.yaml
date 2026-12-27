@@ -1,0 +1,15 @@
+packages:
+  - apps/self
+  - apps/frame
+  - packages/shared
+  - packages/ui
+  - packages/featuremap
+  - packages/core/*
+linkWorkspacePackages: true
+preferWorkspacePackages: true
+allowBuilds:
+  "@swc/core": true
+  esbuild: true
+  msw: true
+  sharp: true
+  workerd: true

@@ -14,7 +14,10 @@
  * Selection rules: packages/featuremap/README.md. With a selection, hand-written tests that carry no @feat tag are not run.
  */
 import { type ChildProcess, spawn, spawnSync } from 'node:child_process';
+import { rmSync } from 'node:fs';
 import net from 'node:net';
+import os from 'node:os';
+import path from 'node:path';
 import type { Readable } from 'node:stream';
 import { adapter } from '../e2e/featuremap.adapter.ts';
 import { features } from '../e2e/features/index.ts';
@@ -72,10 +75,16 @@ if (gate) {
   process.exit(await runGate(pass));
 }
 
-// Day to day runs keep their own state (db:reset wipes it), so they never reset the dev server's .wrangler/state.
-env.FD_STATE_DIR ??= '.wrangler/state-e2e';
-const status = run('npm', ['run', '--silent', 'chrome113']) || run('npx', ['playwright', 'test', '--config', E2E_CONFIG, ...pass]);
-process.exit(status);
+// Day to day runs keep their own state in /tmp (db:reset wipes it), so they never bloat the worktree or reset .wrangler/state.
+const ownsDayState = !env.FD_STATE_DIR;
+const dayStateDir = env.FD_STATE_DIR ?? path.join(os.tmpdir(), `mantle-e2e-${process.pid}`);
+env.FD_STATE_DIR = dayStateDir;
+try {
+  const status = run('npm', ['run', '--silent', 'chrome113']) || run('npx', ['playwright', 'test', '--config', E2E_CONFIG, ...pass]);
+  process.exit(status);
+} finally {
+  if (ownsDayState) rmSync(dayStateDir, { recursive: true, force: true });
+}
 
 /** Reserves `count` distinct free TCP ports on localhost simultaneously so parallel shards never collide. */
 async function allocatePorts(count: number): Promise<string[]> {
@@ -112,6 +121,7 @@ async function runGate(extra: string[]): Promise<number> {
     return 2;
   }
 
+  const gateStateRoot = path.join(os.tmpdir(), `mantle-e2e-gate-${process.pid}`);
   const devices = ['phone', 'tablet'] as const;
   const ports = shardsPerDevice === 1 ? [env.E2E_PORT ?? '5197', env.E2E_TABLET_PORT ?? '5196'] : await allocatePorts(devices.length * shardsPerDevice);
   const shards = devices.flatMap((project, di) =>
@@ -122,43 +132,47 @@ async function runGate(extra: string[]): Promise<number> {
         label,
         project,
         port: ports[di * shardsPerDevice + si]!,
-        state: `.wrangler/state-e2e-${label}`,
+        state: path.join(gateStateRoot, label),
         out: `test-results/${label}`,
         shard: shardsPerDevice === 1 ? undefined : `--shard=${index}/${shardsPerDevice}`,
       };
     }),
   );
 
-  // Warm the APFS seed cache once before spawning shards so all parallel webServers restore in <0.1s without racing.
-  if (env.E2E_REUSE !== '1') {
-    const warmSeed = spawnSync('npx', ['tsx', corePath('scripts/seed.ts'), '--reset'], {
-      stdio: 'inherit',
-      env: { ...env, FD_STATE_DIR: shards[0]!.state },
-      shell: false,
-    });
-    if (warmSeed.status !== 0) return warmSeed.status ?? 1;
-  }
+  try {
+    // Warm the APFS seed cache once before spawning shards so all parallel webServers restore in <0.1s without racing.
+    if (env.E2E_REUSE !== '1') {
+      const warmSeed = spawnSync('npx', ['tsx', corePath('scripts/seed.ts'), '--reset'], {
+        stdio: 'inherit',
+        env: { ...env, FD_STATE_DIR: shards[0]!.state },
+        shell: false,
+      });
+      if (warmSeed.status !== 0) return warmSeed.status ?? 1;
+    }
 
-  const results = await Promise.all(
-    shards.map((s) =>
-      playwright(s.label, [...extra, '--project', s.project, ...(s.shard ? [s.shard, '--pass-with-no-tests'] : [])], {
-        ...env,
-        E2E_PORT: s.port,
-        FD_STATE_DIR: s.state,
-        E2E_OUT: s.out,
-      }),
-    ),
-  );
+    const results = await Promise.all(
+      shards.map((s) =>
+        playwright(s.label, [...extra, '--project', s.project, ...(s.shard ? [s.shard, '--pass-with-no-tests'] : [])], {
+          ...env,
+          E2E_PORT: s.port,
+          FD_STATE_DIR: s.state,
+          E2E_OUT: s.out,
+        }),
+      ),
+    );
 
-  const totals: Counts = {};
-  console.log('\n\x1b[1me2e gate summary\x1b[0m');
-  for (const r of results) {
-    for (const k of COUNT_KEYS) if (r.counts[k]) totals[k] = (totals[k] ?? 0) + r.counts[k]!;
-    const summary = r.hasResult ? formatCounts(r.counts) : 'no result line (see output above)';
-    console.log(`  ${r.status === 0 ? 'PASS' : 'FAIL'}  ${r.label.padEnd(9)} ${(r.seconds / 60).toFixed(1)} min  ${summary}`);
+    const totals: Counts = {};
+    console.log('\n\x1b[1me2e gate summary\x1b[0m');
+    for (const r of results) {
+      for (const k of COUNT_KEYS) if (r.counts[k]) totals[k] = (totals[k] ?? 0) + r.counts[k]!;
+      const summary = r.hasResult ? formatCounts(r.counts) : 'no result line (see output above)';
+      console.log(`  ${r.status === 0 ? 'PASS' : 'FAIL'}  ${r.label.padEnd(9)} ${(r.seconds / 60).toFixed(1)} min  ${summary}`);
+    }
+    console.log(`  TOTAL           ${((Date.now() - started) / 60000).toFixed(1)} min  ${formatCounts(totals)}`);
+    return results.some((r) => r.status !== 0) ? 1 : 0;
+  } finally {
+    rmSync(gateStateRoot, { recursive: true, force: true });
   }
-  console.log(`  TOTAL           ${((Date.now() - started) / 60000).toFixed(1)} min  ${formatCounts(totals)}`);
-  return results.some((r) => r.status !== 0) ? 1 : 0;
 }
 
 function playwright(label: string, argv: string[], childEnv: NodeJS.ProcessEnv) {
