@@ -7,6 +7,11 @@ import type { RenderedMail } from './templates.ts';
 
 export interface MailMessage extends RenderedMail {
   to: string;
+  replyTo?: string;
+  /** Extra headers on the email itself, e.g. List-Unsubscribe and List-Unsubscribe-Post. */
+  headers?: Record<string, string>;
+  /** The same key on a retried send keeps it from arriving twice (Resend: up to 256 characters, kept for 24 hours). */
+  idempotencyKey?: string;
 }
 
 export interface Mailer {
@@ -21,12 +26,20 @@ export class MailError extends Error {
   }
 }
 
+/** A line break in a reply-to or a header could start a header of its own. The error never repeats the value. */
+function refuseLineBreaks({ replyTo, headers }: MailMessage): void {
+  const values = [replyTo ?? '', ...Object.entries(headers ?? {}).flat()];
+  if (values.some((v) => /[\r\n]/.test(v))) throw new Error('mail reply-to or header has a line break');
+}
+
 /** Local development: the message is kept (the last 20) for the local test route. Nothing leaves the machine. */
 export class ConsoleMailer implements Mailer {
   constructor(private readonly lobby: Pick<LobbyRpc, 'mailPut'>) {}
 
   async send(message: MailMessage): Promise<void> {
-    await this.lobby.mailPut({ to: message.to, subject: message.subject, text: message.text, html: message.html }, Date.now());
+    refuseLineBreaks(message);
+    const { to, subject, text, html, replyTo, headers } = message;
+    await this.lobby.mailPut({ to, subject, text, html, replyTo, headers }, Date.now());
   }
 }
 
@@ -39,11 +52,18 @@ export class HttpMailer implements Mailer {
   ) {}
 
   async send(message: MailMessage): Promise<void> {
+    refuseLineBreaks(message);
+    const { to, subject, text, html, replyTo, headers, idempotencyKey } = message;
     const doFetch = this.cfg.fetch ?? ((...a: Parameters<typeof fetch>) => fetch(...a));
     const res = await doFetch(RESEND_URL, {
       method: 'POST',
-      headers: { authorization: `Bearer ${this.cfg.apiKey}`, 'content-type': 'application/json' },
-      body: JSON.stringify({ from: this.cfg.from, to: [message.to], subject: message.subject, text: message.text, html: message.html }),
+      headers: {
+        authorization: `Bearer ${this.cfg.apiKey}`,
+        'content-type': 'application/json',
+        ...(idempotencyKey ? { 'idempotency-key': idempotencyKey } : {}),
+      },
+      // JSON.stringify leaves out what is undefined
+      body: JSON.stringify({ from: this.cfg.from, to: [to], subject, text, html, reply_to: replyTo, headers }),
     });
     if (!res.ok) throw new MailError(res.status);
   }

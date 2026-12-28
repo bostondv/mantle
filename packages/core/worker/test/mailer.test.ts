@@ -2,7 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { RESEND_MS } from '../src/front/email.ts';
 import { ConsoleMailer, HttpMailer, MailError, mailerFor, mailKind, RESEND_URL } from '../src/mail/mailer.ts';
 import { lobbyOf } from '../src/lobby/rpc.ts';
-import { signInEmail } from '../src/mail/templates.ts';
+import { mailShell, signInEmail } from '../src/mail/templates.ts';
 import { env, frontFetch, requestFor } from './helpers.ts';
 import { resetAuthTables } from './auth-util.ts';
 
@@ -39,6 +39,61 @@ describe('HttpMailer (the Resend HTTP API)', () => {
     expect(err).toBeInstanceOf(MailError);
     expect((err as MailError).status).toBe(422);
     expect((err as Error).message).not.toMatch(/123456|morgan@example\.com/);
+  });
+});
+
+describe('reply-to, extra headers and the idempotency key', () => {
+  const base = { to: 'morgan@example.com', subject: 's', text: 't', html: 'h' };
+  const headers = { 'List-Unsubscribe': '<https://family.example/stop>', 'List-Unsubscribe-Post': 'List-Unsubscribe=One-Click' };
+
+  function recording() {
+    const calls: RequestInit[] = [];
+    const fake = (async (_url: string | URL | Request, init?: RequestInit) => {
+      calls.push(init!);
+      return new Response('{}', { status: 200 });
+    }) as typeof fetch;
+    return { calls, mailer: new HttpMailer({ apiKey: 'k', from: 'f@example.com', fetch: fake }) };
+  }
+
+  it('HttpMailer sends them as reply_to, headers and Idempotency-Key', async () => {
+    const { calls, mailer } = recording();
+    await mailer.send({ ...base, replyTo: 'help@example.com', headers, idempotencyKey: 'notice/1' });
+    expect(JSON.parse(calls[0]!.body as string)).toEqual({
+      from: 'f@example.com', to: ['morgan@example.com'], subject: 's', text: 't', html: 'h', reply_to: 'help@example.com', headers,
+    });
+    expect(new Headers(calls[0]!.headers).get('idempotency-key')).toBe('notice/1');
+  });
+
+  it('HttpMailer adds nothing to the request when they are absent', async () => {
+    const { calls, mailer } = recording();
+    await mailer.send(base);
+    expect(calls[0]!.body).toBe(JSON.stringify({ from: 'f@example.com', to: ['morgan@example.com'], subject: 's', text: 't', html: 'h' }));
+    expect(calls[0]!.headers).toEqual({ authorization: 'Bearer k', 'content-type': 'application/json' });
+  });
+
+  it('ConsoleMailer keeps reply-to and headers for GET /api/test/mail, and null without them', async () => {
+    const mailer = new ConsoleMailer(lobbyOf(env));
+    await mailer.send(base);
+    await mailer.send({ ...base, replyTo: 'help@example.com', headers });
+    const res = await frontFetch({})(requestFor('/api/test/mail'));
+    const { messages } = (await res.json()) as { messages: unknown[] };
+    expect(messages[0]).toMatchObject({ reply_to: 'help@example.com', headers });
+    expect(messages[1]).toMatchObject({ reply_to: null, headers: null });
+  });
+
+  it.each([
+    ['reply-to with LF', { replyTo: 'help@example.com\nBcc: x@example.com' }],
+    ['reply-to with CR', { replyTo: 'help@example.com\r' }],
+    ['header name', { headers: { 'X-A\r\nBcc': 'v' } }],
+    ['header value', { headers: { 'X-A': 'v\nBcc: x@example.com' } }],
+  ])('both mailers refuse a line break in a %s, and send nothing', async (_name, extra) => {
+    const { calls, mailer } = recording();
+    const mailPut = vi.fn(async () => {});
+    for (const sender of [mailer, new ConsoleMailer({ mailPut })]) {
+      await expect(sender.send({ ...base, ...extra })).rejects.toThrow(/line break/);
+    }
+    expect(calls).toHaveLength(0);
+    expect(mailPut).not.toHaveBeenCalled();
   });
 });
 
@@ -81,6 +136,45 @@ describe('choosing the mailer', () => {
     expect(mail.text).toContain('10 minutes');
     expect(mail.html).toContain('123456');
     expect(mail.html).not.toContain('<script');
+  });
+});
+
+describe('the sign-in email and the shared shell', () => {
+  it('the sign-in email is byte for byte what it was', () => {
+    const mail = signInEmail({ code: '123456', link: 'https://family.example/signin/code?t=abc&n=1', minutes: 10 });
+    expect(mail).toEqual({
+      subject: 'Your Mantle sign-in code',
+      text: [
+        'Your Mantle sign-in code is 123456.',
+        '',
+        'It works for 10 minutes and only once. Type it in the browser where you asked for it.',
+        'Or open this link to sign in on any device:',
+        'https://family.example/signin/code?t=abc&n=1',
+        '',
+        'If you did not ask for this, you can ignore this email. Nothing happens unless the code is used.',
+        '',
+        'Mantle',
+      ].join('\n'),
+      html: `<!doctype html><html lang="en"><body style="margin:0;background:#F5F1E8;font-family:Helvetica,Arial,sans-serif;color:#1E1B18">
+<div style="max-width:480px;margin:0 auto;padding:32px 24px">
+<p style="font-family:Georgia,serif;font-size:24px;margin:0 0 24px">Mantle</p>
+<p style="font-size:16px;line-height:1.5;margin:0 0 16px">Your sign-in code is</p>
+<p style="font-size:32px;font-weight:600;letter-spacing:4px;margin:0 0 16px">123456</p>
+<p style="font-size:15px;line-height:1.5;margin:0 0 24px">It works for 10 minutes and only once. Type it in the browser where you asked for it.</p>
+<p style="margin:0 0 32px"><a href="https://family.example/signin/code?t=abc&#38;n=1" style="display:inline-block;background:#AB4929;color:#FAF8F3;text-decoration:none;padding:12px 20px;border-radius:999px;font-size:16px">Sign in to Mantle</a></p>
+<p style="font-size:13px;line-height:1.5;color:#635B51;margin:0">If you did not ask for this, you can ignore this email. Nothing happens unless the code is used.</p>
+</div></body></html>`,
+    });
+  });
+
+  it('the shell escapes the button, and leaves it out when there is none', () => {
+    const withButton = mailShell({ body: '<p>Hello</p>', button: { href: 'https://family.example/?a=1&b="2"', label: '<Open>' }, smallPrint: 'Why you got this' });
+    expect(withButton).toContain('href="https://family.example/?a=1&#38;b=&#34;2&#34;"');
+    expect(withButton).toContain('&#60;Open&#62;</a>');
+    const plain = mailShell({ body: '<p>Hello</p>', smallPrint: '<a href="https://family.example/stop">Unsubscribe</a>' });
+    expect(plain).toContain('<p>Hello</p>\n<p style="font-size:13px');
+    expect(plain).toContain('<a href="https://family.example/stop">Unsubscribe</a></p>');
+    expect(plain).not.toContain('border-radius');
   });
 });
 

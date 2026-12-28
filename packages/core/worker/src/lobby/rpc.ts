@@ -1,5 +1,6 @@
 // The lobby's RPC surface, as its callers see it. Rows hold hashes only: a token, code or secret never reaches the lobby.
 import type { HostEnv } from '../env.ts';
+import type { MailMessage } from '../mail/mailer.ts';
 
 /** A household and a member: where a verified sign-in or a link leads. */
 export interface Placement {
@@ -70,6 +71,8 @@ export interface MailRow {
   subject: string;
   text: string;
   html: string;
+  reply_to: string | null;
+  headers: Record<string, string> | null;
 }
 
 export interface OauthClient {
@@ -157,7 +160,7 @@ export interface LobbyRpc {
 
   /** A fixed-window counter: true when this hit is within `limit` per `window_ms`. Counts the hit either way. */
   hit(key: string, limit: number, windowMs: number, now: number): Promise<boolean>;
-  mailPut(msg: { to: string; subject: string; text: string; html: string }, now: number): Promise<void>;
+  mailPut(msg: MailMessage, now: number): Promise<void>;
   mailList(): Promise<MailRow[]>;
   purge(now: number): Promise<void>;
 }
