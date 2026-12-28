@@ -1,12 +1,10 @@
 // Phone header menu (design/mocks/menu.html): the sections that don't fit the tab bar, plus settings and sign-out.
 import type { DevicesResponse, HouseholdResponse } from '@fd/shared';
-import { useState } from 'preact/hooks';
 import { Avatar, ButtonSpinner, Card, Icon } from '@fd/ui';
-import { api } from '../../api.ts';
 import { useQuery } from '../../data.ts';
 import { session } from '../../layout.ts';
-import { forgetBoot } from '../../net.ts';
 import { usePageHeader } from '../../shell/header.ts';
+import { useSignOut } from '../../signout.ts';
 import styles from './Menu.module.css';
 
 const Item = ({ icon, label, href, hint }: { icon: string; label: string; href: string; hint?: string }) => (
@@ -25,16 +23,7 @@ export default function Menu() {
   const member = household.data.value?.members.find((m) => m.id === me?.member_id);
   const count = devices.data.value?.devices.length;
 
-  const [leaving, setLeaving] = useState(false);
-  const signOut = async () => {
-    setLeaving(true);
-    try {
-      await api.post('/api/auth/signout');
-    } finally {
-      forgetBoot();
-      location.href = '/signin';
-    }
-  };
+  const { leaving, signOut } = useSignOut();
 
   return (
     <div class={styles.menu}>

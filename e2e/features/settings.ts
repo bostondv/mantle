@@ -1,7 +1,7 @@
 import type { Check, Feature, Op, Target } from 'featuremap';
 import { pairAsFrame } from './auth.ts';
 
-const SRC = ['packages/core/web/src/screens/settings/**', 'packages/core/worker/src/routes/household.ts', 'packages/core/worker/src/routes/google.ts', 'packages/core/worker/src/routes/me-sync.ts', 'packages/core/worker/src/routes/devices.ts', 'packages/core/worker/src/routes/geocode.ts', 'packages/core/worker/src/routes/push.ts', 'packages/core/worker/src/push/**', 'packages/core/worker/src/household.ts', 'packages/core/worker/src/routes/mcp-tokens.ts', 'packages/core/worker/src/mcp/**', 'e2e/features/settings.ts', 'e2e/actions/settings.ts'];
+const SRC = ['packages/core/web/src/screens/settings/**', 'packages/core/worker/src/routes/household.ts', 'packages/core/worker/src/routes/google.ts', 'packages/core/worker/src/routes/me-sync.ts', 'packages/core/worker/src/routes/devices.ts', 'packages/core/worker/src/routes/geocode.ts', 'packages/core/worker/src/routes/push.ts', 'packages/core/worker/src/push/**', 'packages/core/worker/src/household.ts', 'packages/core/worker/src/routes/mcp-tokens.ts', 'packages/core/worker/src/mcp/**', 'e2e/features/settings.ts', 'e2e/actions/settings.ts', 'packages/core/web/src/signout.ts'];
 const wide = ['tablet'];
 const phone = ['phone'];
 const dialog = (name: string): Target => ({ role: 'dialog', name, exact: true });
@@ -27,7 +27,7 @@ export const settings: Feature[] = [
   {
     id: 'settings',
     title: 'Settings',
-    description: 'The index: You (Profile, Sync, Connected apps), Family (People, Family details, Meals and groceries, Devices) and Household account (Data, and whatever the product adds), each row with a line on how things stand, and a search that finds a setting by name. Wide screens keep the index beside the open page, and /settings opens Profile there. A frame, or any session that is not an adult, gets only its own settings (see settings.frame).',
+    description: 'The index: You (Profile, Sync, Connected apps), Family (People, Family details, Meals and groceries, Devices) and Household account (Data, and whatever the product adds), each row with a line on how things stand, and a search that finds a setting by name. Sign out is below the groups. Wide screens keep the index beside the open page, and /settings opens Profile there. A frame, or any session that is not an adult, gets only its own settings (see settings.frame).',
     routes: ['/settings'],
     owns: SRC,
     reach: [{ goto: '/settings' }],
@@ -41,11 +41,28 @@ export const settings: Feature[] = [
       { visible: heading('Household account') },
       ...['Profile', 'Sync', 'Connected apps', 'Notifications', 'People', 'Family details', 'Meals and groceries', 'Devices', 'Data'].map((name): Check => ({ visible: link(name, { in: index }) })),
       { visible: { text: '4 members' } },
+      { visible: button('Sign out') },
       { visible: { role: 'searchbox', name: 'Search settings' } },
       { visible: heading('Profile'), layouts: wide },
       marked('Profile'),
     ],
     flows: [
+      {
+        // a session of its own, so signing out does not end the one the other flows share
+        name: 'Sign out ends the session and lands on sign-in',
+        ops: [
+          { goto: '/robots.txt' },
+          { do: { name: 'auth.signOut' } },
+          { goto: '/signin' },
+          { tap: button('Sign in as Morgan') },
+          { url: '/' },
+          { goto: '/settings' },
+          { tap: button('Sign out') },
+          { url: '/signin' },
+          { goto: '/settings' },
+          { url: '/signin?next=*' },
+        ],
+      },
       {
         name: 'a row opens its page and Back returns to the index',
         layouts: phone,
@@ -825,6 +842,7 @@ export const settings: Feature[] = [
           { visible: heading('This frame') },
           { visible: { text: 'Use a signed-in phone to change household settings' } },
           { count: { role: 'heading', name: '/^(You|Family|Household account)$/', n: 0 } },
+          { count: { role: 'button', name: 'Sign out', n: 0 } },
           { value: { target: { label: 'Screensaver', exact: true }, equals: '1' } },
           { count: { css: 'option', in: { label: 'Dim the screen', exact: true }, n: 9 } },
           { visible: { text: 'Weather for Toronto' } },

@@ -50,6 +50,9 @@ importers:
       eslint-plugin-compat:
         specifier: ^7.0.2
         version: 7.0.2(eslint@10.12.0(supports-color@10.2.2))
+      featuremap:
+        specifier: workspace:*
+        version: link:packages/featuremap
       lightningcss:
         specifier: ^1.33.0
         version: 1.33.0

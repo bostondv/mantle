@@ -213,7 +213,7 @@ export const shell: Feature[] = [
     description: 'Phone Menu (top-left button, /menu): who this device is, links to the sections that are not tabs (Recipes, Chores, Photos, Notes, Draw, Weather), Settings and Devices, and Sign out. Back returns to Today.',
     routes: ['/menu'],
     layouts: ['phone'],
-    owns: ['packages/core/web/src/screens/shell/**'],
+    owns: ['packages/core/web/src/screens/shell/**', 'packages/core/web/src/signout.ts'],
     reach: [{ goto: '/menu' }],
     states: { default: { about: 'the card names the signed-in member and device', checks: [{ text: 'Morgan' }, { text: 'Signed in' }] } },
     checks: [{ count: { role: 'link', in: { role: 'main' }, min: 8 } }, { visible: { role: 'button', name: 'Sign out' } }],
