@@ -5,9 +5,18 @@ export const AUTH_URL = 'https://accounts.google.com/o/oauth2/v2/auth';
 export const TOKEN_URL = 'https://oauth2.googleapis.com/token';
 export const REVOKE_URL = 'https://oauth2.googleapis.com/revoke';
 
-/** Calendar and Tasks writes, Drive for the backup folder (drive.file: only files the app creates), and the email. */
-export const SCOPES =
-  'openid email https://www.googleapis.com/auth/calendar https://www.googleapis.com/auth/tasks https://www.googleapis.com/auth/drive.file';
+/**
+ * Event reads and writes, the calendar list (read only, for the picker), Tasks writes, Drive for the backup folder
+ * (drive.file: only files the app creates), and the email. The narrowest scopes for the calls we make.
+ */
+export const SCOPES = [
+  'openid',
+  'email',
+  'https://www.googleapis.com/auth/calendar.events',
+  'https://www.googleapis.com/auth/calendar.calendarlist.readonly',
+  'https://www.googleapis.com/auth/tasks',
+  'https://www.googleapis.com/auth/drive.file',
+].join(' ');
 
 export const redirectUriFor = (origin: string) => `${origin}/api/google/callback`;
 
