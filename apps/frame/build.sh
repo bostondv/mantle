@@ -58,7 +58,7 @@ if [ -n "$DEFAULT_URL" ] && ! [[ "$DEFAULT_URL" =~ ^https?://[A-Za-z0-9.-]+(:[0-
 fi
 DEFAULT_URL="${DEFAULT_URL%/}"
 
-rm -rf build && mkdir -p build/gen/app/mantle/frame build/classes
+rm -rf build && mkdir -p build/gen/app/mantle/frame build/classes build/assets
 run_tests
 
 cat > build/gen/app/mantle/frame/BuildConfig.java <<JAVA
@@ -70,8 +70,10 @@ final class BuildConfig {
 }
 JAVA
 
+# The released APK is a copy of the adapted code, so it carries the licence notices.
+cp ../../THIRD_PARTY_NOTICES.md build/assets/
 "$BT/aapt2" compile --dir res -o build/res.zip
-"$BT/aapt2" link -o build/base.apk -I "$JAR" --manifest AndroidManifest.xml build/res.zip \
+"$BT/aapt2" link -o build/base.apk -I "$JAR" --manifest AndroidManifest.xml build/res.zip -A build/assets \
   --java build/gen --min-sdk-version 23 --target-sdk-version 23 \
   --version-code "$VERSION_CODE" --version-name "$VERSION_NAME"
 

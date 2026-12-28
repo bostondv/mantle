@@ -3,7 +3,8 @@
 A full-screen Android WebView that shows one mantle server on the wall frame. No server is built in. The first
 launch asks for the server's address, checks that it is a mantle server, and then shows the pairing code.
 Adapted from Wes Bos's Home HQ kiosk ([wesbos/photo-frame-dashboard](https://github.com/wesbos/photo-frame-dashboard),
-`dashboard/kiosk`), with our package name and screen controls for the page.
+`dashboard/kiosk`), with our package name and screen controls for the page. The adapted parts stay under its MIT
+licence: see [third-party notices](../../THIRD_PARTY_NOTICES.md), which the APK carries as an asset.
 
 Not part of the web build. Tested frame: VESWWE DP100 listing that reports `DP101` (Allwinner A133,
 Android 10, WebView 113, 2 GB). Wes's notes for it: `docs/veswwe-dp101.md` in his repo.
