@@ -16,7 +16,7 @@ import { parseCredential, scopedCredential } from '../household/id.ts';
 import { fromBase64Url, pkceChallenge, randomToken, signValue, toBase64Url, verifySigned } from '../lib/crypto.ts';
 import { hourlyCap } from '../lib/ratelimit.ts';
 import { hashMcpSecret } from '../mcp/token.ts';
-import { cleanName, clientMetadata, findClient } from '../oauth/clients.ts';
+import { cleanName, clientMetadata, findClient, isRegisteredRedirect } from '../oauth/clients.ts';
 import { ACCESS_TTL_MS, type IssuedTokens } from '../oauth/grants.ts';
 import { RESOURCE_METADATA_PATH, resourceOf, SERVER_METADATA_PATH, serverMetadata } from '../oauth/metadata.ts';
 import type { FrontEnv } from './context.ts';
@@ -158,7 +158,7 @@ oauthRoutes.get('/oauth/authorize', async (c) => {
   const client = await findClient(c.var.front.lobby, q.get('client_id') ?? '', url.hostname);
   if (!client) return refuse(c, 'This app is not known here. Start connecting again from the app.');
   const redirectUri = q.get('redirect_uri') ?? '';
-  if (!client.redirect_uris.includes(redirectUri)) return refuse(c, 'This app asked to return to an address it did not register.');
+  if (!isRegisteredRedirect(client.redirect_uris, redirectUri)) return refuse(c, 'This app asked to return to an address it did not register.');
 
   const state = q.get('state');
   const challenge = q.get('code_challenge') ?? '';

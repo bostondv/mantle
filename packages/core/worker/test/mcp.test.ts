@@ -132,6 +132,7 @@ describe('protocol', () => {
         fetch: (url, init) => exports.default.fetch(new Request(url, init as RequestInit)),
       }),
     );
+    expect(client.getServerVersion()).toMatchObject({ title: 'Mantle', icons: [{ mimeType: 'image/png' }] });
     expect((await client.listTools()).tools.length).toBe(23);
     const res = await client.callTool({ name: 'list_members', arguments: {} });
     expect(res.isError).toBeFalsy();

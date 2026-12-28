@@ -22,6 +22,23 @@ export function isRedirectUri(value: string): boolean {
   return url.protocol === 'https:' || (url.protocol === 'http:' && LOOPBACK.has(url.hostname));
 }
 
+/**
+ * Whether a request may return to this address: one the client registered, exactly. A desktop app listens on whatever
+ * port is free, so for http on this machine the port is not compared (RFC 8252 7.3).
+ */
+export function isRegisteredRedirect(registered: string[], asked: string): boolean {
+  if (registered.includes(asked)) return true;
+  if (!isRedirectUri(asked)) return false;
+  const portless = (value: string) => {
+    const url = new URL(value);
+    if (url.protocol !== 'http:' || !LOOPBACK.has(url.hostname)) return null;
+    url.port = '';
+    return url.href;
+  };
+  const wanted = portless(asked);
+  return wanted !== null && registered.some((uri) => portless(uri) === wanted);
+}
+
 export const clientMetadata = z.object({
   client_name: z.string().max(200).optional(),
   redirect_uris: z.array(z.string().max(2000).refine(isRedirectUri)).min(1).max(10),

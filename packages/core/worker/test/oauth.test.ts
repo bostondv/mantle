@@ -1,3 +1,4 @@
+import { isRegisteredRedirect } from '../src/oauth/clients.ts';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { exports } from 'cloudflare:workers';
 import { pkceChallenge } from '../src/lib/crypto.ts';
@@ -380,3 +381,24 @@ describe('rate limits', () => {
   });
 });
 
+
+describe('a desktop app on a free port', () => {
+  const registered = ['http://localhost/callback', 'https://app.example/callback'];
+
+  it('may return to any port of a registered loopback address', () => {
+    expect(isRegisteredRedirect(registered, 'http://localhost:59020/callback')).toBe(true);
+  });
+
+  it('may not change anything else', () => {
+    for (const asked of [
+      'http://localhost:59020/other',
+      'http://localhost:59020/callback?x=1',
+      'http://127.0.0.1:59020/callback',
+      'http://localhost.evil.example:59020/callback',
+      'http://user@localhost:59020/callback',
+      'https://app.example:444/callback',
+    ]) {
+      expect(isRegisteredRedirect(registered, asked), asked).toBe(false);
+    }
+  });
+});

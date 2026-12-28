@@ -1,6 +1,7 @@
 import { McpServer } from '@modelcontextprotocol/server';
 import type { McpScope } from '@fd/shared';
 import type { AppEnv } from '../env.ts';
+import { MCP_ICON } from './icon.ts';
 import type { Api } from './internal.ts';
 import { registerReadTools } from './read-tools.ts';
 import { toolkit } from './toolkit.ts';
@@ -16,7 +17,10 @@ const INSTRUCTIONS = [
 
 /** The server for one request. A read token is not told about the write tools. */
 export function buildServer(vars: AppEnv['Variables'], scope: McpScope, api: Api): McpServer {
-  const server = new McpServer({ name: 'mantle', version: '1.0.0' }, { instructions: INSTRUCTIONS });
+  const server = new McpServer(
+    { name: 'mantle', title: 'Mantle', version: '1.0.0', icons: [{ src: MCP_ICON, mimeType: 'image/png', sizes: ['64x64'] }] },
+    { instructions: INSTRUCTIONS },
+  );
   const kit = toolkit(server, vars, api);
   registerReadTools(kit);
   if (scope === 'read_write') registerWriteTools(kit);
