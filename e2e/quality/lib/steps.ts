@@ -5,7 +5,8 @@ import { probeReset, probeSnapshot, settle, tap, type Probe, type Recorder } fro
 /** Records tap->response and tap->next frame for an action. `until` is the in-page predicate for "the response is on screen". */
 export async function measureTap(q: Recorder, page: Page, journey: string, step: string, action: () => Promise<unknown>, until: string, note?: string) {
   const t = await tap(page, action, until);
-  q.check(journey, step, 'tap → response on screen', t.toResult ?? 8000, BUDGETS.tapToFeedbackMs, { note: t.toResult == null ? 'response never appeared' : note });
+  const budget = q.profile === 'frame' ? BUDGETS.frameTapToFeedbackMs : BUDGETS.tapToFeedbackMs;
+  q.check(journey, step, 'tap → response on screen', t.toResult ?? 8000, budget, { note: t.toResult == null ? 'response never appeared' : note });
   q.check(journey, step, 'tap → next frame', t.toPaint, BUDGETS.tapToFeedbackMs, { note: 'main thread free after the tap' });
   return t;
 }

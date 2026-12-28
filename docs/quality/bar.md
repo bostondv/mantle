@@ -65,7 +65,7 @@ What each engine can measure:
 
 | Target | Budget | Applies to |
 |---|---|---|
-| Tap to visual response | < 100 ms (from the click/Enter event to the frame that shows the result) | every journey step; optimistic writes must meet it without the network |
+| Tap to visual response | < 100 ms, < 125 ms on `frame` (from the click/Enter event to the frame that shows the result) | every journey step; optimistic writes must meet it without the network |
 | Tap to next frame | < 100 ms | main thread is free after any tap |
 | Route settled (chunk + data) | < 300 ms (+ 120 ms tolerance) | routes |
 | Sheet or menu settled | < 300 ms, no tolerance (entrance 180 ms, chunks preloaded); the + menu then a sheet on phones < 360 ms | sheets, menus |

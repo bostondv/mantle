@@ -27,6 +27,8 @@ export const THROTTLE = {
 export const BUDGETS = {
   /** Tap (click event) to the first frame that shows the response, ms. Optimistic updates must meet this without the network. */
   tapToFeedbackMs: 100,
+  /** The same on the 4x-throttled frame, ms. Raised from 100 on 28 December 2026: picking a recipe measured 84-108 on unchanged code, and 113-119 while the Mac was busy. */
+  frameTapToFeedbackMs: 125,
   /** Click to a sheet / route being fully settled (animations done, content, no skeleton), ms. */
   settleMs: 300,
   /** Tolerance added to settleMs when judging a ROUTE (route chunk + data fetch) on the 4x-throttled frame. Sheets have none: see sheetSettleMs. */
