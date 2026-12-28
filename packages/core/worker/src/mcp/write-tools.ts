@@ -2,13 +2,16 @@
 import type {
   BulkAddItemsResponse,
   CalendarEventView,
+  ChoreResponse,
   ChoresResponse,
+  Draft,
   GroceryAddResponse,
   GroceryPreviewResponse,
   ListResponse,
   MealEntry,
   NoteResponse,
   PatchItemResponse,
+  Recipe,
 } from '@fd/shared';
 import { z } from 'zod';
 import { addDays, isDay, toIsoWithOffset } from '../lib/time.ts';
@@ -39,6 +42,105 @@ export function registerWriteTools({ api, tool, timezone, today, member, members
     if (end === undefined && Number.isNaN(at)) throw refuse('invalid_times', TIME_HELP);
     return { start: from, end: end === undefined ? toIsoWithOffset(at + HOUR, timezone) : when(end), all_day };
   }
+
+  // a field left out stays as it is; no empty lists or strings, so nothing can be cleared
+  const line = (max: number) => z.string().trim().min(1).max(max);
+  const recipeFields = {
+    ingredients: z.array(line(400)).min(1).max(150).optional().describe('One line each, amount first: "2 cups flour"'),
+    steps: z.array(line(2000)).min(1).max(80).optional(),
+    servings: z.number().int().min(1).max(100).optional(),
+    prep_minutes: z.number().int().min(0).max(100000).optional(),
+    cook_minutes: z.number().int().min(0).max(100000).optional(),
+    tags: z.array(line(40)).min(1).max(20).optional(),
+    notes: line(5000).optional(),
+    source_url: z.url({ protocol: /^https?$/ }).max(2000).optional(),
+    emoji: line(16).optional(),
+    favourite: z.boolean().optional(),
+  };
+
+  function recipeBody({ ingredients, source_url, ...rest }: z.infer<z.ZodObject<typeof recipeFields>> & { title?: string }) {
+    return {
+      ...rest,
+      ingredients: ingredients?.map((raw) => ({ raw })),
+      source_url,
+      source_site: source_url ? new URL(source_url).hostname.replace(/^www\./, '') : undefined,
+    };
+  }
+
+  tool(
+    'create_recipe',
+    {
+      description: 'Save a new recipe to the household library. Search first so it is not saved twice. Give source_url when it came from a web page.',
+      input: z.object({ title: line(200), ...recipeFields, ingredients: recipeFields.ingredients.unwrap(), steps: recipeFields.steps.unwrap() }),
+      annotations: ADD,
+    },
+    async (args) => {
+      const made = await api<Recipe>('POST', '/api/recipes', recipeBody(args));
+      return { recipe: { id: made.id, title: made.title } };
+    },
+  );
+
+  tool(
+    'import_recipe',
+    {
+      description:
+        'Save the recipe on a web page or social post to the library, with its photo. Prefer this to create_recipe when there is a link. Search first so it is not saved twice. Check the result with get_recipe.',
+      input: z.object({ url: z.url({ protocol: /^https?$/ }).max(2000) }),
+      annotations: { ...ADD, openWorldHint: true },
+    },
+    async ({ url }) => {
+      const draft = await api<Draft>('POST', '/api/import/url', { url });
+      const saved = await api<Recipe>('POST', `/api/drafts/${encodeURIComponent(draft.id)}/save`);
+      // amounts the import had to guess or could not find, for the assistant to check
+      const { guessed, missing, unparsed } = draft.counts;
+      return { recipe: { id: saved.id, title: saved.title }, to_check: { guessed, missing, unparsed } };
+    },
+  );
+
+  tool(
+    'update_recipe',
+    {
+      description: 'Change a recipe (title or id); only the fields given change. ingredients, steps and tags each replace the whole list, so read it with get_recipe first.',
+      input: z.object({ recipe: nameInput, title: line(200).optional(), ...recipeFields }),
+      annotations: SET,
+    },
+    async ({ recipe: query, ...fields }) => {
+      if (Object.values(fields).every((v) => v === undefined)) throw refuse('nothing_to_change', 'Give a field to change.');
+      const found = await recipe(query);
+      const saved = await api<Recipe>('PATCH', `/api/recipes/${encodeURIComponent(found.id)}`, recipeBody(fields));
+      return { recipe: { id: saved.id, title: saved.title } };
+    },
+  );
+
+  tool(
+    'create_chore',
+    {
+      description: 'Add a chore or routine. Give members who do it, or up_for_grabs for anyone. Without repeat it happens once, on start_date (default today).',
+      input: z.object({
+        title: line(120),
+        type: z.enum(['chore', 'routine']).optional(),
+        members: z.array(nameInput).max(16).optional(),
+        up_for_grabs: z.boolean().optional(),
+        repeat: eventText.repeat,
+        start_date: dayInput.optional(),
+        time: z.string().regex(/^\d{2}:\d{2}$/, 'expected HH:MM').optional(),
+        daypart: z.enum(['morning', 'afternoon', 'evening']).optional(),
+        stars: z.number().int().min(0).max(100).optional(),
+        emoji: line(16).optional(),
+        notes: line(2000).optional(),
+      }),
+      annotations: ADD,
+    },
+    async ({ members: who, repeat, type, ...rest }) => {
+      const { chore } = await api<ChoreResponse>('POST', '/api/chores', {
+        ...rest,
+        type: type ?? 'chore',
+        profile_ids: who ? memberIds(who) : undefined,
+        rrule: repeat,
+      });
+      return { chore: { id: chore.id, title: chore.title } };
+    },
+  );
 
   tool(
     'create_event',
@@ -175,6 +277,19 @@ export function registerWriteTools({ api, tool, timezone, today, member, members
     },
   );
 
+  /** Adds what a preview ticks: pantry staples and items already on the list stay off. */
+  async function addToGroceries(source: { recipe_id: string; servings?: number } | { week: string }) {
+    const preview = await api<GroceryPreviewResponse>('POST', '/api/groceries/preview', source);
+    const lines = preview.lines.filter((l) => l.checked).map((l) => ({ title: l.title, for: l.for }));
+    const res = lines.length ? await api<GroceryAddResponse>('POST', '/api/groceries/add', { lines }) : { added: 0, skipped: 0 };
+    return {
+      meals: preview.meals,
+      added: res.added,
+      items: lines.map((l) => l.title),
+      left_out: preview.lines.filter((l) => !l.checked).map((l) => ({ title: l.title, why: l.on_list ? 'on_list' : 'pantry' })),
+    };
+  }
+
   tool(
     'add_recipe_to_groceries',
     {
@@ -184,15 +299,22 @@ export function registerWriteTools({ api, tool, timezone, today, member, members
     },
     async (args) => {
       const found = await recipe(args.recipe);
-      const preview = await api<GroceryPreviewResponse>('POST', '/api/groceries/preview', { recipe_id: found.id, servings: args.servings });
-      const lines = preview.lines.filter((l) => l.checked).map((l) => ({ title: l.title, for: l.for }));
-      const res = lines.length ? await api<GroceryAddResponse>('POST', '/api/groceries/add', { lines }) : { added: 0, skipped: 0 };
-      return {
-        recipe: found.title,
-        added: res.added,
-        items: lines.map((l) => l.title),
-        left_out: preview.lines.filter((l) => !l.checked).map((l) => ({ title: l.title, why: l.on_list ? 'on_list' : 'pantry' })),
-      };
+      const { meals: _, ...res } = await addToGroceries({ recipe_id: found.id, servings: args.servings });
+      return { recipe: found.title, ...res };
+    },
+  );
+
+  tool(
+    'add_week_to_groceries',
+    {
+      description:
+        'Put the ingredients of every planned recipe in a week (Monday to Sunday) on the grocery list, merged. date is any day of that week (default today). Meals typed as free text have no ingredients.',
+      input: z.object({ date: dayInput.optional() }),
+      annotations: { ...SET, destructiveHint: false },
+    },
+    async (args) => {
+      const { meals, ...res } = await addToGroceries({ week: args.date ?? today() });
+      return { recipes: meals.map((m) => ({ date: m.date, meal: m.meal, title: m.title })), ...res };
     },
   );
 

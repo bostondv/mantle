@@ -132,7 +132,7 @@ describe('protocol', () => {
         fetch: (url, init) => exports.default.fetch(new Request(url, init as RequestInit)),
       }),
     );
-    expect((await client.listTools()).tools.length).toBe(18);
+    expect((await client.listTools()).tools.length).toBe(23);
     const res = await client.callTool({ name: 'list_members', arguments: {} });
     expect(res.isError).toBeFalsy();
     await client.close();
@@ -144,7 +144,7 @@ describe('scope', () => {
     expect((await toolNames(read)).sort()).toEqual(
       ['get_list', 'get_meal_plan', 'get_recipe', 'get_today', 'list_chores', 'list_events', 'list_lists', 'list_members', 'list_notes', 'search_recipes'].sort(),
     );
-    expect((await toolNames(write)).length).toBe(18);
+    expect((await toolNames(write)).length).toBe(23);
     const res = await call(read, 'add_note', { title: 'should not exist' });
     expect(res.isError).toBe(true);
     expect(JSON.stringify((await call(read, 'list_notes')).data)).not.toContain('should not exist');
@@ -218,6 +218,43 @@ describe('tools', () => {
     const groceries = await ok('add_recipe_to_groceries', { recipe: first.id });
     expect(groceries.added).toBeGreaterThan(0);
     expect((await ok('add_recipe_to_groceries', { recipe: first.id })).added).toBe(0); // already on the list
+  });
+
+  it('create_recipe and update_recipe, changing only what is given', async () => {
+    const made = await ok('create_recipe', {
+      title: 'Bean tacos', servings: 4, notes: 'Kids like it', source_url: 'https://www.example.com/tacos',
+      ingredients: ['2 cups black beans', '8 tortillas'], steps: ['Warm the beans.'],
+    });
+    await ok('update_recipe', { recipe: 'bean tacos', cook_minutes: 15 });
+    const got = await ok('get_recipe', { recipe: made.recipe.id });
+    expect(got).toMatchObject({
+      servings: 4, minutes: 15, notes: 'Kids like it', source_url: 'https://www.example.com/tacos',
+      ingredients: ['2 cups black beans', '8 tortillas'], steps: ['Warm the beans.'],
+    });
+    await ok('update_recipe', { recipe: made.recipe.id, ingredients: ['1 can beans'] });
+    expect((await ok('get_recipe', { recipe: made.recipe.id })).ingredients).toEqual(['1 can beans']);
+    expect((await call(write, 'update_recipe', { recipe: made.recipe.id })).isError).toBe(true);
+    expect((await call(write, 'update_recipe', { recipe: made.recipe.id, ingredients: [] })).isError).toBe(true);
+  });
+
+  it('import_recipe saves the page, and add_week_to_groceries shops for the plan', async () => {
+    const imported = await ok('import_recipe', { url: 'https://www.example-recipes.test/chili' });
+    expect(imported.recipe.title).toBe('Weeknight Turkey Chili');
+    expect((await ok('get_recipe', { recipe: imported.recipe.id })).ingredients).toHaveLength(14);
+    expect((await call(write, 'import_recipe', { url: 'https://www.example-recipes.test/nothing-here' })).data.error).toBe('fetch_failed');
+
+    await ok('set_meal', { date: '2027-03-03', meal: 'dinner', recipe: imported.recipe.id });
+    const week = await ok('add_week_to_groceries', { date: '2027-03-05' });
+    expect(week.recipes).toEqual([{ date: '2027-03-03', meal: 'dinner', title: 'Weeknight Turkey Chili' }]);
+    expect(week.added).toBeGreaterThan(0);
+    expect((await ok('add_week_to_groceries', { date: '2027-03-01' })).added).toBe(0);
+  });
+
+  it('create_chore', async () => {
+    const made = await ok('create_chore', { title: 'Water plants', members: ['Morgan'], repeat: 'FREQ=DAILY', stars: 2 });
+    const { chores } = await ok('list_chores', { member: 'morgan' });
+    expect(chores).toEqual(expect.arrayContaining([expect.objectContaining({ chore_id: made.chore.id, title: 'Water plants', stars: 2 })]));
+    expect((await call(write, 'create_chore', { title: 'x', members: ['Nobody'] })).isError).toBe(true);
   });
 
   it('add_note and list_notes', async () => {

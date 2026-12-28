@@ -6,7 +6,9 @@ import type { AppEnv } from '../env.ts';
 import { mountAfterWrites, onRouteError } from '../household/http.ts';
 import { calendarRoutes } from '../routes/calendar.ts';
 import { choresRoutes } from '../routes/chores.ts';
+import { draftsRoutes } from '../routes/drafts.ts';
 import { groceriesRoutes } from '../routes/groceries.ts';
+import { importRoutes } from '../routes/import.ts';
 import { listsRoutes } from '../routes/lists.ts';
 import { mealsRoutes } from '../routes/meals.ts';
 import { notesRoutes } from '../routes/notes.ts';
@@ -50,6 +52,8 @@ export function internalApi(outer: Context<AppEnv>, caller: McpCaller, afterChan
   app.route('/api/recipes', recipesRoutes);
   app.route('/api/groceries', groceriesRoutes);
   app.route('/api/notes', notesRoutes);
+  app.route('/api/import', importRoutes);
+  app.route('/api/drafts', draftsRoutes);
   app.onError(onRouteError);
 
   return async <T>(method: string, path: string, body?: unknown): Promise<T> => {
