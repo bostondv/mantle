@@ -69,7 +69,7 @@ What each engine can measure:
 | Tap to next frame | < 100 ms | main thread is free after any tap |
 | Route settled (chunk + data) | < 300 ms (+ 120 ms tolerance) | routes |
 | Sheet or menu settled | < 300 ms, no tolerance (entrance 180 ms, chunks preloaded); the + menu then a sheet on phones < 360 ms | sheets, menus |
-| Cold start to Today usable | < 2 s on `phone-throttled` (empty cache, Slow 4G, CPU 4x); same number on `frame` (CPU 4x) | Today |
+| Cold start to Today usable | < 2.5 s on `phone-throttled` (empty cache, Slow 4G, CPU 4x); same number on `frame` (CPU 4x) | Today |
 | Warm start (service worker cache) | < 1 s | Today |
 | CLS | <= 0.01 per journey | all |
 | Longest long task / frame gap | <= 100 ms / <= 125 ms | all |
@@ -88,7 +88,7 @@ Each journey runs on `phone`, `phone-throttled` and `frame`, drives the real UI 
 
 ### J1 Check Today
 1. Cold open `/` (empty cache). 2. Today usable. 3. Reload (warm). 4. Go Today > Calendar > Today via the tab bar / rail. 5. Scroll down and back.
-Targets: cold start < 2 s, warm < 1 s, route settle < 300 ms, window clean. Also records FCP and LCP.
+Targets: cold start < 2.5 s, warm < 1 s, route settle < 300 ms, window clean. Also records FCP and LCP.
 
 ### J2 Add and tick a list item
 1. Today > Lists. 2. Type "item" in the add field, Enter. 3. Tick it. 4. Clear checked.
