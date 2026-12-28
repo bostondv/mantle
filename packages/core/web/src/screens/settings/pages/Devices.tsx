@@ -5,6 +5,7 @@ import { Button, confirmSheet, toast } from '@fd/ui';
 import { api } from '../../../api.ts';
 import { mutate, refresh, useQuery } from '../../../data.ts';
 import { deviceSettings, loadDeviceSettings, saveDeviceSettings } from '../../../device/settings.ts';
+import { demo } from '../../../layout.ts';
 import { ago, monthYear, shortDate } from '../../../shell/format.ts';
 import { DEVICES } from '../common.ts';
 import type { PageProps } from '../pages.ts';
@@ -86,9 +87,11 @@ export default function Devices({ household }: PageProps) {
           <LoadingRows n={3} />
         )}
       </Group>
-      <Group title="Add a device" note="Open Mantle on the new device. It shows a code to scan or type here.">
-        <ActionRow icon="qr-code" label="Pair a frame or tablet" href="/pair/approve" />
-      </Group>
+      {demo.value ? null : (
+        <Group title="Add a device" note="Open Mantle on the new device. It shows a code to scan or type here.">
+          <ActionRow icon="qr-code" label="Pair a frame or tablet" href="/pair/approve" />
+        </Group>
+      )}
     </>
   );
 }

@@ -6,6 +6,7 @@ import { Button, Segmented, Select, Sheet, Skeleton, TextField, Toggle, toast } 
 import { api } from '../../../api.ts';
 import { today } from '../../../clock.ts';
 import type { Query } from '../../../data.ts';
+import { demo } from '../../../layout.ts';
 import { failure } from '../common.ts';
 import styles from './MemberSheets.module.css';
 
@@ -66,16 +67,19 @@ function Fields({ draft, set, emailError, emailHint }: { draft: Draft; set: (pat
         <span class={styles.label}>Colour</span>
         <Colours value={draft.color} onValue={(color) => set({ color })} />
       </div>
-      <div class={styles.field}>
-        <span class={styles.label}>Kind</span>
-        <Segmented label="Kind" options={KINDS} value={draft.kid ? 'kid' : 'adult'} onChange={(v) => set({ kid: v === 'kid' })} />
-      </div>
+      {/* a demo takes no email addresses, so nobody can be added as, or turned into, an adult */}
+      {demo.value ? null : (
+        <div class={styles.field}>
+          <span class={styles.label}>Kind</span>
+          <Segmented label="Kind" options={KINDS} value={draft.kid ? 'kid' : 'adult'} onChange={(v) => set({ kid: v === 'kid' })} />
+        </div>
+      )}
       {draft.kid ? (
         <div class={styles.toggle}>
           <span>Earns and spends stars</span>
           <Toggle label="Earns and spends stars" checked={draft.stars} onChange={(stars) => set({ stars })} />
         </div>
-      ) : (
+      ) : demo.value ? null : (
         <TextField
           label="Email to sign in"
           type="email"
@@ -113,7 +117,7 @@ export function AddMemberSheet({ used, close, onSaved }: { used: string[]; close
   const [draft, setDraft] = useState<Draft>({
     name: '',
     color: COLOURS.find(([hex]) => !used.includes(hex))?.[0] ?? COLOURS[0]![0],
-    kid: false,
+    kid: !!demo.value,
     email: '',
     stars: true,
     birthday: '',

@@ -73,6 +73,9 @@ const tileFlow = (t: (typeof TILES)[number]): Flow => ({
 
 const LAYOUT_ROUTES = ['/', '/calendar/week', '/calendar/day', '/calendar/month', '/chores', '/rewards', '/lists', '/meals', '/recipes', '/photos', '/weather', '/settings', '/settings/sync', '/settings/meals/pantry', '/notes', '/draw/gallery', '/menu'];
 
+/** The signed-in household answers as a demo would (the shell.demo action). Flows do not run `reach`, so each starts with this. */
+const asDemo: Op[] = [{ goto: '/' }, { do: { name: 'shell.withoutServiceWorker' } }, { do: { name: 'shell.demo' } }];
+
 export const shell: Feature[] = [
   {
     id: 'shell',
@@ -122,6 +125,45 @@ export const shell: Feature[] = [
           { offline: false },
           ...go('Today'),
           { notVisible: { role: 'status', hasText: 'offline' } },
+        ],
+      },
+    ],
+  },
+  {
+    id: 'shell.demo',
+    title: 'Demo bar',
+    description:
+      'A demo household (made by a host; none exists here, so the flows answer /api/auth/me as one would) has a slim bar above every screen: "This is a demo. It’s deleted after a day." and the host’s link. Settings leaves out what a demo cannot do.',
+    routes: [],
+    owns: ['packages/core/web/src/shell/DemoBar.tsx', 'packages/core/web/src/shell/shell.module.css', 'packages/core/web/src/screens/settings/pages.ts', 'packages/core/worker/src/demo/**'],
+    reach: [...asDemo, { goto: '/' }],
+    states: { default: { about: 'a demo household, on Today' } },
+    checks: [{ visible: { role: 'complementary', name: 'Demo' } }, { text: 'This is a demo. It’s deleted after a day.' }, { visible: { role: 'link', name: 'Make your own' } }],
+    flows: [
+      {
+        name: 'the bar covers nothing and stays on every screen',
+        ops: [
+          ...asDemo,
+          ...['/', '/calendar/week', '/lists', '/meals', '/draw/gallery'].flatMap((route): Op[] => [
+            { goto: route },
+            { visible: { role: 'complementary', name: 'Demo' } },
+            { do: { name: 'shell.demoBar' } },
+            { do: { name: 'shell.layoutShape', args: { route } } },
+          ]),
+        ],
+      },
+      {
+        name: 'settings leave out what a demo cannot do',
+        ops: [
+          ...asDemo,
+          { goto: '/settings/devices' },
+          { visible: { role: 'complementary', name: 'Demo' } },
+          { text: 'Also signed in' },
+          { notVisible: { role: 'link', name: '/Pair a frame or tablet/' } },
+          { notVisible: { role: 'link', name: '/^Notifications/' } },
+          { notVisible: { role: 'link', name: '/^Connected apps/' } },
+          { goto: '/settings/notifications' },
+          { url: '/settings' },
         ],
       },
     ],

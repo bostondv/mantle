@@ -42,10 +42,12 @@ export function setSessionCookie<E extends { Bindings: { ENV: string; SESSION_KE
   householdId: string,
   token: string,
   kind: SessionKind,
+  /** Shorter than the kind's usual life: a demo's session ends with the demo. */
+  maxAgeSeconds = SESSION_TTL[kind] / 1000,
 ): Promise<void> {
   return scopedCredential(householdId, token, c.env.SESSION_KEY).then((value) => {
     const { name, secure } = cookieSettings(c);
-    setCookie(c, name, value, { httpOnly: true, secure, sameSite: 'Lax', path: '/', maxAge: Math.floor(SESSION_TTL[kind] / 1000) });
+    setCookie(c, name, value, { httpOnly: true, secure, sameSite: 'Lax', path: '/', maxAge: Math.floor(maxAgeSeconds) });
   });
 }
 
@@ -117,7 +119,8 @@ export async function loadSession(c: Ctx): Promise<Session | null> {
   const now = Date.now();
   if (!row || row.expires_at <= now) return null;
   let expires_at = row.expires_at;
-  if (now - row.last_seen_at > TOUCH_AFTER) {
+  // a demo's session ends when the demo does: it never slides
+  if (!c.var.demo && now - row.last_seen_at > TOUCH_AFTER) {
     expires_at = now + SESSION_TTL[row.kind];
     await c.var.db.update(schema.sessions).set({ last_seen_at: now, expires_at }).where(eq(schema.sessions.id, id));
     if (source === 'cookie') await setSessionCookie(c, c.var.householdId, token, row.kind);

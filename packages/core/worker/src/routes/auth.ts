@@ -33,6 +33,7 @@ authRoutes.get('/me', (c) => {
     role: roleOf(c),
     device_name: s.device_name,
     dev_signin: c.var.providers.identity.allowsDevSignIn(),
+    ...(c.var.demo ? { demo: c.var.demo } : {}),
   };
   return c.json(body);
 });

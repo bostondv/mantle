@@ -6,6 +6,7 @@ import type { DevicesResponse, GoogleStatus, HouseholdResponse, ImportTokenStatu
 import { Avatar, SearchField } from '@fd/ui';
 import { extraSettingsCards, type SettingsCard } from '../../extensions.ts';
 import { useQuery } from '../../data.ts';
+import { demo } from '../../layout.ts';
 import { current, navigate } from '../../router.ts';
 import { ago } from '../../shell/format.ts';
 import { useSignOut } from '../../signout.ts';
@@ -58,7 +59,8 @@ export function Index({
   const phoneRecipes = useQuery<ImportTokenStatus>(IMPORT_TOKEN, { poll: false });
   const { leaving, signOut } = useSignOut();
   const at = path ? rowOf(path) : null;
-  const cards = extraSettingsCards();
+  const isDemo = !!demo.value;
+  const cards = isDemo ? [] : extraSettingsCards();
   const failed = (q: { error: { value: unknown } }) => (q.error.value ? null : undefined);
 
   const pending = invites.data.value?.invites.length;
@@ -68,7 +70,7 @@ export function Index({
 
   // choosing a result (a link) ends the search
   useEffect(() => setText(''), [current.value.path]);
-  const hits = findSettings(text, status?.available !== false);
+  const hits = findSettings(text, status?.available !== false, isDemo);
 
   const row = (to: string, lead: string, sub: string) => {
     const page = pageAt(to)!;
@@ -101,13 +103,17 @@ export function Index({
               current={at === '/settings/profile'}
               onPointerDown={() => void preload(pageAt('/settings/profile')!.load).catch(() => undefined)}
             />
-            {row('/settings/sync', 'refresh-cw', syncLine(status, statusFailed))}
-            {row('/settings/apps', 'plug', line([connected, recipes], 'Assistants, iPhone recipes'))}
-            {row('/settings/notifications', 'alarm-clock', 'Alerts, reminders, devices')}
+            {isDemo ? null : (
+              <>
+                {row('/settings/sync', 'refresh-cw', syncLine(status, statusFailed))}
+                {row('/settings/apps', 'plug', line([connected, recipes], 'Assistants, iPhone recipes'))}
+                {row('/settings/notifications', 'alarm-clock', 'Alerts, reminders, devices')}
+              </>
+            )}
           </Group>
           <Group title="Family" level={2}>
             {row('/settings/people', 'users', line([h && many(h.members.length, 'member'), pending ? many(pending, 'invitation') : null], WAIT))}
-            {row('/settings/family', 'house', 'Name, time zone, weather')}
+            {row('/settings/family', 'house', isDemo ? 'Name, time zone' : 'Name, time zone, weather')}
             {row('/settings/meals', 'utensils', line(['Meal times', staples ? many(staples, 'pantry staple') : null], WAIT))}
             {row('/settings/devices', 'smartphone', line([devices.data.value ? `${devices.data.value.devices.length} signed in` : failed(devices)], 'Signed-in devices'))}
           </Group>
@@ -115,7 +121,7 @@ export function Index({
             {cards.map((c) => (
               <LinkRow key={c.id} href={cardPath(c.id)} lead={c.icon ?? 'settings'} title={c.label} sub={c.summary ? <Summary card={c} /> : undefined} current={at === cardPath(c.id)} />
             ))}
-            {row('/settings/data', 'database', dataLine(status, statusFailed))}
+            {row('/settings/data', 'database', isDemo ? 'Recent changes' : dataLine(status, statusFailed))}
           </Group>
           <Group>
             <ActionRow icon="log-out" label="Sign out" loading={leaving} onClick={() => void signOut()} />

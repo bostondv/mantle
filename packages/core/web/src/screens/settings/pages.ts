@@ -31,23 +31,25 @@ export interface Page {
   finds: string[];
   /** only where this server has Google (GoogleStatus.available) */
   google?: boolean;
+  /** what a demo household cannot do (worker demo/refuse.ts): true hides the page, a list hides those finds */
+  noDemo?: true | string[];
 }
 
 export const PAGES: Page[] = [
   { path: '/settings/profile', title: 'Profile', load: () => import('./pages/Profile.tsx'), finds: ['Your name', 'Your colour', 'Leave the household'] },
-  { path: '/settings/sync', title: 'Sync', load: () => import('./pages/Sync.tsx'), finds: ['Your calendar', 'Family calendar', 'My chores sync', 'Up-for-grabs chores sync', 'Calendar links (school, sports, Outlook, Apple)'] },
-  { path: '/settings/sync/google', title: 'Google', parent: '/settings/sync', load: () => import('./pages/Google.tsx'), finds: ['Google account', 'Connect Google', 'Disconnect Google'], google: true },
-  { path: '/settings/sync/lists', title: 'Lists you sync', parent: '/settings/sync', load: () => import('./pages/SyncLists.tsx'), finds: ['Lists sync', 'Google Tasks'] },
-  { path: '/settings/apps', title: 'Connected apps', load: () => import('./pages/Apps.tsx'), finds: ['Assistants (Claude, ChatGPT, MCP)'] },
-  { path: '/settings/apps/assistant', title: 'Connect an assistant', parent: '/settings/apps', load: () => import('./pages/Assistant.tsx'), finds: ['Access tokens', 'Server URL'] },
-  { path: '/settings/apps/iphone', title: 'Recipes from your iPhone', parent: '/settings/apps', load: () => import('./pages/Iphone.tsx'), finds: ['Recipe Shortcut', 'Import token'] },
-  { path: '/settings/notifications', title: 'Notifications', load: () => import('./NotificationsPage.tsx'), finds: ['Push notifications', 'Leave soon reminders', 'Chore reminders', 'Meal prep alerts', 'List notifications'] },
-  { path: '/settings/people', title: 'People', load: () => import('./pages/People.tsx'), finds: ['Members, birthdays and stars', 'Invitations', 'Primary member'] },
-  { path: '/settings/family', title: 'Family details', load: () => import('./pages/Family.tsx'), finds: ['Family name', 'Time zone', 'Weather place'] },
+  { path: '/settings/sync', noDemo: true, title: 'Sync', load: () => import('./pages/Sync.tsx'), finds: ['Your calendar', 'Family calendar', 'My chores sync', 'Up-for-grabs chores sync', 'Calendar links (school, sports, Outlook, Apple)'] },
+  { path: '/settings/sync/google', noDemo: true, title: 'Google', parent: '/settings/sync', load: () => import('./pages/Google.tsx'), finds: ['Google account', 'Connect Google', 'Disconnect Google'], google: true },
+  { path: '/settings/sync/lists', noDemo: true, title: 'Lists you sync', parent: '/settings/sync', load: () => import('./pages/SyncLists.tsx'), finds: ['Lists sync', 'Google Tasks'] },
+  { path: '/settings/apps', noDemo: true, title: 'Connected apps', load: () => import('./pages/Apps.tsx'), finds: ['Assistants (Claude, ChatGPT, MCP)'] },
+  { path: '/settings/apps/assistant', noDemo: true, title: 'Connect an assistant', parent: '/settings/apps', load: () => import('./pages/Assistant.tsx'), finds: ['Access tokens', 'Server URL'] },
+  { path: '/settings/apps/iphone', noDemo: true, title: 'Recipes from your iPhone', parent: '/settings/apps', load: () => import('./pages/Iphone.tsx'), finds: ['Recipe Shortcut', 'Import token'] },
+  { path: '/settings/notifications', noDemo: true, title: 'Notifications', load: () => import('./NotificationsPage.tsx'), finds: ['Push notifications', 'Leave soon reminders', 'Chore reminders', 'Meal prep alerts', 'List notifications'] },
+  { path: '/settings/people', noDemo: ['Invitations'], title: 'People', load: () => import('./pages/People.tsx'), finds: ['Members, birthdays and stars', 'Invitations', 'Primary member'] },
+  { path: '/settings/family', noDemo: ['Weather place'], title: 'Family details', load: () => import('./pages/Family.tsx'), finds: ['Family name', 'Time zone', 'Weather place'] },
   { path: '/settings/meals', title: 'Meals and groceries', load: () => import('./pages/Meals.tsx'), finds: ['Meal times', 'Meals on the calendar', 'Grocery list'] },
   { path: '/settings/meals/pantry', title: 'Pantry staples', parent: '/settings/meals', load: () => import('./pages/Pantry.tsx'), finds: ['Pantry staples'] },
-  { path: '/settings/devices', title: 'Devices', load: () => import('./pages/Devices.tsx'), finds: ['This device’s name', 'Signed-in devices', 'Pair a frame or tablet'] },
-  { path: '/settings/data', title: 'Data', load: () => import('./pages/Data.tsx'), finds: ['Backups', 'Export everything', 'Recent changes'] },
+  { path: '/settings/devices', noDemo: ['Pair a frame or tablet'], title: 'Devices', load: () => import('./pages/Devices.tsx'), finds: ['This device’s name', 'Signed-in devices', 'Pair a frame or tablet'] },
+  { path: '/settings/data', noDemo: ['Backups', 'Export everything'], title: 'Data', load: () => import('./pages/Data.tsx'), finds: ['Backups', 'Export everything', 'Recent changes'] },
 ];
 
 export const pageAt = (path: string): Page | undefined => PAGES.find((p) => p.path === path);
@@ -65,11 +67,12 @@ export interface Hit {
 const words = (s: string) => s.toLowerCase().split(/\s+/).filter(Boolean);
 
 /** Settings whose name, or whose page's name, holds every word of `query`. The product's pages are searched too. */
-export function findSettings(query: string, hasGoogle: boolean): Hit[] {
+export function findSettings(query: string, hasGoogle: boolean, isDemo = false): Hit[] {
   const wanted = words(query);
   if (!wanted.length) return [];
-  const all: Hit[] = PAGES.filter((p) => hasGoogle || !p.google).flatMap((p) => p.finds.map((label) => ({ label, page: p.title, path: p.path })));
-  for (const c of extraSettingsCards()) for (const label of [c.label, ...(c.keywords ?? [])]) all.push({ label, page: c.label, path: cardPath(c.id) });
+  const all: Hit[] = PAGES.filter((p) => (hasGoogle || !p.google) && !(isDemo && p.noDemo === true)).flatMap((p) => p.finds.filter((f) => !(isDemo && p.noDemo !== true && p.noDemo?.includes(f))).map((label) => ({ label, page: p.title, path: p.path })));
+  // the product's pages are about its account, which a demo has none of
+  for (const c of isDemo ? [] : extraSettingsCards()) for (const label of [c.label, ...(c.keywords ?? [])]) all.push({ label, page: c.label, path: cardPath(c.id) });
   return all.filter((h) => {
     const text = `${h.label} ${h.page}`.toLowerCase();
     return wanted.every((w) => text.includes(w));

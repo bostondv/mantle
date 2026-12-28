@@ -1,4 +1,5 @@
 import type { Entitlements, HouseholdConfig } from '@fd/shared';
+import type { DemoInfo } from './demo/create.ts';
 import type { Session } from './auth/session.ts';
 import type { Db } from './db/index.ts';
 import type { Directory } from './tenancy.ts';
@@ -91,6 +92,8 @@ export type AppEnv = {
     db: Db;
     /** The household this Durable Object serves (its id, set by the front). */
     householdId: string;
+    /** Set on a demo household (household/do.ts createDemo), null on every real one. */
+    demo: DemoInfo | null;
     /** The household's settings and members, read from its database for this request (household.ts). Not set up: a placeholder. */
     household: HouseholdConfig;
     providers: Providers;

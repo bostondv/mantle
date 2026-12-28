@@ -1,12 +1,15 @@
 // Fetch wrapper: same-origin JSON, typed errors, 401 -> sign-in. Always sends a JSON content type on writes
 // (the Worker requires it, plus a matching Origin which browsers add themselves).
 import type { PlanRefusal } from '@fd/shared';
+import { toast } from '@fd/ui';
 import { reportPlanLimit, reportPlanRequired } from './extensions.ts';
 import { getNativeBridge, resolveApiUrl, type NativeBridge } from './native.ts';
 import { forgetBoot, reachable } from './net.ts';
 
 /** The JSON body of an error answer: `error` is the code, `message` (optional) the sentence to show. */
 export type ErrorBody = { error?: unknown; message?: unknown; [key: string]: unknown };
+
+export const DEMO_UNAVAILABLE = "This isn't available in the demo.";
 
 export class ApiError extends Error {
   constructor(
@@ -18,6 +21,8 @@ export class ApiError extends Error {
   ) {
     super(message ?? code);
     this.name = 'ApiError';
+    // said here, once for every way a request is made (identical toasts do not stack)
+    if (code === 'demo_unavailable') toast(DEMO_UNAVAILABLE, { kind: 'error' });
   }
   /** Network errors and 5xx are worth retrying; 4xx are not. */
   get retryable() {

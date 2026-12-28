@@ -1,6 +1,6 @@
 // Import helpers for the Add recipe sheet: links, photos (resized before upload) and friendly messages for the Worker's errors.
 import type { Draft } from '@fd/shared';
-import { ApiError } from '../../../api.ts';
+import { ApiError, DEMO_UNAVAILABLE } from '../../../api.ts';
 
 /** A caption shorter than this is not used (the Worker's rule for social posts). */
 export const CAPTION_MIN = 40;
@@ -9,6 +9,7 @@ export const CAPTION_MIN = 40;
 const MAX_PHOTO_PX = 1568;
 
 const MESSAGES: Record<string, string> = {
+  demo_unavailable: DEMO_UNAVAILABLE,
   url_not_allowed: "That link can't be opened. Paste the full address of a recipe page.",
   fetch_failed: "Couldn't reach that page. Check the link and try again.",
   no_recipe_found: "Couldn't find a recipe there. Try pasting the recipe text, or scan a photo of it.",

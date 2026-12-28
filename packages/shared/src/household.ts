@@ -52,6 +52,12 @@ export interface ClockInfo {
   fixed: boolean;
 }
 
+/** A "try it without signing up" demo household: when it ends, and the host's link in the demo bar. */
+export interface DemoInfo {
+  expires_at: number;
+  link: { label: string; href: string };
+}
+
 /** GET /api/household */
 export interface HouseholdResponse extends HouseholdConfig {
   clock: ClockInfo;

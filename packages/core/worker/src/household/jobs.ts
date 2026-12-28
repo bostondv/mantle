@@ -33,8 +33,8 @@ export interface PartReport {
 
 export interface JobReport {
   job: JobName;
-  /** Why the job did nothing, when it did nothing (the household is not set up). */
-  skipped?: 'not_set_up';
+  /** Why the job did nothing, when it did nothing (the household is not set up, or is a demo). */
+  skipped?: 'not_set_up' | 'demo';
   parts: PartReport[];
 }
 

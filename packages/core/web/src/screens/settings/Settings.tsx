@@ -7,7 +7,7 @@ import type { GoogleStatus, HouseholdResponse } from '@fd/shared';
 import { Button, EmptyState, Icon, toast } from '@fd/ui';
 import { extraSettingsCards } from '../../extensions.ts';
 import { useQuery } from '../../data.ts';
-import { session, useLayout } from '../../layout.ts';
+import { demo, session, useLayout } from '../../layout.ts';
 import { current, navigate } from '../../router.ts';
 import { usePageHeader } from '../../shell/header.ts';
 import { GOOGLE_RESULTS, HOUSEHOLD, STATUS } from './common.ts';
@@ -38,8 +38,15 @@ function AdultSettings() {
 
   // wide screens always show a page: the first one, until one is chosen
   const shown = path === '/settings' && !phone ? PAGES[0]!.path : path;
-  const page = pageAt(shown);
-  const card = page ? undefined : extraSettingsCards().find((c) => cardPath(c.id) === shown);
+  const found = pageAt(shown);
+  const foundCard = found ? undefined : extraSettingsCards().find((c) => cardPath(c.id) === shown);
+  // a demo has no such page, whatever the address
+  const hidden = !!demo.value && (found?.noDemo === true || !!foundCard);
+  useEffect(() => {
+    if (hidden) navigate('/settings', { replace: true });
+  }, [hidden]);
+  const page = hidden ? undefined : found;
+  const card = hidden ? undefined : foundCard;
   const title = page?.title ?? card?.label;
   const parent = page?.parent ? pageAt(page.parent) : undefined;
   usePageHeader(phone && title ? { title, back: parent?.path ?? '/settings' } : { title: 'Settings', back: '/menu', fill: true });

@@ -4,6 +4,7 @@ import { booted, useLayout } from '../layout.ts';
 import { current } from '../router.ts';
 import { installKeyboard } from './keyboard.ts';
 import { AddMenu } from './AddMenu.tsx';
+import { DemoBar } from './DemoBar.tsx';
 import { OfflineBanner } from './OfflineBanner.tsx';
 import { pageHeader } from './header.ts';
 import { ProductBanner } from './ProductBanner.tsx';
@@ -28,6 +29,7 @@ export function Shell({ children }: { children: ComponentChildren }) {
     <div class={`${styles.app}${bare ? ` ${styles.bare}` : ''}`} data-layout={layout} data-fill={h.fill && !bare ? '' : undefined}>
       {!bare && layout === 'wide' ? <Rail /> : null}
       <div class={styles.main}>
+        <DemoBar />
         {!bare && !h.hidden ? <TopBar /> : null}
         {!bare ? <ProductBanner /> : null}
         <main class={styles.content} id="main">

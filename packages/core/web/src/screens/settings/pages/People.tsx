@@ -5,6 +5,7 @@ import { Avatar, Button, confirmSheet, toast } from '@fd/ui';
 import { api } from '../../../api.ts';
 import { useQuery } from '../../../data.ts';
 import { shortDate } from '../../../shell/format.ts';
+import { demo } from '../../../layout.ts';
 import { calendarsOf, failure, INVITES, isAdult, reloadHousehold, useGoogleQuery, type PendingInvite, type PendingInvites } from '../common.ts';
 import type { PageProps } from '../pages.ts';
 import { ActionRow, FailedRow, Group, LoadingRows, OpenRow, Row, Tag, Value } from '../rows.tsx';
@@ -37,7 +38,7 @@ export default function People({ household, me, isPrimary, primaryName, connecte
         ))}
         <ActionRow icon="plus" label="Add a person" onClick={() => setOpen('add')} />
       </Group>
-      <Invitations {...{ household }} />
+      {demo.value ? null : <Invitations {...{ household }} />}
       <Group title="Primary member" note="Their account runs the family calendar, meals on it, shared chores and backups.">
         {isPrimary ? (
           <OpenRow lead="star" title={me.name} sub={adults.length ? 'Hand the role to another adult' : 'Another adult has to sign in before you can hand it over'} disabled={!adults.length} onClick={() => setOpen('transfer')} />
