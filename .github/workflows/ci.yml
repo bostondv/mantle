@@ -11,18 +11,21 @@ jobs:
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 12.31.0
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-          cache: npm
-      - run: npm ci
-      - run: npm run typecheck
-      - run: npm run lint
-      - run: npm run features -- check
-      - run: npm run check:boundary
-      - run: npm run check:pii
-      - run: npm test
-      - run: npm run test:scripts
-      - run: npm run build:self
-      - run: npm run size
-      - run: npm run check:dist
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm run typecheck
+      - run: pnpm run lint
+      - run: pnpm run features -- check
+      - run: pnpm run check:boundary
+      - run: pnpm run check:pii
+      - run: pnpm test
+      - run: pnpm run test:scripts
+      - run: pnpm run build:self
+      - run: pnpm run size
+      - run: pnpm run check:dist
