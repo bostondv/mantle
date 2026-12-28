@@ -7,6 +7,7 @@
  *   npm run quality -- --changed            features owning the files changed since origin/main (and the working tree); shared code = all
  *   anything else goes to Playwright (--project phone, --grep J2, ...). QUALITY_PROJECTS=phone,frame also narrows the profiles.
  *   QUALITY_MODE=all|scans|perf|nontimed|timed narrows which suites run (default: all).
+ *   QUALITY_PERF=auto (what verify sets) leaves the timed journeys out when nothing changed since the last deploy can affect speed.
  *
  * In default/scans mode (without --project/--grep/--list or QUALITY_REUSE=1), non-timed layout scans & resilience checks run
  * in parallel across `phone` and `frame` on separate ports/state dirs, and timed perf journeys (J1-J8, R1) run serially afterward
@@ -22,6 +23,7 @@ import { changedFiles, select, selectChanged, splitPatterns, unmatchedPatterns, 
 import { adapter } from '../e2e/featuremap.adapter.ts';
 import { features, journeys } from '../e2e/features/index.ts';
 import { corePath, layout, ROOT } from './lib/layout.ts';
+import { filesSinceLive, speedFiles } from './lib/speed.ts';
 import { LOCAL_BUILD_DIR } from './local-build.ts';
 import type { Profile } from '../e2e/quality/budgets.ts';
 import { dedupedScansByArea, flowRunsOnProfile, includeFlowForMode, parseQualityMode, perfFlowsFor, type QualityMode } from '../e2e/quality/lib/plan.ts';
@@ -104,7 +106,10 @@ const hasFlows = (profiles: Profile[], flowMode: QualityMode) =>
 const runPhonePass1 = allowedProjects.includes('phone') && hasScans('phone');
 const frameModePass1: QualityMode = mode === 'all' ? 'nontimed' : 'scans';
 const runFramePass1 = allowedProjects.includes('frame') && (hasScans('tablet') || (mode === 'all' && hasFlows(['frame'], 'nontimed')));
-const timedProfiles = mode === 'all' ? allowedProjects.filter((p) => hasFlows([p], 'timed')) : [];
+const unchanged = env.QUALITY_PERF === 'auto' ? filesSinceLive(ROOT, corePath()) : null;
+const skipTimed = !!unchanged && speedFiles(unchanged).length === 0;
+if (skipTimed) console.log(`quality: ${unchanged.length} changed file(s), none can affect speed: timed journeys skipped (QUALITY_PERF=always runs them)`);
+const timedProfiles = mode === 'all' && !skipTimed ? allowedProjects.filter((p) => hasFlows([p], 'timed')) : [];
 
 interface TaskSpec {
   name: string;

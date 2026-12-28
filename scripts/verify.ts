@@ -48,6 +48,7 @@ const env = {
   QUALITY_PORT: process.env.QUALITY_PORT ?? '5198',
   E2E_TARGET: 'prod',
   QUALITY_SKIP_BUILD: '1',
+  QUALITY_PERF: process.env.QUALITY_PERF ?? 'auto',
 };
 
 const steps: Step[] = [

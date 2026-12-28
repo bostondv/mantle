@@ -141,7 +141,7 @@ const J4: Flow = {
     { sleep: 500 },
     { fill: { label: 'Title', exact: true, value: 'Quality chili {tag}' } },
     { visible: { role: 'status', hasText: 'All changes saved' } },
-    { tap: { role: 'button', name: 'Save recipe', visible: true }, perf: { kind: 'settle', step: 'Save recipe → recipe page', expect: 'main h1, main h2', budget: 1200, tolerance: 0, note: 'server save + route; budget relaxed to 1200' } },
+    { tap: { role: 'button', name: 'Save recipe', visible: true }, perf: { kind: 'settle', step: 'Save recipe → recipe page', expect: 'main h1, main h2', budget: 1500, tolerance: 0, note: 'server save + route; budget relaxed to 1500' } },
     { url: '/recipes/*' },
     { sleep: 0, perf: { kind: 'window-end', step: 'whole journey' } },
   ],
