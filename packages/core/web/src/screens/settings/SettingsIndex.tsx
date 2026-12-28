@@ -8,10 +8,11 @@ import { extraSettingsCards, type SettingsCard } from '../../extensions.ts';
 import { useQuery } from '../../data.ts';
 import { current, navigate } from '../../router.ts';
 import { ago } from '../../shell/format.ts';
+import { useSignOut } from '../../signout.ts';
 import { DEVICES, IMPORT_TOKEN, INVITES, MCP_TOKENS, PANTRY, type PendingInvites } from './common.ts';
 import { preload } from './loader.ts';
 import { cardPath, findSettings, pageAt, rowOf } from './pages.ts';
-import { Group, LinkRow, Nothing } from './rows.tsx';
+import { ActionRow, Group, LinkRow, Nothing } from './rows.tsx';
 import styles from './shell.module.css';
 
 const many = (n: number, one: string, more = `${one}s`) => `${n} ${n === 1 ? one : more}`;
@@ -55,6 +56,7 @@ export function Index({
   const devices = useQuery<DevicesResponse>(DEVICES, { poll: false });
   const apps = useQuery<McpTokensResponse>(MCP_TOKENS, { poll: false });
   const phoneRecipes = useQuery<ImportTokenStatus>(IMPORT_TOKEN, { poll: false });
+  const { leaving, signOut } = useSignOut();
   const at = path ? rowOf(path) : null;
   const cards = extraSettingsCards();
   const failed = (q: { error: { value: unknown } }) => (q.error.value ? null : undefined);
@@ -114,6 +116,9 @@ export function Index({
               <LinkRow key={c.id} href={cardPath(c.id)} lead={c.icon ?? 'settings'} title={c.label} sub={c.summary ? <Summary card={c} /> : undefined} current={at === cardPath(c.id)} />
             ))}
             {row('/settings/data', 'database', dataLine(status, statusFailed))}
+          </Group>
+          <Group>
+            <ActionRow icon="log-out" label="Sign out" loading={leaving} onClick={() => void signOut()} />
           </Group>
         </>
       )}
