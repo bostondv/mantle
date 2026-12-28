@@ -75,7 +75,7 @@ const steps: Step[] = [
   { name: 'build', cmd: `npm run ${layout.script('build')}` },
   { name: 'size', cmd: 'npm run size' },
   { name: 'check:dist', cmd: 'npm run check:dist' },
-  { name: 'audit', cmd: 'npm audit --omit=dev --audit-level=high' },
+  { name: 'audit', cmd: 'pnpm audit --prod --audit-level=high' },
 ];
 
 const byName = new Map(steps.map((s) => [s.name, s]));
