@@ -1,3 +1,5 @@
+import type { DemoInfo } from './household.ts';
+
 export type SessionKind = 'phone' | 'frame';
 
 /**
@@ -15,6 +17,8 @@ export interface MeResponse {
   device_name: string;
   /** true when the Worker allows the local "Sign in as" buttons */
   dev_signin: boolean;
+  /** set only for a demo household: when it is deleted, and the host's link */
+  demo?: DemoInfo;
 }
 
 /** POST /api/auth/dev-signin (ENV=local only) */

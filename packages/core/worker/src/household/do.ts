@@ -5,10 +5,10 @@ import { DurableObject } from 'cloudflare:workers';
 import { eq } from 'drizzle-orm';
 import type { Hono } from 'hono';
 import type { Entitlements, HouseholdConfig, Member, Usage } from '@fd/shared';
-import { insertSession, sessionOf, type Session } from '../auth/session.ts';
+import { hashToken, insertSession, sessionOf, type Session } from '../auth/session.ts';
 import { phoneDeviceName } from '../auth/ua.ts';
 import type { Db } from '../db/index.ts';
-import { householdLog, members as membersTable } from '../db/schema.ts';
+import { householdLog, members as membersTable, sessions } from '../db/schema.ts';
 import type { AppEnv, Env, HostEnv } from '../env.ts';
 import { loadHousehold, memberById, memberByEmail, signInMembers } from '../household.ts';
 import { lobbyOf } from '../lobby/rpc.ts';
@@ -20,6 +20,9 @@ import { entitlementsSchema, loadEntitlements, storeEntitlements } from '../enti
 import { roomFull } from '../entitlements/guard.ts';
 import { countMembers, usageOf } from '../entitlements/usage.ts';
 import { createHouseholdApp } from './app.ts';
+import { DEMO_MEMBER, demoHouseholdSql, writeDemoContent } from '../demo/content.ts';
+import { DEMO_META, DemoInput, type CreateDemoResult, type DemoInfo } from '../demo/create.ts';
+import { randomToken } from '../lib/crypto.ts';
 import { getProviders } from '../providers/index.ts';
 import { planSetup, writeSetup, MEMBER_COLOURS, type SetupIssue } from './create.ts';
 import { checkHouseholdFile, householdSql, type HouseholdFile } from './file.ts';
@@ -31,7 +34,7 @@ import { anyAdultConnected, runFeeds, runNightly, runSync, type JobName, type Jo
 import { KvStore } from './kv.ts';
 import { migrate, MigrationError, type Migration } from './migrate.ts';
 import { householdPrefix } from './photos.ts';
-import { icsDue, nextAlarm, nightlyDue, type AlarmState } from './schedule.ts';
+import { FIVE_MINUTES, icsDue, nextAlarm, nightlyDue, type AlarmState } from './schedule.ts';
 import { nextFeedSync } from '../calendar/feeds.ts';
 
 export interface HouseholdDOOptions {
@@ -90,6 +93,12 @@ export type ImportResult = { ok: true; members: number } | { ok: false; error: '
 export interface HouseholdRpc {
   status(): Promise<HouseholdStatus>;
   create(input: unknown): Promise<CreateResult>;
+  /**
+   * The host's hook for a "try it without signing up" demo (demo/create.ts): fills a brand-new object with made-up content,
+   * marks it a demo for good, and returns a session token of its main adult that ends with the demo. Nothing in core calls
+   * this: a household is a demo only when a host makes one. Refused when the object already has a household.
+   */
+  createDemo(input: unknown): Promise<CreateDemoResult>;
   destroy(): Promise<{ photosDeleted: number }>;
   runJob(name: JobName): Promise<JobReport>;
   /** The session a token is, or null. */
@@ -190,6 +199,8 @@ export function makeHouseholdDO(options: HouseholdDOOptions): HouseholdDOClass {
      * is gone and every request answers 410.
      */
     #gone = false;
+    /** The demo marker, null for every real household. */
+    #demo: DemoInfo | null = null;
 
     constructor(ctx: DurableObjectState, env: HostEnv) {
       super(ctx, env);
@@ -209,6 +220,7 @@ export function makeHouseholdDO(options: HouseholdDOOptions): HouseholdDOClass {
         db: this.#db,
         householdId: id,
         afterChange: () => this.#reschedule(),
+        demo: () => this.#demo,
         directory: this.#directory,
         lobby: lobbyOf(env),
         defaults,
@@ -223,6 +235,8 @@ export function makeHouseholdDO(options: HouseholdDOOptions): HouseholdDOClass {
         }
         try {
           migrate(ctx.storage, migrations);
+          const demo = getMeta(ctx.storage, DEMO_META);
+          this.#demo = demo === null ? null : (JSON.parse(demo) as DemoInfo);
         } catch (err) {
           this.#failed = true;
           // the name and the error type only: a message can carry data
@@ -238,7 +252,8 @@ export function makeHouseholdDO(options: HouseholdDOOptions): HouseholdDOClass {
       if (request.headers.get(HOUSEHOLD_HEADER) !== this.#householdId) {
         return refused(request, Response.json({ error: 'wrong_household' }, { status: 400 }));
       }
-      const res = await this.#app.fetch(request, this.#scoped);
+      // a demo reaches no model (list aisles are the only use outside the refused routes)
+      const res = await this.#app.fetch(request, this.#demo ? { ...this.#scoped, AI: undefined } : this.#scoped);
       // the app refuses some requests before reading them (not set up, the gate, CSRF, the size limit): their bodies are cancelled
       await discardBody(request);
       return res;
@@ -276,6 +291,40 @@ export function makeHouseholdDO(options: HouseholdDOOptions): HouseholdDOClass {
       return result;
     }
 
+    /** RPC: see HouseholdRpc.createDemo. */
+    async createDemo(input: unknown): Promise<CreateDemoResult> {
+      if (this.#gone) return { ok: false, error: 'deleted' };
+      this.#requireAvailable();
+      const parsed = DemoInput.safeParse(input);
+      if (!parsed.success) return { ok: false, error: 'invalid' };
+      const { timezone, expires_at, link } = parsed.data;
+      const token = randomToken(32);
+      const sessionId = await hashToken(token, this.#scoped.SESSION_KEY);
+      // the household's own clock decides the demo's "today" (fixed in local development); sessions and expiry are real time
+      const today = getProviders(this.#scoped, this.#db, { ...EMPTY, timezone }).clock.now();
+      const now = Date.now();
+      const demo: DemoInfo = { expires_at, link };
+      const result = this.ctx.storage.transactionSync((): CreateDemoResult => {
+        if (this.ctx.storage.sql.exec('SELECT 1 FROM household_settings').toArray().length > 0 || getMeta(this.ctx.storage, DEMO_META) !== null) {
+          return { ok: false, error: 'already_set_up' };
+        }
+        for (const statement of demoHouseholdSql(timezone, now)) this.ctx.storage.sql.exec(statement).toArray();
+        writeDemoContent(this.#syncDb, timezone, today);
+        this.#syncDb
+          .insert(sessions)
+          .values({ id: sessionId, kind: 'phone', member_id: DEMO_MEMBER.id, device_name: 'Demo', user_agent: null, created_at: now, last_seen_at: now, expires_at })
+          .run();
+        setMeta(this.ctx.storage, CREATED_AT, String(now));
+        setMeta(this.ctx.storage, DEMO_META, JSON.stringify(demo));
+        return { ok: true, token, member_id: DEMO_MEMBER.id };
+      });
+      if (result.ok) {
+        this.#demo = demo;
+        await this.#reschedule();
+      }
+      return result;
+    }
+
     /**
      * RPC: deletes the household, once. Its sign-in addresses are released in the directory, its objects in the shared bucket go
      * page by page, the lobby records the tombstone (so the household stays deleted after its object is evicted: see the
@@ -304,7 +353,7 @@ export function makeHouseholdDO(options: HouseholdDOOptions): HouseholdDOClass {
     }
 
     async oauthRefresh(input: RefreshInput): Promise<IssuedTokens | null> {
-      if (!this.#available()) return null;
+      if (!this.#available() || this.#demo) return null;
       return refreshGrant(this.#db, input, await this.#clockNow());
     }
 
@@ -321,7 +370,8 @@ export function makeHouseholdDO(options: HouseholdDOOptions): HouseholdDOClass {
     /** RPC: a session row for a phone (its member must be able to sign in) or a frame. The token is returned once; only its hash is stored. */
     async createSession(opts: NewSession): Promise<string | null> {
       // a deleted household refuses every sign-in (null), as it refuses every other request
-      if (this.#gone) return null;
+      // a demo has the one session it was made with: no other way in
+      if (this.#gone || this.#demo) return null;
       this.#requireAvailable();
       let deviceName = opts.device_name;
       if (opts.kind === 'phone') {
@@ -343,13 +393,13 @@ export function makeHouseholdDO(options: HouseholdDOOptions): HouseholdDOClass {
 
     /** RPC: the member an address signs in to in this household, or null. */
     async memberByEmail(email: string): Promise<SignInTarget | null> {
-      if (!this.#available()) return null;
+      if (!this.#available() || this.#demo) return null;
       return this.#placementOf(email);
     }
 
     /** RPC: the member with this id, if they may sign in (a link or the operator names one). */
     async signInMember(memberId: string): Promise<SignInTarget | null> {
-      if (!this.#available()) return null;
+      if (!this.#available() || this.#demo) return null;
       const household = await loadHousehold(this.#db);
       const member = memberById(household ?? EMPTY, memberId);
       return member && !member.kid && member.email ? { member_id: member.id, name: member.name } : null;
@@ -357,7 +407,7 @@ export function makeHouseholdDO(options: HouseholdDOOptions): HouseholdDOClass {
 
     /** RPC: the members who may sign in (the local development buttons). */
     async signInMembers(): Promise<Member[]> {
-      if (!this.#available()) return [];
+      if (!this.#available() || this.#demo) return [];
       const household = await loadHousehold(this.#db);
       return household ? signInMembers(household) : [];
     }
@@ -369,6 +419,7 @@ export function makeHouseholdDO(options: HouseholdDOOptions): HouseholdDOClass {
      */
     async acceptInvite(input: AcceptInput): Promise<AcceptResult> {
       this.#requireAvailable();
+      if (this.#demo) return { ok: false, error: 'member_gone' };
       const db = this.#db;
       const taken = await db.select({ id: membersTable.id }).from(membersTable).where(eq(membersTable.email, input.email)).get();
       if (taken && taken.id !== input.member_id) return { ok: false, error: 'email_in_use' };
@@ -437,6 +488,7 @@ export function makeHouseholdDO(options: HouseholdDOOptions): HouseholdDOClass {
      */
     async importFile(input: ImportInput): Promise<ImportResult> {
       this.#requireAvailable();
+      if (this.#demo) return { ok: false, error: 'already_set_up' };
       let file: HouseholdFile;
       try {
         file = checkHouseholdFile(input.file as HouseholdFile);
@@ -457,6 +509,8 @@ export function makeHouseholdDO(options: HouseholdDOOptions): HouseholdDOClass {
     /** RPC: runs a job now, as the alarm would. Local tests use this; ENV=local schedules nothing. */
     async runJob(name: JobName): Promise<JobReport> {
       this.#requireAvailable();
+      // a demo syncs, backs up, fetches and notifies nothing
+      if (this.#demo) return { job: name, skipped: 'demo', parts: [] };
       const report = await this.#execute(name);
       await this.#reschedule();
       return report;
@@ -470,6 +524,11 @@ export function makeHouseholdDO(options: HouseholdDOOptions): HouseholdDOClass {
     override async alarm(): Promise<void> {
       try {
         if (!this.#available()) return;
+        if (this.#demo) {
+          // the one thing a demo's alarm does: throw it away once it has expired
+          if (Date.now() >= this.#demo.expires_at) await this.destroy();
+          return;
+        }
         const state = await this.#alarmState();
         if (!state) return;
         const now = Date.now();
@@ -502,8 +561,13 @@ export function makeHouseholdDO(options: HouseholdDOOptions): HouseholdDOClass {
 
     /** Sets the next alarm from the household's state, or clears it when the household is not set up. Never throws. */
     async #reschedule(): Promise<void> {
-      if (this.env.ENV === 'local' || !this.#available()) return;
+      if (!this.#available() || (this.env.ENV === 'local' && !this.#demo)) return;
       try {
+        if (this.#demo) {
+          // at expiry; after it (a failed destroy), again in a few minutes
+          await this.ctx.storage.setAlarm(this.#demo.expires_at > Date.now() ? this.#demo.expires_at : Date.now() + FIVE_MINUTES);
+          return;
+        }
         const state = await this.#alarmState();
         if (state) await this.ctx.storage.setAlarm(nextAlarm(state, Date.now()));
         else await this.ctx.storage.deleteAlarm();

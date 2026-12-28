@@ -51,6 +51,26 @@ export const actions: Record<string, AdapterAction> = {
   },
 
   /**
+   * Makes the signed-in household look like a demo: /api/auth/me answers with the demo field a host's demo household has
+   * (only a host makes one, so there is none to sign in to here). Run shell.withoutServiceWorker first, then go to a page.
+   */
+  'shell.demo': async ({ page }) => {
+    await page.context().route('**/api/auth/me', async (route) => {
+      const res = await route.fetch();
+      const me = (await res.json()) as Record<string, unknown>;
+      await route.fulfill({ response: res, json: { ...me, demo: { expires_at: Date.now() + 86_400_000, link: { label: 'Make your own', href: '/menu' } } } });
+    });
+  },
+
+  /** The demo bar sits wholly above the top bar (it covers no control), and its link is a full hit area. */
+  'shell.demoBar': async ({ page }) => {
+    const bar = page.getByRole('complementary', { name: 'Demo' });
+    const [box, link, top] = await Promise.all([bar.boundingBox(), bar.getByRole('link').boundingBox(), page.getByRole('banner').boundingBox()]);
+    expect(link!.height, 'the link is at least 44 px tall').toBeGreaterThanOrEqual(44);
+    expect(box!.y + box!.height, 'the bar ends where the top bar starts').toBeLessThanOrEqual(top!.y + 1);
+  },
+
+  /**
    * Phone (WebKit): a flow that holds or fails a request with a network op needs the page out of the service worker's control,
    * since WebKit does not hand a controlled page's requests to the test's routes. Unregisters the worker, answers its script 404
    * for the rest of the test (so it does not come back), and reloads the page, which is then uncontrolled. Chromium routes

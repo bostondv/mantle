@@ -1,5 +1,5 @@
 import { effect, signal } from '@preact/signals';
-import type { MeResponse } from '@fd/shared';
+import type { DemoInfo, MeResponse } from '@fd/shared';
 
 export type Layout = 'phone' | 'wide';
 
@@ -29,6 +29,8 @@ export const useCoarsePointer = (): boolean => coarse.value;
 
 /** The signed-in session (GET /api/auth/me), set once at boot. */
 export const session = signal<MeResponse | null>(null);
+/** Set when this is a demo household (MeResponse.demo): the shell shows the demo bar, Settings hides what a demo refuses. */
+export const demo = signal<DemoInfo | null>(null);
 /** True once /api/auth/me and /api/clock have answered (or the saved copy stands in offline). Screens render only after this. */
 export const booted = signal(false);
 /** Set when boot could not reach the server and there is no saved session to fall back on. */

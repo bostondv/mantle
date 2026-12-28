@@ -1,6 +1,7 @@
 // What the household app and the in-process app the assistant tools call (mcp/internal.ts) share, so a route answers both the same.
 import type { Context, Hono, Next } from 'hono';
 import { HTTPException } from 'hono/http-exception';
+import { DEMO_REFUSAL, DemoRefused } from '../demo/refuse.ts';
 import { PlanRefused } from '../entitlements/guard.ts';
 import type { AppEnv } from '../env.ts';
 import { GoogleNotConnected } from '../google/tokens.ts';
@@ -19,6 +20,7 @@ export function mountAfterWrites(app: Hono<AppEnv>, afterChange: () => Promise<v
 
 export function onRouteError(err: Error, c: Context<AppEnv>): Response {
   if (err instanceof HTTPException) return c.json({ error: err.message || 'error' }, err.status);
+  if (err instanceof DemoRefused) return c.json(DEMO_REFUSAL, 403);
   // the plan refuses an add or a use: the caller sees the cap or the feature (entitlements/guard.ts), never a server error
   if (err instanceof PlanRefused) return c.json(err.refusal, 402);
   // a household read or write that needs a Google connection nobody holds (the primary's, or a member calendar's owner's)

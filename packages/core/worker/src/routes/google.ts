@@ -62,7 +62,8 @@ async function statusBody(c: Ctx): Promise<GoogleStatus> {
   const h = c.var.household;
   const me = callerConnection(c);
   return {
-    available: oauthConfigured(c.env),
+    // a demo household cannot connect Google (demo/refuse.ts), so the screens offer none of it
+    available: oauthConfigured(c.env) && !c.var.demo,
     me: me ? await connectionStatus(c.env, me) : NO_CONNECTION,
     household: {
       ...(await connectionStatus(c.env, householdConnection(h))),

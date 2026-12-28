@@ -10,6 +10,7 @@ import { isBirthdayText } from '../calendar/birthdays.ts';
 import type { Db } from '../db/index.ts';
 import { householdLog, householdSettings, importTokens, mcpTokens, oauthGrants, lists, members, pushDevices, sessions } from '../db/schema.ts';
 import { CHORES_SYNC_KEYS } from '../chores/sync.ts';
+import { DemoRefused } from '../demo/refuse.ts';
 import type { AppEnv } from '../env.ts';
 import { exportDatabase } from '../backup/export.ts';
 import { adoptLegacyAccount, clearAccount } from '../google/store.ts';
@@ -248,6 +249,8 @@ householdRoutes.get('/log', zValidator('query', z.object({ limit: z.coerce.numbe
 householdRoutes.patch('/', requireAdult, zValidator('json', settingsPatch), async (c) => {
   const b = c.req.valid('json');
   const actor = adultOf(c)!;
+  // a demo's weather is for its own fixed city: a new place would be looked up with the weather service
+  if (c.var.demo && b.location !== undefined) throw new DemoRefused();
   if (roleOf(c) !== 'primary' && PRIMARY_ONLY.some((k) => b[k] !== undefined)) {
     return forbidden(c, 'Only the primary member can change the family calendar, the chores list, the meals on the calendar or the primary member.');
   }
@@ -344,6 +347,7 @@ householdRoutes.post('/members', requireAdult, zValidator('json', createMember),
   const actor = adultOf(c)!;
   const kid = b.kid ?? false;
   const address = b.email ?? null;
+  if (c.var.demo && address) throw new DemoRefused();
   if (kid && address) return badRequest(c, 'kids cannot have an email');
   if (!kid && !address) return badRequest(c, 'an adult needs an email to sign in');
   if (b.birthday && b.birthday > dayOf(now(c), c.var.providers.clock.timezone)) return badRequest(c, 'a birthday cannot be in the future');
@@ -401,6 +405,7 @@ householdRoutes.patch('/members/:id', requireAdult, zValidator('param', memberPa
   const row = await db.select().from(members).where(eq(members.id, id)).get();
   if (!row || row.archived_at !== null) return c.json({ error: 'not_found' }, 404);
 
+  if (c.var.demo && b.email !== undefined && b.email !== row.email) throw new DemoRefused();
   const nextKid = b.kid ?? row.kid;
   const nextEmail = b.email === undefined ? row.email : b.email;
   if (nextKid && nextEmail) return badRequest(c, 'kids cannot have an email');

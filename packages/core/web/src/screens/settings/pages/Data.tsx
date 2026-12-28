@@ -5,6 +5,7 @@ import type { BackupNowResponse, BackupRecord, HouseholdLogEntry, HouseholdLogRe
 import { Button, toast } from '@fd/ui';
 import { api } from '../../../api.ts';
 import { refresh, useQuery } from '../../../data.ts';
+import { demo } from '../../../layout.ts';
 import { ago } from '../../../shell/format.ts';
 import { failure, LOG, STATUS } from '../common.ts';
 import type { PageProps } from '../pages.ts';
@@ -52,7 +53,7 @@ export default function Data({ household, status, isPrimary, primaryName }: Page
   const up = status?.household.connected;
   return (
     <>
-      {status?.available ? (
+      {status?.available && !demo.value ? (
         <Group title="Backups">
           <Row lead="cloud" title="Nightly backup to Google Drive" sub={up ? backupLine(status.household.last_backup) : `Off until ${isPrimary ? 'you connect' : `${primaryName} connects`} Google in Sync`}>
             {up && isPrimary ? (
@@ -63,9 +64,11 @@ export default function Data({ household, status, isPrimary, primaryName }: Page
           </Row>
         </Group>
       ) : null}
-      <Group title="Your copy" note="One file with everything the household keeps, except sign-in sessions. It holds everyone’s email address and your calendar links, so keep it private.">
-        <ActionRow icon="download" label="Export everything" loading={busy === 'export'} onClick={() => void exportAll()} />
-      </Group>
+      {demo.value ? null : (
+        <Group title="Your copy" note="One file with everything the household keeps, except sign-in sessions. It holds everyone’s email address and your calendar links, so keep it private.">
+          <ActionRow icon="download" label="Export everything" loading={busy === 'export'} onClick={() => void exportAll()} />
+        </Group>
+      )}
       <Changes names={new Map(household.members.map((m) => [m.id, m.name]))} />
     </>
   );

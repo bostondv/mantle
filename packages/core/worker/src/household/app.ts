@@ -5,6 +5,8 @@
 import { Hono } from 'hono';
 import type { Entitlements, HouseholdConfig } from '@fd/shared';
 import { gate } from '../auth/gate.ts';
+import type { DemoInfo } from '../demo/create.ts';
+import { refuseInDemo } from '../demo/refuse.ts';
 import type { Db } from '../db/index.ts';
 import type { AppEnv } from '../env.ts';
 import type { LobbyRpc } from '../lobby/rpc.ts';
@@ -76,6 +78,8 @@ export interface HouseholdAppOptions {
   afterChange: () => Promise<void>;
   /** Claims and releases the members' addresses (tenancy.ts). */
   directory: Directory;
+  /** The demo marker (null: a real household). Read per request: createDemo sets it after the app is built. */
+  demo?: () => DemoInfo | null;
   /** The lobby: invites and rate limits (lobby/rpc.ts). */
   lobby: LobbyRpc;
   /** The plan until one is pushed (the entry's default, entitlements/plan.ts). */
@@ -83,7 +87,7 @@ export interface HouseholdAppOptions {
 }
 
 /** The app for one household object. Built per object: the database and the household id are its own. */
-export function createHouseholdApp({ db, householdId, afterChange, directory, lobby, defaults }: HouseholdAppOptions): Hono<AppEnv> {
+export function createHouseholdApp({ db, householdId, afterChange, demo = () => null, directory, lobby, defaults }: HouseholdAppOptions): Hono<AppEnv> {
   const app = new Hono<AppEnv>();
 
   app.use('*', async (c, next) => {
@@ -91,6 +95,7 @@ export function createHouseholdApp({ db, householdId, afterChange, directory, lo
     c.set('householdId', householdId);
     c.set('directory', directory);
     c.set('lobby', lobby);
+    c.set('demo', demo());
     // ENV=local only: the clock override and data scenarios tests set through /api/test/state (routes/test.ts)
     if (c.env.ENV === 'local') await loadTestState(c.env.CACHE);
     await next();
@@ -111,6 +116,9 @@ export function createHouseholdApp({ db, householdId, afterChange, directory, lo
     c.set('providers', meteredProviders(getProviders(c.env, db, h), () => reserveRoom(c, 'ai_imports_per_month')));
     await next();
   });
+
+  // a demo household refuses what would reach outside it or let someone back in, and everything once expired (demo/refuse.ts)
+  app.use('*', refuseInDemo);
 
   // assistants (MCP): a personal access token only, so it sits before the cookie gate and the plan's write guard (mcp/route.ts)
   app.route(MCP_PATH, mcpRoutes(afterChange));

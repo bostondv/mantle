@@ -10,6 +10,9 @@ export {
   type HouseholdRpc,
   type HouseholdStatus,
 } from './household/do.ts';
+export type { CreateDemoResult, DemoInput } from './demo/create.ts';
+// a host's demo route sets the cookie for the token createDemo returns
+export { setSessionCookie } from './auth/session.ts';
 export { LobbyDO } from './lobby/do.ts';
 export { SELF_ENTITLEMENTS } from './entitlements/plan.ts';
 export { NO_DIRECTORY, SingleDirectory, type Directory, type Placement } from './tenancy.ts';

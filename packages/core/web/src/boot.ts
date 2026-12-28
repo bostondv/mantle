@@ -5,7 +5,7 @@
 import type { ClockInfo, MeResponse } from '@fd/shared';
 import { api, ApiError } from './api.ts';
 import { initClock } from './clock.ts';
-import { booted, bootError, session, setDevice } from './layout.ts';
+import { booted, bootError, demo, session, setDevice } from './layout.ts';
 import { BOOT_KEY as KEY } from './net.ts';
 
 interface Saved {
@@ -22,9 +22,12 @@ function readSaved(): Saved | null {
   }
 }
 
-/** Before the first paint: a device that was a frame last time starts at frame density (the saved boot copy), so the shell does not jump when `me` answers. */
+/** Before the first paint: a demo starts with its bar, and a device that was a frame last time starts at frame density (the saved boot copy), so the shell does not jump when `me` answers. */
 export function applySavedDevice(): void {
-  setDevice(readSaved()?.me.kind === 'frame');
+  const saved = readSaved();
+  setDevice(saved?.me.kind === 'frame');
+  // the demo bar is in the first paint, so nothing moves down when `me` answers
+  demo.value = saved?.me.demo ?? null;
 }
 
 let waitingForNetwork = false;
@@ -34,6 +37,7 @@ export async function loadBoot(): Promise<void> {
   try {
     const [me, clock] = await Promise.all([api.getData<MeResponse>('/api/auth/me'), api.getData<ClockInfo>('/api/clock')]);
     session.value = me;
+    demo.value = me.demo ?? null;
     initClock(clock);
     try {
       localStorage.setItem(KEY, JSON.stringify({ me, timezone: clock.timezone } satisfies Saved));
@@ -52,6 +56,7 @@ export async function loadBoot(): Promise<void> {
     // Offline: open as the last signed-in person, on this device's clock. When the connection returns, ask the server again
     // (a 401 sends them to sign in).
     session.value = saved.me;
+    demo.value = saved.me.demo ?? null;
     initClock({ now: Date.now(), timezone: saved.timezone, fixed: false });
     booted.value = true;
     if (!waitingForNetwork) {
