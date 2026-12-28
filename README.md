@@ -36,6 +36,8 @@ See [`CONTRIBUTING.md`](CONTRIBUTING.md). Pull requests need the [CLA](CLA.md).
 
 This code is licensed under the Functional Source License, Version 1.1, Apache 2.0 Future License (`FSL-1.1-ALv2` / `FSL-1.1-Apache-2.0`). See [`LICENSE`](LICENSE) for full terms.
 
+Parts adapted or copied from other projects stay under their own licences, including the wall frame code adapted from Wes Bos's kiosk, which stays under MIT. See [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md).
+
 ## Trademarks
 
 The Mantle name and logo are reserved. The license covers the code only and does not grant permission to use the Mantle name, logo, or trademarks.

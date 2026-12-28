@@ -38,6 +38,8 @@ import java.io.ByteArrayInputStream;
 
 /**
  * Full-screen kiosk WebView for the mantle wall frame. Adapted from wesbos/photo-frame-dashboard (dashboard/kiosk).
+ * The adapted parts stay under the MIT License, Copyright (c) 2026 Wes Bos: see THIRD_PARTY_NOTICES.md at the
+ * repository root (also in the APK as assets/THIRD_PARTY_NOTICES.md).
  * - First launch (no server saved): a native setup screen asks for the server's address. It is checked
  *   (SetupScreen, ServerCheck, ServerAddress), saved, and the frame loads that server's pairing page.
  * - The WebView stays on the saved server's origin: other addresses are refused, and so is the FrameKiosk bridge.
