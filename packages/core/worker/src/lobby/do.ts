@@ -2,6 +2,7 @@ import { DurableObject } from 'cloudflare:workers';
 import type { HostEnv } from '../env.ts';
 import { migrate, MigrationError } from '../household/migrate.ts';
 import { safeEqual } from '../lib/crypto.ts';
+import type { MailMessage } from '../mail/mailer.ts';
 import { LOBBY_MIGRATIONS } from './schema.ts';
 import type {
   EmailPending, EmailStart, EmailVerify, InviteRow, LobbyRpc, MailRow, MobileAuthCode, NewInvite, NewPairing, OauthClient, OauthCode, OauthCodeTake, PairingRow, Placement,
@@ -300,14 +301,19 @@ export class LobbyDO extends DurableObject<HostEnv> implements LobbyRpc {
   }
 
   /** The local mail capture: the last MAIL_KEPT messages. Nothing is logged; the bodies hold codes and links. */
-  async mailPut(msg: { to: string; subject: string; text: string; html: string }, now: number): Promise<void> {
-    this.sql('INSERT INTO mail (at, to_address, subject, text, html) VALUES (?, ?, ?, ?, ?)', now, msg.to, msg.subject, msg.text, msg.html);
+  async mailPut(msg: MailMessage, now: number): Promise<void> {
+    this.sql(
+      'INSERT INTO mail (at, to_address, subject, text, html, reply_to, headers) VALUES (?, ?, ?, ?, ?, ?, ?)',
+      now, msg.to, msg.subject, msg.text, msg.html, msg.replyTo ?? null, msg.headers ? JSON.stringify(msg.headers) : null,
+    );
     this.sql('DELETE FROM mail WHERE id NOT IN (SELECT id FROM mail ORDER BY id DESC LIMIT ?)', MAIL_KEPT);
   }
 
   async mailList(): Promise<MailRow[]> {
-    return this.rows('SELECT id, at, to_address, subject, text, html FROM mail ORDER BY id DESC LIMIT ?', MAIL_KEPT).map((r) => ({
+    return this.rows('SELECT id, at, to_address, subject, text, html, reply_to, headers FROM mail ORDER BY id DESC LIMIT ?', MAIL_KEPT).map((r) => ({
       id: Number(r.id), at: Number(r.at), to_address: String(r.to_address), subject: String(r.subject), text: String(r.text), html: String(r.html),
+      reply_to: r.reply_to === null ? null : String(r.reply_to),
+      headers: r.headers === null ? null : (JSON.parse(String(r.headers)) as Record<string, string>),
     }));
   }
 

@@ -122,4 +122,12 @@ export const LOBBY_MIGRATIONS: readonly Migration[] = [
       )`,
     ],
   },
+  {
+    name: '0005_mail_reply_to_headers',
+    statements: [
+      // `headers` is a JSON object
+      'ALTER TABLE mail ADD COLUMN reply_to TEXT',
+      'ALTER TABLE mail ADD COLUMN headers TEXT',
+    ],
+  },
 ];
