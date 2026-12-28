@@ -29,6 +29,8 @@ export interface PushPayload {
 export interface SendPushOptions {
   now?: number;
   fetchImpl?: typeof fetch;
+  /** a device whose send throws counts as not sent, and the others are still tried (default: the error is thrown) */
+  keepGoing?: boolean;
 }
 
 export interface SendPushResult {
@@ -39,7 +41,8 @@ export interface SendPushResult {
 
 export interface RecordedTestPush {
   member_id: string;
-  category: PushCategory;
+  /** one of PushCategory, or the id of the host's notice category */
+  category: string;
   platform: PushPlatform;
   token: string;
   title: string;
@@ -94,7 +97,18 @@ export async function sendPushToMember(
 ): Promise<SendPushResult> {
   const prefs = await loadPushPrefs(db, memberId);
   if (!prefs.enabled || !prefs[category]) return { sent: 0, pruned: 0, skipped: 'prefs' };
+  return deliverPush(env, db, memberId, category, payload, opts);
+}
 
+/** Sends to a member's devices without looking at their preferences: the caller has. */
+export async function deliverPush(
+  env: Env,
+  db: Db,
+  memberId: string,
+  category: string,
+  payload: PushPayload,
+  opts: SendPushOptions = {},
+): Promise<SendPushResult> {
   const devices = await db.select().from(pushDevices).where(eq(pushDevices.member_id, memberId)).all();
   if (devices.length === 0) return { sent: 0, pruned: 0, skipped: 'no_devices' };
 
@@ -126,20 +140,19 @@ export async function sendPushToMember(
   let pruned = 0;
 
   for (const device of devices) {
-    if (device.platform === 'ios' && hasApns) {
-      const res = await sendApnsPush(env, device.token, payload, opts);
+    const send =
+      device.platform === 'ios' && hasApns ? sendApnsPush : device.platform === 'android' && hasFcm ? sendFcmPush : null;
+    if (!send) continue;
+    try {
+      const res = await send(env, device.token, payload, opts);
       if (res.ok) sent++;
       else if (res.invalidToken) {
         await db.delete(pushDevices).where(eq(pushDevices.id, device.id));
         pruned++;
       }
-    } else if (device.platform === 'android' && hasFcm) {
-      const res = await sendFcmPush(env, device.token, payload, opts);
-      if (res.ok) sent++;
-      else if (res.invalidToken) {
-        await db.delete(pushDevices).where(eq(pushDevices.id, device.id));
-        pruned++;
-      }
+    } catch (err) {
+      if (!opts.keepGoing) throw err;
+      console.error(`[push] send failed: ${err instanceof Error ? err.name : 'unknown'}`);
     }
   }
 

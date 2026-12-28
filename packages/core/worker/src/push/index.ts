@@ -4,6 +4,7 @@ export { createFcmAssertion, fcmConfigured, getFcmAccessToken, resetFcmTokenCach
 export type { FcmPayload, FcmResult } from './fcm.ts';
 export {
   countPushDevices,
+  deliverPush,
   DEFAULT_PUSH_PREFS,
   loadPushPrefs,
   pushConfigured,
@@ -12,6 +13,8 @@ export {
   TEST_PUSHES_KEY,
 } from './send.ts';
 export type { PushPayload, RecordedTestPush, SendPushOptions, SendPushResult } from './send.ts';
+export { loadNoticeChannel, NoticeInput, seesNotice, sendNotice } from './notice.ts';
+export type { NoticeCategory, NoticeContext, NoticePreferenceResult, NoticeRefusal, SendNoticeResult } from './notice.ts';
 export {
   CHORE_REMINDER_END_HOUR,
   CHORE_REMINDER_START_HOUR,

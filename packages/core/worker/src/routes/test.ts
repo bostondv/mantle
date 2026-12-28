@@ -2,6 +2,7 @@ import { Hono } from 'hono';
 import { z } from 'zod';
 import type { AppEnv, HostEnv } from '../env.ts';
 import { dayOf } from '../lib/time.ts';
+import type { NoticeCategory } from '../push/notice.ts';
 import { icsFixture } from '../lib/ics-fixtures.ts';
 import { FIXED_NOW, setFixedNowOverride } from '../providers/mock-misc.ts';
 import { applyScenario, emptyRemoved, isScenario, restoreRemoved, scenarioInfo, type Removed } from '../providers/mock-scenarios.ts';
@@ -31,11 +32,15 @@ async function read(kv: KVNamespace): Promise<Stored | null> {
   return (await kv.get(KEY, 'json')) as Stored | null;
 }
 
-/** Called per request in ENV=local with the fixed clock: puts the stored clock override in place. */
-export async function loadTestState(kv: KVNamespace): Promise<void> {
+/** Called per request in ENV=local with the fixed clock: puts the stored clock override in place. Returns the scenarios. */
+export async function loadTestState(kv: KVNamespace): Promise<string[]> {
   const s = await read(kv);
   setFixedNowOverride(s?.clock ? Date.parse(s.clock) : null);
+  return s?.scenarios ?? [];
 }
+
+/** The stand-in for a host's notice category under the `host-notice` scenario (the self-hosted entry declares none). */
+export const TEST_NOTICE: NoticeCategory = { id: 'account', title: 'Account notices', help: 'Messages about your household’s account', audience: 'primary' };
 
 const body = z.object({
   clock: z.string().refine((v) => /(Z|[+-]\d\d:\d\d)$/.test(v) && !Number.isNaN(Date.parse(v)), 'an ISO time with an offset').nullish(),

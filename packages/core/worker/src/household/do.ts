@@ -15,6 +15,15 @@ import { lobbyOf } from '../lobby/rpc.ts';
 import { discardBody } from '../lib/discard-body.ts';
 import { MIGRATIONS } from '../../migrations/index.ts';
 import { issueGrant, refreshGrant, revokeGrant, type GrantInput, type IssuedTokens, type RefreshInput } from '../oauth/grants.ts';
+import {
+  loadNoticeChannel,
+  NoticeInput,
+  seesNotice,
+  sendNotice,
+  type NoticeCategory,
+  type NoticePreferenceResult,
+  type SendNoticeResult,
+} from '../push/notice.ts';
 import { SingleDirectory, type Directory } from '../tenancy.ts';
 import { entitlementsSchema, loadEntitlements, storeEntitlements } from '../entitlements/plan.ts';
 import { roomFull } from '../entitlements/guard.ts';
@@ -47,6 +56,8 @@ export interface HouseholdDOOptions {
    * own default, so an entry that forgets it cannot fall back to unlimited by accident. Self: SELF_ENTITLEMENTS.
    */
   defaultEntitlements: Entitlements;
+  /** The host's own notices (push/notice.ts). None (the default, and self-hosted): no setting, and nothing to send. */
+  noticeCategory?: NoticeCategory;
 }
 
 /** Where a sign-in leads inside the household: a member who may sign in (an adult with an email, not archived). */
@@ -119,6 +130,13 @@ export interface HouseholdRpc {
   setEntitlements(input: unknown): Promise<SetEntitlementsResult>;
   /** What the household uses now (the plan's counts and counters). */
   usage(): Promise<Usage>;
+  /**
+   * The host's hook to send one of its notices to a member (push/notice.ts): pushes it unless they chose email or turned
+   * notifications off, once per idempotency key. The email is the host's to send, from the answer.
+   */
+  sendNotice(input: unknown): Promise<SendNoticeResult>;
+  /** How this member wants the host's notices. */
+  noticePreference(memberId: string): Promise<NoticePreferenceResult>;
   /** Local only: loads a fixture's statements and images (household/seed.ts). Refused outside ENV=local. */
   seed(input: unknown): Promise<SeedResult>;
 }
@@ -182,6 +200,7 @@ async function deletePrefix(bucket: R2Bucket, prefix: string): Promise<number> {
 export function makeHouseholdDO(options: HouseholdDOOptions): HouseholdDOClass {
   const migrations = options.migrations ?? MIGRATIONS;
   const defaults = options.defaultEntitlements;
+  const notice = options.noticeCategory;
 
   return class HouseholdDO extends DurableObject<HostEnv> {
     readonly #householdId: string;
@@ -201,6 +220,8 @@ export function makeHouseholdDO(options: HouseholdDOOptions): HouseholdDOClass {
     #gone = false;
     /** The demo marker, null for every real household. */
     #demo: DemoInfo | null = null;
+    /** Notices being sent now, by idempotency key (push/notice.ts). */
+    readonly #noticeSends = new Map<string, Promise<SendNoticeResult>>();
 
     constructor(ctx: DurableObjectState, env: HostEnv) {
       super(ctx, env);
@@ -221,6 +242,7 @@ export function makeHouseholdDO(options: HouseholdDOOptions): HouseholdDOClass {
         householdId: id,
         afterChange: () => this.#reschedule(),
         demo: () => this.#demo,
+        notice,
         directory: this.#directory,
         lobby: lobbyOf(env),
         defaults,
@@ -474,6 +496,27 @@ export function makeHouseholdDO(options: HouseholdDOOptions): HouseholdDOClass {
       const household = await loadHousehold(this.#db);
       const now = getProviders(this.#scoped, this.#db, household ?? EMPTY).clock.now();
       return usageOf(this.#db, now, household?.timezone ?? EMPTY.timezone);
+    }
+
+    /** RPC: see HouseholdRpc.sendNotice. */
+    async sendNotice(input: unknown): Promise<SendNoticeResult> {
+      this.#requireAvailable();
+      if (!notice) return { ok: false, error: 'no_category' };
+      const parsed = NoticeInput.safeParse(input);
+      if (!parsed.success) return { ok: false, error: 'invalid' };
+      // a demo notifies nobody
+      if (this.#demo) return { ok: false, error: 'not_a_recipient' };
+      const ctx = { env: this.#scoped, db: this.#db, kv: new KvStore(this.ctx.storage.sql), inFlight: this.#noticeSends };
+      return sendNotice(ctx, notice, (await loadHousehold(this.#db)) ?? EMPTY, parsed.data);
+    }
+
+    /** RPC: see HouseholdRpc.noticePreference. */
+    async noticePreference(memberId: string): Promise<NoticePreferenceResult> {
+      this.#requireAvailable();
+      if (!notice) return { ok: false, error: 'no_category' };
+      const household = (await loadHousehold(this.#db)) ?? EMPTY;
+      if (this.#demo || !seesNotice(notice, household, memberId)) return { ok: false, error: 'not_a_recipient' };
+      return { ok: true, channel: await loadNoticeChannel(this.#db, memberId) };
     }
 
     /** RPC, local only: loads a fixture's statements and images into this household (household/seed.ts). */

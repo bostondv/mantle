@@ -1,14 +1,21 @@
-// Push notifications settings: per-member alert categories, master toggle, and native device registration.
+// Notification settings: per-member push categories, master toggle, native device registration, and how the host's own
+// notices arrive (only when the server sends `notice`).
 import { useState } from 'preact/hooks';
-import type { PushPrefs, PushPrefsResponse, PushRegisterResponse } from '@fd/shared';
+import type { NoticeChannel, PushPrefs, PushPrefsResponse, PushRegisterResponse } from '@fd/shared';
 import { toast } from '@fd/ui';
 import { api } from '../../api.ts';
 import { mutate, refresh, useQuery } from '../../data.ts';
 import { getNativeBridge } from '../../native.ts';
 import type { PageProps } from './pages.ts';
-import { ActionRow, FailedRow, Group, LoadingRows, Row, ToggleRow, Value } from './rows.tsx';
+import { ActionRow, FailedRow, Group, LoadingRows, Row, SelectRow, ToggleRow, Value } from './rows.tsx';
 
 const PUSH_PREFS = '/api/push/prefs';
+
+const CHANNELS: { value: NoticeChannel; label: string; done: string }[] = [
+  { value: 'both', label: 'Push and email', done: 'You’ll get these by push and email' },
+  { value: 'push', label: 'Push', done: 'You’ll get these by push' },
+  { value: 'email', label: 'Email', done: 'You’ll get these by email' },
+];
 
 const deviceCountText = (n: number) => {
   if (n === 0) return 'No devices registered';
@@ -31,6 +38,19 @@ export default function NotificationsPage(_props: PageProps) {
         invalidate: [PUSH_PREFS],
       });
       toast(done);
+    } catch {
+      toast('Couldn’t save notification setting', { kind: 'error' });
+    }
+  }
+
+  async function updateChannel(channel: NoticeChannel) {
+    try {
+      await mutate<PushPrefsResponse, PushPrefsResponse>({
+        optimistic: { [PUSH_PREFS]: (cur) => (cur?.notice ? { ...cur, notice: { ...cur.notice, channel } } : cur!) },
+        request: () => api.patch<PushPrefsResponse>(PUSH_PREFS, { notice: channel }),
+        invalidate: [PUSH_PREFS],
+      });
+      toast(CHANNELS.find((c) => c.value === channel)!.done);
     } catch {
       toast('Couldn’t save notification setting', { kind: 'error' });
     }
@@ -80,6 +100,7 @@ export default function NotificationsPage(_props: PageProps) {
   }
 
   const categoriesDisabled = !data.enabled;
+  const notice = data.notice;
 
   return (
     <>
@@ -89,13 +110,13 @@ export default function NotificationsPage(_props: PageProps) {
       >
         <ToggleRow
           title="Allow notifications"
-          sub="Send alerts to your signed-in mobile devices"
+          sub={notice ? 'Send push notifications to your signed-in mobile devices' : 'Send alerts to your signed-in mobile devices'}
           checked={data.enabled}
           onChange={(on) => void updatePref('enabled', on, on ? 'Notifications turned on' : 'Notifications turned off')}
         />
       </Group>
 
-      <Group title="Alerts">
+      <Group title={notice ? 'Push alerts' : 'Alerts'}>
         <ToggleRow
           title="Calendar"
           sub="Leave soon reminders before timed events"
@@ -125,6 +146,22 @@ export default function NotificationsPage(_props: PageProps) {
           onChange={(on) => void updatePref('lists', on, on ? 'List alerts on' : 'List alerts off')}
         />
       </Group>
+
+      {notice ? (
+        <Group
+          title={notice.title}
+          note={!data.enabled || data.device_count === 0 ? 'You’ll get these by email until notifications are on for a device.' : undefined}
+        >
+          <SelectRow
+            title="Send by"
+            sub={notice.help}
+            label={`Send ${notice.title} by`}
+            value={notice.channel}
+            options={CHANNELS}
+            onValue={(value) => void updateChannel(value as NoticeChannel)}
+          />
+        </Group>
+      ) : null}
 
       <Group
         title="Devices"

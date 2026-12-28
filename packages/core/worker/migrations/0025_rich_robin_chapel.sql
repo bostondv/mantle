@@ -1,0 +1,1 @@
+ALTER TABLE `push_prefs` ADD `notice_channel` text DEFAULT 'both' NOT NULL;
