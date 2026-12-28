@@ -10,6 +10,8 @@ export {
   type HouseholdRpc,
   type HouseholdStatus,
 } from './household/do.ts';
+// a host's own notices: the category it declares and what its RPCs answer (push/notice.ts)
+export type { NoticeCategory, NoticeInput, NoticePreferenceResult, SendNoticeResult } from './push/notice.ts';
 export type { CreateDemoResult, DemoInput } from './demo/create.ts';
 // a host's demo route sets the cookie for the token createDemo returns
 export { setSessionCookie } from './auth/session.ts';

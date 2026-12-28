@@ -10,6 +10,7 @@ import { refuseInDemo } from '../demo/refuse.ts';
 import type { Db } from '../db/index.ts';
 import type { AppEnv } from '../env.ts';
 import type { LobbyRpc } from '../lobby/rpc.ts';
+import type { NoticeCategory } from '../push/notice.ts';
 import type { Directory } from '../tenancy.ts';
 import { loadHousehold } from '../household.ts';
 import { mountAfterWrites, onRouteError } from './http.ts';
@@ -46,7 +47,7 @@ import { qrRoutes } from '../routes/qr.ts';
 import { recipesRoutes } from '../routes/recipes.ts';
 import { rewardsRoutes, starsRoutes } from '../routes/rewards.ts';
 import { shareRoutes } from '../routes/share.ts';
-import { loadTestState, testRoutes } from '../routes/test.ts';
+import { loadTestState, TEST_NOTICE, testRoutes } from '../routes/test.ts';
 import { todayRoutes } from '../routes/today.ts';
 import { weatherRoutes } from '../routes/weather.ts';
 
@@ -80,6 +81,8 @@ export interface HouseholdAppOptions {
   directory: Directory;
   /** The demo marker (null: a real household). Read per request: createDemo sets it after the app is built. */
   demo?: () => DemoInfo | null;
+  /** The host's notice category (push/notice.ts). */
+  notice?: NoticeCategory;
   /** The lobby: invites and rate limits (lobby/rpc.ts). */
   lobby: LobbyRpc;
   /** The plan until one is pushed (the entry's default, entitlements/plan.ts). */
@@ -87,7 +90,7 @@ export interface HouseholdAppOptions {
 }
 
 /** The app for one household object. Built per object: the database and the household id are its own. */
-export function createHouseholdApp({ db, householdId, afterChange, demo = () => null, directory, lobby, defaults }: HouseholdAppOptions): Hono<AppEnv> {
+export function createHouseholdApp({ db, householdId, afterChange, demo = () => null, notice, directory, lobby, defaults }: HouseholdAppOptions): Hono<AppEnv> {
   const app = new Hono<AppEnv>();
 
   app.use('*', async (c, next) => {
@@ -97,7 +100,8 @@ export function createHouseholdApp({ db, householdId, afterChange, demo = () => 
     c.set('lobby', lobby);
     c.set('demo', demo());
     // ENV=local only: the clock override and data scenarios tests set through /api/test/state (routes/test.ts)
-    if (c.env.ENV === 'local') await loadTestState(c.env.CACHE);
+    const scenarios = c.env.ENV === 'local' ? await loadTestState(c.env.CACHE) : [];
+    c.set('notice', notice ?? (scenarios.includes('host-notice') ? TEST_NOTICE : null));
     await next();
   });
 

@@ -4,6 +4,9 @@ export type PushPlatform = 'ios' | 'android';
 /** Categories a member can toggle independently. */
 export type PushCategory = 'calendar' | 'chores' | 'meals' | 'lists';
 
+/** How a member gets the host's own notices (worker push/notice.ts). */
+export type NoticeChannel = 'push' | 'email' | 'both';
+
 /** Per-member push notification preferences. */
 export interface PushPrefs {
   enabled: boolean;
@@ -17,6 +20,8 @@ export interface PushPrefs {
 export interface PushPrefsResponse extends PushPrefs {
   device_count: number;
   configured: boolean;
+  /** the host's notice category and this member's choice: only when the host declares one and names this member */
+  notice?: { id: string; title: string; help: string; channel: NoticeChannel };
 }
 
 /** POST /api/push/register request body. */

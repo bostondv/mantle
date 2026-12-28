@@ -5,6 +5,7 @@ import type { Db } from './db/index.ts';
 import type { Directory } from './tenancy.ts';
 import type { LobbyRpc } from './lobby/rpc.ts';
 import type { Providers } from './providers/index.ts';
+import type { NoticeCategory } from './push/notice.ts';
 
 /**
  * What the app code sees (`c.env` in a household request, `env` in the jobs): the variables and secrets of the Worker, plus the
@@ -94,6 +95,8 @@ export type AppEnv = {
     householdId: string;
     /** Set on a demo household (household/do.ts createDemo), null on every real one. */
     demo: DemoInfo | null;
+    /** The host's notice category (push/notice.ts), null when it declares none. */
+    notice: NoticeCategory | null;
     /** The household's settings and members, read from its database for this request (household.ts). Not set up: a placeholder. */
     household: HouseholdConfig;
     providers: Providers;

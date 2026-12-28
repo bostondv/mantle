@@ -176,6 +176,13 @@
       "when": 1798315521188,
       "tag": "0024_third_vance_astro",
       "breakpoints": true
+    },
+    {
+      "idx": 25,
+      "version": "6",
+      "when": 1798474874014,
+      "tag": "0025_rich_robin_chapel",
+      "breakpoints": true
     }
   ]
 }

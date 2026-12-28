@@ -49,6 +49,12 @@ const SCENARIOS = {
       return { meal_entries: rows };
     },
   },
+  'host-notice': {
+    description: 'A host notice category for the primary adult is declared (routes/test.ts TEST_NOTICE). Changes no data.',
+    async apply(_ctx: Ctx): Promise<Partial<Removed>> {
+      return {};
+    },
+  },
   'empty-day': {
     description: 'Nothing on the calendar today: every event (and series) that shows today is removed.',
     async apply({ db, calendar, today }: Ctx): Promise<Partial<Removed>> {

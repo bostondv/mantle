@@ -437,15 +437,33 @@ export const settings: Feature[] = [
   {
     id: 'settings.notifications',
     title: 'Notifications',
-    description: 'Per-member push notification preferences for mobile devices: a master switch, toggles for Calendar (leave soon), Chores (evening reminder), Meal prep and Shared lists, and the count of registered devices (with an enable action inside the native app).',
+    description: 'Per-member push notification preferences for mobile devices: a master switch, toggles for Calendar (leave soon), Chores (evening reminder), Meal prep and Shared lists, and the count of registered devices (with an enable action inside the native app). A host that declares a notice category adds a group for it, to the people it names: one choice of push and email, push or email, with a line saying email is used while notifications are off or no device is registered.',
     routes: ['/settings/notifications'],
     owns: SRC,
     reach: [{ goto: '/settings/notifications' }],
-    states: { default: {} },
+    states: {
+      default: { checks: [{ visible: heading('Alerts') }] },
+      'host-notice': {
+        about: 'a host notice category for the primary, with no device registered',
+        scenario: 'host-notice',
+        checks: [
+          { visible: heading('Push alerts') },
+          { visible: heading('Account notices') },
+          { visible: { role: 'combobox', name: 'Send Account notices by' } },
+          { visible: { text: 'You’ll get these by email until notifications are on for a device.' } },
+        ],
+      },
+      'host-notice-jamie': {
+        about: 'the same category, seen by an adult it is not for',
+        scenario: 'host-notice',
+        session: 'jamie',
+        layouts: phone,
+        checks: [{ visible: heading('Alerts') }, { count: { ...heading('Account notices'), n: 0 } }],
+      },
+    },
     checks: [
       { visible: heading('Notifications') },
       { visible: heading('Push notifications') },
-      { visible: heading('Alerts') },
       { visible: { role: 'switch', name: 'Allow notifications' } },
       { visible: { role: 'switch', name: 'Calendar' } },
       { visible: { role: 'switch', name: 'Chores' } },

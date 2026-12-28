@@ -250,4 +250,10 @@ export const MIGRATIONS: readonly Migration[] = [
       "CREATE TABLE `push_prefs` (\n\t`member_id` text PRIMARY KEY NOT NULL,\n\t`enabled` integer DEFAULT true NOT NULL,\n\t`calendar` integer DEFAULT true NOT NULL,\n\t`chores` integer DEFAULT true NOT NULL,\n\t`meals` integer DEFAULT true NOT NULL,\n\t`lists` integer DEFAULT false NOT NULL,\n\t`updated_at` integer NOT NULL\n);",
     ],
   },
+  {
+    name: "0025_rich_robin_chapel",
+    statements: [
+      "ALTER TABLE `push_prefs` ADD `notice_channel` text DEFAULT 'both' NOT NULL;",
+    ],
+  },
 ];

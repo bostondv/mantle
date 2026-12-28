@@ -7,10 +7,11 @@ import { zValidator } from '@hono/zod-validator';
 import { and, eq } from 'drizzle-orm';
 import { Hono, type Context } from 'hono';
 import { z } from 'zod';
-import type { PushPrefsResponse, PushRegisterResponse, PushUnregisterResponse } from '@fd/shared';
+import type { NoticeChannel, PushPrefsResponse, PushRegisterResponse, PushUnregisterResponse } from '@fd/shared';
 import { pushDevices, pushPrefs } from '../db/schema.ts';
 import type { AppEnv } from '../env.ts';
 import { randomToken } from '../lib/crypto.ts';
+import { loadNoticeChannel, seesNotice } from '../push/notice.ts';
 import { countPushDevices, DEFAULT_PUSH_PREFS, loadPushPrefs, pushConfigured } from '../push/send.ts';
 
 export const pushRoutes = new Hono<AppEnv>();
@@ -36,6 +37,8 @@ const prefsPatchBody = z
     chores: z.boolean(),
     meals: z.boolean(),
     lists: z.boolean(),
+    // checked in the route: without a notice category it is not a field at all
+    notice: z.unknown(),
   })
   .partial()
   .refine((b) => Object.keys(b).length > 0, 'nothing to change');
@@ -46,6 +49,23 @@ function requireMember(c: Context<AppEnv>): { memberId: string; sessionId: strin
   if (!s) return c.json({ error: 'unauthorized' }, 401);
   if (!s.member_id) return c.json({ error: 'forbidden', message: 'Push notifications require a member session.' }, 403);
   return { memberId: s.member_id, sessionId: s.id };
+}
+
+/** The host's category, when this session's member is one it is for (never in a demo). */
+function noticeFor(c: Context<AppEnv>, memberId: string) {
+  const category = c.var.notice;
+  return category && !c.var.demo && seesNotice(category, c.var.household, memberId) ? category : null;
+}
+
+async function prefsResponse(c: Context<AppEnv>, memberId: string): Promise<PushPrefsResponse> {
+  const category = noticeFor(c, memberId);
+  const [prefs, device_count, channel] = await Promise.all([
+    loadPushPrefs(c.var.db, memberId),
+    countPushDevices(c.var.db, memberId),
+    category ? loadNoticeChannel(c.var.db, memberId) : null,
+  ]);
+  const notice = category && channel ? { notice: { id: category.id, title: category.title, help: category.help, channel } } : {};
+  return { ...prefs, device_count, configured: pushConfigured(c.env), ...notice };
 }
 
 pushRoutes.post('/register', zValidator('json', registerBody, badRequest), async (c) => {
@@ -104,47 +124,40 @@ pushRoutes.delete('/register', zValidator('json', unregisterBody, badRequest), a
 pushRoutes.get('/prefs', async (c) => {
   const who = requireMember(c);
   if (who instanceof Response) return who;
-
-  const [prefs, device_count] = await Promise.all([
-    loadPushPrefs(c.var.db, who.memberId),
-    countPushDevices(c.var.db, who.memberId),
-  ]);
-  const res: PushPrefsResponse = { ...prefs, device_count, configured: pushConfigured(c.env) };
-  return c.json(res);
+  return c.json(await prefsResponse(c, who.memberId));
 });
 
 pushRoutes.patch('/prefs', zValidator('json', prefsPatchBody, badRequest), async (c) => {
   const who = requireMember(c);
   if (who instanceof Response) return who;
-  const patch = c.req.valid('json');
+  const { notice, ...patch } = c.req.valid('json');
+
+  let notice_channel: NoticeChannel | undefined;
+  if (notice !== undefined && c.var.notice) {
+    if (!noticeFor(c, who.memberId)) return c.json({ error: 'forbidden', message: 'These notices are not yours to set.' }, 403);
+    const parsed = z.enum(['push', 'email', 'both']).safeParse(notice);
+    if (!parsed.success) return c.json({ error: 'invalid_request', message: parsed.error.issues[0]?.message ?? 'invalid' }, 400);
+    notice_channel = parsed.data;
+  } else if (Object.keys(patch).length === 0) {
+    return c.json({ error: 'invalid_request', message: 'nothing to change' }, 400);
+  }
+
   const current = await loadPushPrefs(c.var.db, who.memberId);
   const next = { ...DEFAULT_PUSH_PREFS, ...current, ...patch };
-  const now = Date.now();
+  const values = {
+    enabled: next.enabled,
+    calendar: next.calendar,
+    chores: next.chores,
+    meals: next.meals,
+    lists: next.lists,
+    ...(notice_channel ? { notice_channel } : {}),
+    updated_at: Date.now(),
+  };
 
   await c.var.db
     .insert(pushPrefs)
-    .values({
-      member_id: who.memberId,
-      enabled: next.enabled,
-      calendar: next.calendar,
-      chores: next.chores,
-      meals: next.meals,
-      lists: next.lists,
-      updated_at: now,
-    })
-    .onConflictDoUpdate({
-      target: pushPrefs.member_id,
-      set: {
-        enabled: next.enabled,
-        calendar: next.calendar,
-        chores: next.chores,
-        meals: next.meals,
-        lists: next.lists,
-        updated_at: now,
-      },
-    });
+    .values({ member_id: who.memberId, ...values })
+    .onConflictDoUpdate({ target: pushPrefs.member_id, set: values });
 
-  const device_count = await countPushDevices(c.var.db, who.memberId);
-  const res: PushPrefsResponse = { ...next, device_count, configured: pushConfigured(c.env) };
-  return c.json(res);
+  return c.json(await prefsResponse(c, who.memberId));
 });

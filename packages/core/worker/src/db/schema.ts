@@ -730,5 +730,7 @@ export const pushPrefs = sqliteTable('push_prefs', {
   chores: bool('chores').notNull().default(true),
   meals: bool('meals').notNull().default(true),
   lists: bool('lists').notNull().default(false),
+  /** how the host's own notices reach the member (push/notice.ts) */
+  notice_channel: text('notice_channel', { enum: ['push', 'email', 'both'] }).notNull().default('both'),
   updated_at: integer('updated_at').notNull(),
 });
