@@ -9,8 +9,8 @@ Bug reports and pull requests are welcome.
 - Run the checks:
 
 ```bash
-npm install
-npm run ci
+pnpm install
+pnpm run ci
 ```
 
 [`AGENTS.md`](AGENTS.md) has the layout and conventions.
