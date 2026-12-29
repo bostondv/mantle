@@ -106,6 +106,8 @@ pnpm exec wrangler secret put EMAIL_API_KEY --name mantle-self
 pnpm run deploy:self
 ```
 
+For an app-store reviewer or a shared test account, the `REVIEWER_LOGIN` secret (`address:123456`) fixes that one address's code, which is then not emailed. Anyone who knows it can sign in as that address, so use an account that holds only test data.
+
 ### Put it on a screen
 
 - **Tablet:** open `<your origin>/pair` in its browser. On a phone that is signed in, scan the code (or open `<your origin>/pair/approve`) and approve it as **Shared frame**.

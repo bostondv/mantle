@@ -40,6 +40,17 @@ export function parseEmail(value: unknown): string | null {
   return parsed.success ? parsed.data : null;
 }
 
+/**
+ * The fixed code of the one shared review/test account (secret REVIEWER_LOGIN = "address:123456"), or null for every
+ * other address and when unset. It stands in for the random code and is not mailed, so app reviewers need no inbox;
+ * expiry, tries and limits are those of any code.
+ */
+export function reviewerCode(login: string | undefined, email: string): string | null {
+  const [address, code, extra] = (login ?? '').split(':');
+  return extra === undefined && address?.toLowerCase() === email && SIX.test(code ?? '') ? (code as string) : null;
+}
+const SIX = /^\d{6}$/;
+
 export type EmailStartOutcome = 'sent' | 'invalid' | 'off' | 'rate_limited';
 
 /**
@@ -61,7 +72,8 @@ export async function startEmailSignIn(c: Context<FrontEnv>, value: unknown, nex
   const browserId = existing && isToken(existing) ? existing : newBrowserId();
   setFlow(c, SIGNIN, browserId, BROWSER_COOKIE_SECONDS, 'Lax');
 
-  const code = newEmailCode();
+  const fixed = reviewerCode(c.env.REVIEWER_LOGIN, email);
+  const code = fixed ?? newEmailCode();
   const token = newToken();
   const started = await f.lobby.emailStart({
     email,
@@ -75,7 +87,7 @@ export async function startEmailSignIn(c: Context<FrontEnv>, value: unknown, nex
     per_email: hourlyCap(c.env, PER_EMAIL_HOUR),
     window_ms: HOUR,
   });
-  if (started.status === 'sent') {
+  if (started.status === 'sent' && !fixed) {
     if (!(await f.lobby.hit('email-global', hourlyCap(c.env, PER_GLOBAL_HOUR), HOUR, now))) {
       console.error('[mail] global hourly cap reached');
       return 'sent';

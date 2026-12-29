@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it } from 'vitest';
-import { PER_EMAIL_HOUR, PER_GLOBAL_HOUR, PER_IP_HOUR, RESEND_MS } from '../src/front/email.ts';
+import { PER_EMAIL_HOUR, PER_GLOBAL_HOUR, PER_IP_HOUR, RESEND_MS, reviewerCode } from '../src/front/email.ts';
 import { hourlyCap } from '../src/lib/ratelimit.ts';
-import { env, workerFetch } from './helpers.ts';
+import { env, frontFetch, workerFetch } from './helpers.ts';
 import { cookieOf, fillCounter, freshIp, jsonPost, lobbyExec, lobbyRows, mailFor, mailsTo, resetAuthTables } from './auth-util.ts';
 
 beforeEach(resetAuthTables);
@@ -247,5 +247,33 @@ describe('the one-tap link', () => {
     const res = await formPost('/signin/code', { t: token });
     expect(res.status).toBe(400);
     expect(res.headers.get('set-cookie') ?? '').not.toContain('session=');
+  });
+});
+
+describe('the review account\'s fixed code', () => {
+  it('applies only to the configured address, and only as six digits', () => {
+    expect(reviewerCode('Review@Example.com:123456', 'review@example.com')).toBe('123456');
+    expect(reviewerCode('review@example.com:123456', 'morgan@example.com')).toBeNull();
+    for (const bad of [undefined, '', 'review@example.com', 'review@example.com:12345', 'review@example.com:abcdef', 'review@example.com:123456:x']) {
+      expect(reviewerCode(bad, 'review@example.com'), String(bad)).toBeNull();
+    }
+  });
+
+  it('signs that address in with the fixed code and mails nothing; a wrong code is still refused', async () => {
+    const send = frontFetch({ REVIEWER_LOGIN: 'morgan@example.com:246810' });
+    const post = (path: string, body: unknown, cookie?: string) =>
+      send(
+        new Request(`http://localhost${path}`, {
+          method: 'POST',
+          body: JSON.stringify(body),
+          headers: { 'content-type': 'application/json', origin: 'http://localhost', 'cf-connecting-ip': freshIp(), ...(cookie ? { cookie } : {}) },
+        }),
+      );
+    const res = await post('/api/auth/email/start', { email: 'morgan@example.com' });
+    expect(await res.json()).toEqual(EMAIL_SENT);
+    expect(await mailsTo('morgan@example.com')).toEqual([]);
+    const cookie = cookieOf(res, 'signin')!;
+    expect((await post('/api/auth/email/verify', { code: '000000' }, cookie)).status).not.toBe(200);
+    expect((await post('/api/auth/email/verify', { code: '246810' }, cookie)).status).toBe(200);
   });
 });

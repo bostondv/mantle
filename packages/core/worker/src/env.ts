@@ -73,6 +73,8 @@ export interface HostEnv extends Omit<Env, 'CACHE'> {
   EMAIL_API_KEY?: string;
   /** with MAILER=resend: the sender, e.g. "Mantle <sign-in@example.com>" */
   EMAIL_FROM?: string;
+  /** secret, "address:123456": one shared review/test account whose email code is fixed (front/email.ts). Unset: none. */
+  REVIEWER_LOGIN?: string;
   /** secret: the bearer token of the operator routes (routes/operator.ts). Unset: those routes do not exist (404). */
   OPERATOR_TOKEN?: string;
   /** Optional Sign in with Apple OIDC credentials (web Services ID + native iOS Bundle ID). */
