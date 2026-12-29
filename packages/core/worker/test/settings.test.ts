@@ -165,7 +165,9 @@ describe('the grocery list is an app list (live)', () => {
 });
 
 describe('who may write what (the Settings screen follows this)', () => {
-  it('a frame writes nothing of the household; its own device settings only', async () => {
+  it('a frame with family settings off writes nothing of the household; its own device settings only', async () => {
+    // family settings on frames are on by default (frame-settings.test.ts); off, a frame writes nothing of the household
+    expect((await (await signedInRequest('morgan')).patch('/api/household', { frame_family_settings: false })).status).toBe(200);
     const frame = await frameSignedIn('Kitchen frame');
     expect((await frame.patch('/api/household', { name: 'Nope' })).status).toBe(403);
     expect((await frame.post('/api/household/members', { name: 'Nope', color: '#3D74F2', kid: true })).status).toBe(403);

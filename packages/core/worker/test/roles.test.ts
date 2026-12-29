@@ -67,7 +67,9 @@ describe('household settings: adults change basics, the primary changes the fami
     expect((await jamie.patch('/api/household', { grocery_list: 'groceries' })).status).toBe(200);
   });
 
-  it('a frame cannot change the household at all', async () => {
+  it('a frame cannot change the household at all while family settings on frames are off', async () => {
+    // family settings on frames are on by default (frame-settings.test.ts); off, a frame writes nothing of the household
+    expect((await (await signedInRequest('morgan')).patch('/api/household', { frame_family_settings: false })).status).toBe(200);
     const frame = await frameSignedIn('Kitchen frame');
     expect((await frame.patch('/api/household', { name: 'x' })).status).toBe(403);
     expect((await frame.patch('/api/household', { calendar: 'x' })).status).toBe(403);

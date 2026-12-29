@@ -262,4 +262,10 @@ export const MIGRATIONS: readonly Migration[] = [
       "ALTER TABLE `household_settings` ADD `nav` text;",
     ],
   },
+  {
+    name: "0027_wooden_squirrel_girl",
+    statements: [
+      "ALTER TABLE `household_settings` ADD `frame_family_settings` integer DEFAULT true NOT NULL;",
+    ],
+  },
 ];

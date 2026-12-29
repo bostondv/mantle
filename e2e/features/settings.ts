@@ -21,13 +21,23 @@ const readHousehold: Op = { api: { path: '/api/household', as: 'hh' } };
 /** The signed-in device's settings, in `ds`. */
 const readDevice: Op = { api: { path: '/api/devices/me/settings', as: 'ds' } };
 
+/** What the People page holds for an adult and not for a frame. */
+const adultPeople: Check[] = [
+  { visible: heading('Invitations') },
+  { visible: heading('Primary member') },
+  { count: { text: 'Profile only', exact: true, n: 2 } },
+  { count: { text: 'Signs in', exact: true, n: 2 } },
+  { visible: button('Add a person') },
+  { visible: button('Invite someone') },
+];
+
 // An adult's Settings is an index and a page for each of its rows, each at its own address. Phones show one or the other; wide screens show
 // both, so every page is scanned on both. The flows run on the phone unless what they check is about the wide layout.
 export const settings: Feature[] = [
   {
     id: 'settings',
     title: 'Settings',
-    description: 'The index: You (Profile, Sync, Connected apps), Family (People, Family details, Meals and groceries, Devices) and Household account (Data, and whatever the product adds), each row with a line on how things stand, and a search that finds a setting by name. Sign out is below the groups. Wide screens keep the index beside the open page, and /settings opens Profile there. A frame, or any session that is not an adult, gets only its own settings (see settings.frame).',
+    description: 'The index: You (Profile, Sync, Connected apps), Family (People, Family details, Meals and groceries, Devices) and Household account (Data, and whatever the product adds), each row with a line on how things stand, and a search that finds a setting by name. Sign out is below the groups. Wide screens keep the index beside the open page, and /settings opens Profile there. A frame gets the same index with This frame and, while the family allows it, People, Family details, Navigation and Meals and groceries; a kid’s phone gets This frame only (see settings.frame).',
     routes: ['/settings'],
     owns: SRC,
     reach: [{ goto: '/settings' }],
@@ -481,23 +491,28 @@ export const settings: Feature[] = [
     owns: SRC,
     reach: [{ goto: '/settings/people' }],
     states: {
-      default: { about: 'Morgan, primary; no invitations waiting', checks: [{ visible: button('Morgan Hand the role to another adult') }] },
+      default: { about: 'Morgan, primary; no invitations waiting', checks: [...adultPeople, { visible: button('Morgan Hand the role to another adult') }] },
       jamie: {
         about: 'Jamie, an adult who is not the primary: the role cannot be handed over',
         session: 'jamie',
         layouts: phone,
-        checks: [{ visible: { text: 'Only they can hand it over' } }, { count: { role: 'button', name: 'Hand the role to another adult', n: 0 } }],
+        checks: [...adultPeople, { visible: { text: 'Only they can hand it over' } }, { count: { role: 'button', name: 'Hand the role to another adult', n: 0 } }],
+      },
+      frame: {
+        about: 'a paired wall frame, family settings on: names, colours, birthdays and new kids only',
+        session: 'frame',
+        layouts: wide,
+        checks: [
+          { visible: button('Add a kid') },
+          { count: { role: 'heading', name: '/^(Invitations|Primary member)$/', n: 0 } },
+          { count: { text: 'Signs in', exact: true, n: 0 } },
+          { count: { ...button('Add a person'), n: 0 } },
+        ],
       },
     },
     checks: [
       { visible: heading('People') },
       { visible: heading('Members') },
-      { visible: heading('Invitations') },
-      { visible: heading('Primary member') },
-      { count: { text: 'Profile only', exact: true, n: 2 } },
-      { count: { text: 'Signs in', exact: true, n: 2 } },
-      { visible: button('Add a person') },
-      { visible: button('Invite someone') },
       marked('People'),
     ],
     flows: [
@@ -619,7 +634,7 @@ export const settings: Feature[] = [
     routes: ['/settings/family'],
     owns: SRC,
     reach: [{ goto: '/settings/family' }],
-    states: { default: {} },
+    states: { default: {}, frame: { about: 'a paired wall frame, family settings on', session: 'frame', layouts: wide } },
     checks: [
       { visible: heading('Family details') },
       { value: { target: { label: 'Family name', exact: true }, equals: 'Home' } },
@@ -667,7 +682,7 @@ export const settings: Feature[] = [
     routes: ['/settings/navigation'],
     owns: [...SRC, 'packages/core/web/src/shell/nav.ts'],
     reach: [{ goto: '/settings/navigation' }],
-    states: { default: {} },
+    states: { default: {}, frame: { about: 'a paired wall frame, family settings on', session: 'frame', layouts: wide } },
     checks: [
       { visible: heading('Navigation') },
       { attr: { target: { role: 'switch', name: 'Show Chores' }, name: 'aria-checked', equals: 'true' } },
@@ -712,6 +727,7 @@ export const settings: Feature[] = [
     owns: SRC,
     reach: [{ goto: '/settings/meals' }],
     states: {
+      frame: { about: 'a paired wall frame, family settings on', session: 'frame', layouts: wide },
       default: { about: 'Morgan, primary; meals are off the calendar' },
       jamie: {
         about: 'Jamie, an adult who is not the primary: meals on the calendar are read only',
@@ -770,7 +786,7 @@ export const settings: Feature[] = [
     routes: ['/settings/meals/pantry'],
     owns: SRC,
     reach: [{ goto: '/settings/meals/pantry' }],
-    states: { default: {} },
+    states: { default: {}, frame: { about: 'a paired wall frame, family settings on', session: 'frame', layouts: wide } },
     checks: [
       { visible: heading('Pantry staples') },
       { visible: heading('/^\\d+ staples$/', false) },
@@ -808,7 +824,7 @@ export const settings: Feature[] = [
   {
     id: 'settings.devices',
     title: 'Devices',
-    description: 'This device (its name, saved when the field is left, and until when it is signed in); everything else with access: icon, name, kind or who, since when and last seen, with Remove, which asks first and signs that device out on its next request; and Pair a frame or tablet, which goes to the approve page.',
+    description: 'This device (its name, saved when the field is left, and until when it is signed in); everything else with access: icon, name, kind or who, since when and last seen, with Remove, which asks first and signs that device out on its next request; Allow family settings on frames (on by default); and Pair a frame or tablet, which goes to the approve page.',
     routes: ['/settings/devices'],
     owns: SRC,
     reach: [{ goto: '/settings/devices' }],
@@ -820,6 +836,7 @@ export const settings: Feature[] = [
       { visible: { text: 'Signed in until' } },
       { visible: heading('Also signed in') },
       { visible: link('Pair a frame or tablet') },
+      { attr: { target: { role: 'switch', name: 'Allow family settings on frames' }, name: 'aria-checked', equals: 'true' } },
       marked('Devices'),
     ],
     flows: [
@@ -889,30 +906,69 @@ export const settings: Feature[] = [
   },
   {
     id: 'settings.frame',
-    title: 'Frame settings',
-    description: 'What a frame (or any session that is not an adult) sees instead of the index and its pages, at any /settings address: This frame (its name, when the screensaver starts, when it dims, when the screen turns off, a sleep schedule with From and To, and brightness), the weather place read only, a note that household settings live on a signed-in phone, and Unpair this frame. Every change saves at once and applies on the device.',
-    routes: [],
+    title: 'This frame',
+    description: 'A frame’s Settings: the same index and pages as an adult’s, with This frame (its name, the screensaver, dim and screen-off timers, brightness, a sleep schedule with From and To, and Unpair this frame) and, while an adult allows it (Devices), People, Family details, Navigation and Meals and groceries. A kid’s phone gets This frame only. Every change saves at once.',
+    routes: ['/settings/frame'],
     layouts: wide,
     owns: SRC,
     reach: [{ goto: '/settings' }],
-    // the frame checks are the default state's: the Unpair flow below runs as an adult, who gets the index instead
+    // the frame checks are the default state's: the flows with a session of their own start as an adult
     states: {
       default: {
         about: 'a paired wall frame',
         session: 'frame',
         checks: [
           { visible: heading('This frame') },
-          { visible: { text: 'Use a signed-in phone to change household settings' } },
-          { count: { role: 'heading', name: '/^(You|Family|Household account)$/', n: 0 } },
+          { visible: heading('Family') },
+          ...['This frame', 'People', 'Family details', 'Navigation', 'Meals and groceries'].map((name): Check => ({ visible: link(name, { in: index }) })),
+          ...['Profile', 'Sync', 'Connected apps', 'Notifications', 'Devices', 'Data'].map((name): Check => ({ count: { ...link(name, { in: index }), n: 0 } })),
+          { count: { role: 'heading', name: '/^(You|Household account)$/', n: 0 } },
           { count: { role: 'button', name: 'Sign out', n: 0 } },
+          marked('This frame'),
           { value: { target: { label: 'Screensaver', exact: true }, equals: '1' } },
           { count: { css: 'option', in: { label: 'Dim the screen', exact: true }, n: 9 } },
-          { visible: { text: 'Weather for Toronto' } },
         ],
       },
     },
     checks: [],
     flows: [
+      {
+        name: 'a family name changed on the frame is saved for the family',
+        state: 'default',
+        ops: [
+          { goto: '/settings', undo: [patch('/api/household', { name: 'Home' })] },
+          { tap: link('Family details', { in: index }) },
+          { url: '/settings/family' },
+          { fill: { label: 'Family name', exact: true, value: 'Home {tag}' } },
+          { press: 'Enter' },
+          { visible: { text: 'Family name saved' } },
+          { reload: true },
+          { value: { target: { label: 'Family name', exact: true }, equals: 'Home {tag}' } },
+        ],
+      },
+      {
+        name: 'with family settings off, a frame has only This frame, at any address',
+        session: 'jamie',
+        ops: [
+          { goto: '/settings/devices', undo: [patch('/api/household', { frame_family_settings: true })] },
+          ...pairAsFrame('Frame {tag}'),
+          { goto: '/settings/devices' },
+          { tap: { role: 'switch', name: 'Allow family settings on frames' } },
+          { visible: { text: 'Frames change only their own settings' } },
+          {
+            on: {
+              page: 'frame',
+              ops: [
+                { goto: '/settings/family' },
+                { url: '/settings' },
+                { visible: link('This frame', { in: index }) },
+                { count: { ...link('Family details', { in: index }), n: 0 } },
+                { visible: { label: 'Screensaver', exact: true } },
+              ],
+            },
+          },
+        ],
+      },
       {
         name: 'brightness saves on change and survives a reload',
         state: 'default',
@@ -958,7 +1014,6 @@ export const settings: Feature[] = [
           { value: { target: { label: 'From', exact: true }, equals: '22:00' } },
           { value: { target: { label: 'To', exact: true }, equals: '06:30' } },
           { fill: { label: 'From', exact: true, value: '21:30' } },
-          { tap: button('Save times') },
           { visible: { text: 'Sleep schedule saved' } },
           { tap: { role: 'switch', name: 'Sleep schedule' } },
           { visible: { text: 'Sleep schedule off' } },
@@ -972,18 +1027,18 @@ export const settings: Feature[] = [
         ops: [
           { goto: '/settings' },
           { visible: heading('You') },
-          { count: { role: 'heading', name: 'This frame', n: 0 } },
+          { count: { ...link('This frame', { in: index }), n: 0 } },
           ...pairAsFrame('Unpair {tag}'),
           {
             on: {
               page: 'frame',
               ops: [
                 { goto: '/settings' },
-                { tap: button('Unpair') },
+                { tap: button('Unpair this frame') },
                 { visible: dialog('Unpair this frame?') },
                 { tap: button('Cancel', { in: dialog('Unpair this frame?') }) },
                 { notVisible: dialog('Unpair this frame?') },
-                { tap: button('Unpair') },
+                { tap: button('Unpair this frame') },
                 { tap: button('Unpair', { in: dialog('Unpair this frame?') }) },
                 { url: '/pair' },
                 { visible: heading('Set up this frame') },

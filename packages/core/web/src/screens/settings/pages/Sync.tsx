@@ -15,7 +15,8 @@ import { ActionRow, FailedRow, Group, LinkRow, LoadingRows, Nothing, Row, Select
 import rows from '../rows.module.css';
 import { CalendarLinkSheet } from '../sheets/CalendarLinkSheet.tsx';
 
-export default function Sync({ household, me, isPrimary, primaryName, status, statusFailed, connected, canSync }: PageProps) {
+export default function Sync({ household, me: adult, isPrimary, primaryName, status, statusFailed, connected, canSync }: PageProps) {
+  const me = adult!; // an adult's page: a frame never gets it
   const calendars = useCalendars(connected);
   const tasklists = useTasklists(connected);
   const lists = useQuery<ListsResponse>(LISTS, { poll: false });

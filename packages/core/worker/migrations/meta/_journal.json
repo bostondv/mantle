@@ -190,6 +190,13 @@
       "when": 1798501062245,
       "tag": "0026_quick_lady_bullseye",
       "breakpoints": true
+    },
+    {
+      "idx": 27,
+      "version": "6",
+      "when": 1798581624904,
+      "tag": "0027_wooden_squirrel_girl",
+      "breakpoints": true
     }
   ]
 }

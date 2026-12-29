@@ -65,6 +65,7 @@ export const routes: Route[] = [
   { pattern: '/settings/meals/pantry', nav: 'settings', load: settings },
   { pattern: '/settings/devices', nav: 'settings', load: settings },
   { pattern: '/settings/data', nav: 'settings', load: settings },
+  { pattern: '/settings/frame', nav: 'settings', load: settings },
   { pattern: '/menu', load: () => import('./screens/shell/Menu.tsx') },
   { pattern: '/pair/approve', load: () => import('./screens/settings/PairApprove.tsx') },
 ];

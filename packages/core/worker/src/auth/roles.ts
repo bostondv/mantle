@@ -10,6 +10,8 @@ import { memberById } from '../household.ts';
  *  - adult: a phone or laptop session whose member is an active adult with an email. Household basics, their own Google
  *    connection and calendar, their own lists and chores.
  *  - frame: everyone else: a wall frame, and a session whose member is a kid or not in the household.
+ *
+ * A wall frame (not a kid's phone) may also change a few family-safe settings while the household allows it: see familyWrite.
  * Requires a session (`session` and `household` set by the gate and index.ts).
  */
 type Ctx = Context<AppEnv>;
@@ -42,3 +44,31 @@ export const requirePrimary: MiddlewareHandler<AppEnv> = async (c, next) => {
   if (roleOf(c) !== 'primary') return c.json({ error: 'forbidden', message: 'Only the primary member can do this.' }, 403);
   await next();
 };
+
+/** Who is writing, as household_log names them: the adult's member id, else the wall frame (`frame:<device name>`). */
+export const writerOf = (c: Ctx): string => adultOf(c)?.id ?? `frame:${c.var.session!.device_name}`;
+
+/**
+ * Route guard for a family-safe write: an adult, or a wall frame while "Allow family settings on frames" is on and the request
+ * holds only `fields` (and passes `also`). A frame request with anything else is refused whole. A kid's phone is refused.
+ * Runs before the body's validator, which would drop unknown fields unseen.
+ */
+export function familyWrite(fields: readonly string[], also: (body: Record<string, unknown>) => boolean = () => true): MiddlewareHandler<AppEnv> {
+  return async (c, next) => {
+    const s = c.var.session;
+    if (!s) return c.json({ error: 'unauthorized' }, 401);
+    if (!adultOf(c)) {
+      const body: unknown = await c.req.json().catch(() => null);
+      const allowed =
+        s.kind === 'frame' &&
+        c.var.household.frameFamilySettings === true &&
+        typeof body === 'object' &&
+        body !== null &&
+        !Array.isArray(body) &&
+        Object.keys(body).every((k) => fields.includes(k)) &&
+        also(body as Record<string, unknown>);
+      if (!allowed) return c.json({ error: 'forbidden', message: 'Only a signed-in adult can change this.' }, 403);
+    }
+    await next();
+  };
+}

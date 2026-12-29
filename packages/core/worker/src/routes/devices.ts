@@ -3,14 +3,15 @@ import { desc, eq, gt } from 'drizzle-orm';
 import { Hono, type Context } from 'hono';
 import { z } from 'zod';
 import type { DeviceInfo, DeviceSettings, DevicesResponse, IdleMinutes } from '@fd/shared';
+import { adultOf } from '../auth/roles.ts';
 import { clearSessionCookie } from '../auth/session.ts';
 import { summarizeUserAgent } from '../auth/ua.ts';
 import { sessions } from '../db/schema.ts';
 import type { AppEnv } from '../env.ts';
 
 /**
- * Devices (plan section 1): every live session, frames and phones. Any member can revoke one; a frame (no member) can revoke
- * only itself (Settings: unpair).
+ * Devices (plan section 1): every live session, frames and phones. An adult sees and can revoke them all; a frame or a kid's
+ * phone sees and can revoke only itself (Settings: unpair).
  *  - GET    /api/devices                 DevicesResponse
  *  - DELETE /api/devices/:id             revoke (signed_out true when it was the caller's own session)
  *  - GET    /api/devices/me/settings     DeviceSettings of the caller's session (name, frame dim / screensaver / screen-off timeouts, sleep, brightness)
@@ -46,7 +47,7 @@ const deviceSettingsPatch = z
 devicesRoutes.get('/', async (c) => {
   const rows = await c.var.db.select().from(sessions).where(gt(sessions.expires_at, Date.now())).orderBy(desc(sessions.last_seen_at)).all();
   const current = c.var.session?.id;
-  const devices: DeviceInfo[] = rows.map((r) => ({
+  const devices: DeviceInfo[] = rows.filter((r) => adultOf(c) || r.id === current).map((r) => ({
     id: r.id,
     kind: r.kind,
     member_id: r.member_id,
@@ -65,8 +66,8 @@ devicesRoutes.delete('/:id', zValidator('param', z.object({ id: z.string().regex
   const s = c.var.session;
   if (!s) return c.json({ error: 'forbidden' }, 403);
   const { id } = c.req.valid('param');
-  // a frame can't remove other devices; people do that from their phone. A frame can always unpair itself.
-  if (!s.member_id && id !== s.id) return c.json({ error: 'forbidden' }, 403);
+  // a frame or a kid's phone can't remove other devices; adults do that from their own. It can always unpair itself.
+  if (!adultOf(c) && id !== s.id) return c.json({ error: 'forbidden' }, 403);
   const gone = await c.var.db.delete(sessions).where(eq(sessions.id, id)).returning({ id: sessions.id });
   if (gone.length === 0) return c.json({ error: 'not_found' }, 404);
   await c.env.CACHE.delete(KEY(id));

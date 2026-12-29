@@ -41,6 +41,8 @@ export interface HouseholdConfig {
   mealsCalendar?: MealsCalendarSettings;
   /** Side bar order and hidden sections. Absent: every section, in the app's own order. */
   nav?: NavSettings;
+  /** "Allow family settings on frames" (Settings > Devices): a wall frame may change the family-safe settings. */
+  frameFamilySettings?: boolean;
   members: Member[];
 }
 
@@ -103,6 +105,8 @@ export interface PatchHouseholdRequest {
   meal_times?: Record<MealType, string>;
   meals_color?: string;
   nav?: NavSettings | null;
+  /** An adult only, never a frame. */
+  frame_family_settings?: boolean;
 }
 
 /**

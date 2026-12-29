@@ -45,6 +45,7 @@ export async function loadHousehold(db: Db): Promise<HouseholdConfig | null> {
     ...(s.calendar ? { calendar: s.calendar } : {}),
     mealsCalendar: mealsCalendarOf(s),
     ...(s.nav ? { nav: s.nav } : {}),
+    frameFamilySettings: s.frame_family_settings,
     members: rows.map(toMember),
   };
 }

@@ -16,46 +16,49 @@ import { TransferSheet } from '../sheets/TransferSheet.tsx';
 /** '1984-10-20' -> 'Oct 20' (the year is on the calendar as their age). */
 const birthdayShort = (iso: string) => new Intl.DateTimeFormat('en-US', { month: 'short', day: 'numeric', timeZone: 'UTC' }).format(new Date(`${iso}T12:00:00Z`)).replace(' ', '\u00a0');
 
-export default function People({ household, me, isPrimary, primaryName, connected }: PageProps) {
+export default function People({ household, me, isPrimary, primaryName, connected, frame }: PageProps) {
   const [open, setOpen] = useState<{ sheet: 'edit' | 'archive'; member: Member } | 'add' | 'transfer' | null>(null);
   const close = () => setOpen(null);
   const saved = () => void reloadHousehold();
   const primary = household.primaryMember;
   // a kid's calendar is read through the primary's connection (?member=primary): only the primary sees that list
-  const calendars = useGoogleQuery<GoogleCalendarsResponse>(calendarsOf(primary), isPrimary ? connected : false);
-  const adults = household.members.filter((m) => m.id !== me.id && isAdult(m));
+  const calendars = useGoogleQuery<GoogleCalendarsResponse>(calendarsOf(primary), isPrimary && !frame ? connected : false);
+  const adults = household.members.filter((m) => m.id !== me?.id && isAdult(m));
 
   const about = (m: Member) =>
-    [m.id === me.id && 'You', m.id === primary && 'Primary member', m.birthday && birthdayShort(m.birthday), m.stars && 'Stars on'].filter(Boolean).join(' · ') || undefined;
+    [m.id === me?.id && 'You', !frame && m.id === primary && 'Primary member', m.birthday && birthdayShort(m.birthday), !frame && m.stars && 'Stars on'].filter(Boolean).join(' · ') || undefined;
 
   return (
     <>
       <Group title="Members">
         {household.members.map((m) => (
           <OpenRow key={m.id} lead={<Avatar member={m} size="sm" />} title={m.name} sub={about(m)} onClick={() => setOpen({ sheet: 'edit', member: m })}>
-            <Tag good={!!m.email}>{m.email ? 'Signs in' : m.kid ? 'Profile only' : 'No sign-in'}</Tag>
+            {frame ? null : <Tag good={!!m.email}>{m.email ? 'Signs in' : m.kid ? 'Profile only' : 'No sign-in'}</Tag>}
           </OpenRow>
         ))}
-        <ActionRow icon="plus" label="Add a person" onClick={() => setOpen('add')} />
+        <ActionRow icon="plus" label={frame ? 'Add a kid' : 'Add a person'} onClick={() => setOpen('add')} />
       </Group>
-      {demo.value ? null : <Invitations {...{ household }} />}
-      <Group title="Primary member" note="Their account runs the family calendar, meals on it, shared chores and backups.">
-        {isPrimary ? (
-          <OpenRow lead="star" title={me.name} sub={adults.length ? 'Hand the role to another adult' : 'Another adult has to sign in before you can hand it over'} disabled={!adults.length} onClick={() => setOpen('transfer')} />
-        ) : (
-          <Row lead="star" title={primaryName}>
-            <Value>Only they can hand it over</Value>
-          </Row>
-        )}
-      </Group>
+      {demo.value || frame ? null : <Invitations {...{ household }} />}
+      {frame ? null : (
+        <Group title="Primary member" note="Their account runs the family calendar, meals on it, shared chores and backups.">
+          {isPrimary ? (
+            <OpenRow lead="star" title={me!.name} sub={adults.length ? 'Hand the role to another adult' : 'Another adult has to sign in before you can hand it over'} disabled={!adults.length} onClick={() => setOpen('transfer')} />
+          ) : (
+            <Row lead="star" title={primaryName}>
+              <Value>Only they can hand it over</Value>
+            </Row>
+          )}
+        </Group>
+      )}
 
-      {open === 'add' ? <AddMemberSheet used={household.members.map((m) => m.color)} close={close} onSaved={saved} /> : null}
-      {open === 'transfer' ? <TransferSheet adults={adults} current={me} close={close} /> : null}
+      {open === 'add' ? <AddMemberSheet used={household.members.map((m) => m.color)} close={close} onSaved={saved} familyOnly={frame} /> : null}
+      {open === 'transfer' ? <TransferSheet adults={adults} current={me!} close={close} /> : null}
       {open && typeof open === 'object' ? (
         open.sheet === 'edit' ? (
           <EditMemberSheet
             member={open.member}
-            isSelf={open.member.id === me.id}
+            isSelf={open.member.id === me?.id}
+            familyOnly={frame}
             isPrimary={isPrimary}
             primaryId={primary}
             connected={connected}
@@ -65,7 +68,7 @@ export default function People({ household, me, isPrimary, primaryName, connecte
             onArchive={() => setOpen({ sheet: 'archive', member: open.member })}
           />
         ) : (
-          <ArchiveMemberSheet member={open.member} isSelf={open.member.id === me.id} close={close} onDone={saved} />
+          <ArchiveMemberSheet member={open.member} isSelf={open.member.id === me?.id} close={close} onDone={saved} />
         )
       ) : null}
     </>

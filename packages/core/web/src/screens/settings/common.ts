@@ -4,6 +4,7 @@ import type { BindListRequest, GoogleCalendarsResponse, GoogleTaskListsResponse,
 import { toast } from '@fd/ui';
 import { api, ApiError } from '../../api.ts';
 import { LIMIT_MESSAGE } from '../../extensions.ts';
+import { session } from '../../layout.ts';
 import { mutate, peek, refresh, setData, useQuery, type Query } from '../../data.ts';
 
 export const HOUSEHOLD = '/api/household';
@@ -83,6 +84,8 @@ export const FAILED = 'Couldn’t save. Check the details and try again.';
  * wrote for this refusal (a subscription address that is not a web address says why), else a general line.
  */
 export function failure(err: unknown): string {
+  // a frame is refused when an adult has switched family settings off since it last read the household
+  if (err instanceof ApiError && err.code === 'forbidden' && session.value?.role === 'frame') return 'Family settings on frames are turned off.';
   if (err instanceof ApiError) return MESSAGES[err.code] ?? (typeof err.detail?.message === 'string' ? err.detail.message : FAILED);
   return FAILED;
 }

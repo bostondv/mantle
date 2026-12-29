@@ -11,10 +11,12 @@ const TIME = /^([01]\d|2[0-3]):[0-5]\d$/;
 const DEFAULTS: MealsCalendarSettings = { enabled: false, slots: ['dinner'], times: { breakfast: '08:00', lunch: '12:00', dinner: '18:00' }, color: '10' };
 const COLOURS = EVENT_COLORS.map((c) => ({ value: c.id, name: c.name, hex: c.hex }));
 
-export default function Meals({ household, isPrimary, primaryName, canSync }: PageProps) {
+export default function Meals({ household, isPrimary, primaryName, canSync, frame }: PageProps) {
   const lists = useQuery<ListsResponse>(LISTS, { poll: false });
   const pantry = useQuery<PantryResponse>(PANTRY, { poll: false });
   const cal = household.mealsCalendar ?? DEFAULTS;
+  // among adults the primary's to change; an allowed frame may too (the family's own screen)
+  const mayBind = isPrimary || frame;
   /** The settings as they stand, with a change still on its way to the server. */
   const latest = () => peek<PageProps['household']>(HOUSEHOLD)?.mealsCalendar ?? DEFAULTS;
 
@@ -42,14 +44,14 @@ export default function Meals({ household, isPrimary, primaryName, canSync }: Pa
         ))}
       </Group>
       {household.mealsCalendar && canSync ? (
-        <Group title="On the calendar" note={isPrimary ? undefined : `Only ${primaryName} can change this.`}>
-          <ToggleRow title="Show meals on the calendar" sub="Each planned meal, at its time" checked={cal.enabled} disabled={!isPrimary} onChange={show} />
+        <Group title="On the calendar" note={mayBind ? undefined : `Only ${primaryName} can change this.`}>
+          <ToggleRow title="Show meals on the calendar" sub="Each planned meal, at its time" checked={cal.enabled} disabled={!mayBind} onChange={show} />
           {cal.enabled ? (
             <>
               {MEALS.map(([meal, label]) => (
-                <ToggleRow key={meal} title={label} label={`${label} on the calendar`} checked={cal.slots.includes(meal)} disabled={!isPrimary} onChange={(on) => toggle(meal, on)} />
+                <ToggleRow key={meal} title={label} label={`${label} on the calendar`} checked={cal.slots.includes(meal)} disabled={!mayBind} onChange={(on) => toggle(meal, on)} />
               ))}
-              <ColourRow title="Colour" value={cal.color} colours={COLOURS} disabled={!isPrimary} onValue={(color) => void saveHousehold({ meals_color: color }, { mealsCalendar: { ...latest(), color } }, 'Meal colour saved')} />
+              <ColourRow title="Colour" value={cal.color} colours={COLOURS} disabled={!mayBind} onValue={(color) => void saveHousehold({ meals_color: color }, { mealsCalendar: { ...latest(), color } }, 'Meal colour saved')} />
             </>
           ) : null}
         </Group>

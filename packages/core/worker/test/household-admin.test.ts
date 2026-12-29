@@ -13,6 +13,8 @@ describe('who may change the household', () => {
   });
 
   it('a frame reads the household but every write is 403, even with a bad body', async () => {
+    // family settings on frames are on by default (frame-settings.test.ts); off, a frame writes nothing of the household
+    expect((await (await signedInRequest('morgan')).patch('/api/household', { frame_family_settings: false })).status).toBe(200);
     const kiosk = await frameSignedIn();
     expect((await kiosk.get('/api/household')).status).toBe(200);
     expect((await kiosk.patch('/api/household', { name: 'Changed' })).status).toBe(403);

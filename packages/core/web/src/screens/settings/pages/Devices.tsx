@@ -7,9 +7,9 @@ import { mutate, refresh, useQuery } from '../../../data.ts';
 import { deviceSettings, loadDeviceSettings, saveDeviceSettings } from '../../../device/settings.ts';
 import { demo } from '../../../layout.ts';
 import { ago, monthYear, shortDate } from '../../../shell/format.ts';
-import { DEVICES } from '../common.ts';
+import { DEVICES, saveHousehold } from '../common.ts';
 import type { PageProps } from '../pages.ts';
-import { ActionRow, FailedRow, FieldRow, Group, LoadingRows, Nothing, Row } from '../rows.tsx';
+import { ActionRow, FailedRow, FieldRow, Group, LoadingRows, Nothing, Row, ToggleRow } from '../rows.tsx';
 
 function deviceIcon(d: DeviceInfo): string {
   if (d.kind === 'frame') return 'monitor';
@@ -86,6 +86,14 @@ export default function Devices({ household }: PageProps) {
         ) : (
           <LoadingRows n={3} />
         )}
+      </Group>
+      <Group title="Frames">
+        <ToggleRow
+          title="Allow family settings on frames"
+          sub="Names, colours, birthdays, new kids, family details, meals, pantry and navigation"
+          checked={household.frameFamilySettings ?? true}
+          onChange={(on) => void saveHousehold({ frame_family_settings: on }, { frameFamilySettings: on }, on ? 'Frames can change family settings' : 'Frames change only their own settings')}
+        />
       </Group>
       {demo.value ? null : (
         <Group title="Add a device" note="Open Mantle on the new device. It shows a code to scan or type here.">

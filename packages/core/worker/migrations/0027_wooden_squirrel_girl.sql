@@ -1,0 +1,1 @@
+ALTER TABLE `household_settings` ADD `frame_family_settings` integer DEFAULT true NOT NULL;

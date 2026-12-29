@@ -59,7 +59,8 @@ function Colours({ value, onValue }: { value: string; onValue: (colour: string) 
   );
 }
 
-function Fields({ draft, set, emailError, emailHint }: { draft: Draft; set: (patch: Partial<Draft>) => void; emailError?: string; emailHint?: string }) {
+/** `familyOnly` (a frame): name, colour and birthday, which is all the Worker takes from one. */
+function Fields({ draft, set, emailError, emailHint, familyOnly }: { draft: Draft; set: (patch: Partial<Draft>) => void; emailError?: string; emailHint?: string; familyOnly: boolean }) {
   return (
     <div class={styles.fields}>
       <TextField label="Name" value={draft.name} maxLength={40} autoFocus onValue={(name) => set({ name })} />
@@ -68,13 +69,13 @@ function Fields({ draft, set, emailError, emailHint }: { draft: Draft; set: (pat
         <Colours value={draft.color} onValue={(color) => set({ color })} />
       </div>
       {/* a demo takes no email addresses, so nobody can be added as, or turned into, an adult */}
-      {demo.value ? null : (
+      {demo.value || familyOnly ? null : (
         <div class={styles.field}>
           <span class={styles.label}>Kind</span>
           <Segmented label="Kind" options={KINDS} value={draft.kid ? 'kid' : 'adult'} onChange={(v) => set({ kid: v === 'kid' })} />
         </div>
       )}
-      {draft.kid ? (
+      {familyOnly ? null : draft.kid ? (
         <div class={styles.toggle}>
           <span>Earns and spends stars</span>
           <Toggle label="Earns and spends stars" checked={draft.stars} onChange={(stars) => set({ stars })} />
@@ -113,11 +114,11 @@ function Fields({ draft, set, emailError, emailHint }: { draft: Draft; set: (pat
 }
 
 /** Adds a kid or an adult. An adult needs an email to sign in; a kid never has one. */
-export function AddMemberSheet({ used, close, onSaved }: { used: string[]; close: () => void; onSaved: () => void }) {
+export function AddMemberSheet({ used, close, onSaved, familyOnly = false }: { used: string[]; close: () => void; onSaved: () => void; familyOnly?: boolean }) {
   const [draft, setDraft] = useState<Draft>({
     name: '',
     color: COLOURS.find(([hex]) => !used.includes(hex))?.[0] ?? COLOURS[0]![0],
-    kid: !!demo.value,
+    kid: familyOnly || !!demo.value,
     email: '',
     stars: true,
     birthday: '',
@@ -134,7 +135,7 @@ export function AddMemberSheet({ used, close, onSaved }: { used: string[]; close
     const birthdayError = birthdayProblem(draft.birthday);
     if (birthdayError) return setError(birthdayError);
     const base: CreateMemberRequest = draft.kid
-      ? { name, color: draft.color, kid: true, stars: draft.stars }
+      ? { name, color: draft.color, kid: true, ...(familyOnly ? {} : { stars: draft.stars }) }
       : { name, color: draft.color, kid: false, email, stars: false };
     const body: CreateMemberRequest = draft.birthday ? { ...base, birthday: draft.birthday } : base;
     setBusy(true);
@@ -152,7 +153,7 @@ export function AddMemberSheet({ used, close, onSaved }: { used: string[]; close
 
   return (
     <Sheet
-      title="Add a person"
+      title={familyOnly ? 'Add a kid' : 'Add a person'}
       onClose={close}
       footer={
         <>
@@ -165,7 +166,7 @@ export function AddMemberSheet({ used, close, onSaved }: { used: string[]; close
         </>
       }
     >
-      <Fields draft={draft} set={(patch) => setDraft({ ...draft, ...patch })} emailError={emailError} />
+      <Fields draft={draft} set={(patch) => setDraft({ ...draft, ...patch })} emailError={emailError} familyOnly={familyOnly} />
       {error ? <p class={styles.err} role="alert">{error}</p> : null}
     </Sheet>
   );
@@ -210,6 +211,7 @@ export function EditMemberSheet({
   close,
   onSaved,
   onArchive,
+  familyOnly,
 }: {
   member: Member;
   isSelf: boolean;
@@ -223,6 +225,7 @@ export function EditMemberSheet({
   close: () => void;
   onSaved: () => void;
   onArchive: () => void;
+  familyOnly: boolean;
 }) {
   const [draft, setDraft] = useState<Draft>({
     name: member.name,
@@ -281,9 +284,11 @@ export function EditMemberSheet({
       onClose={close}
       footer={
         <>
-          <Button size="lg" variant="ghost" onClick={onArchive}>
-            Archive
-          </Button>
+          {familyOnly ? null : (
+            <Button size="lg" variant="ghost" onClick={onArchive}>
+              Archive
+            </Button>
+          )}
           <span class={styles.grow} />
           <Button size="lg" variant="ghost" onClick={close}>
             Cancel
@@ -298,6 +303,7 @@ export function EditMemberSheet({
         draft={draft}
         set={(patch) => setDraft({ ...draft, ...patch })}
         emailError={emailError}
+        familyOnly={familyOnly}
         emailHint={
           signsOut
             ? `${isSelf ? 'This signs you out too. ' : ''}Changing or removing the email signs ${isSelf ? 'you' : 'them'} out everywhere.`
@@ -306,7 +312,7 @@ export function EditMemberSheet({
               : 'They sign in with Google or an emailed code.'
         }
       />
-      {isSelf ? (
+      {familyOnly ? null : isSelf ? (
         <p class={styles.body}>Your calendar and your Google account are under Sync.</p>
       ) : kidCalendar ? (
         <CalendarChoice value={calendar} connected={connected} calendars={calendars} onValue={setCalendar} />

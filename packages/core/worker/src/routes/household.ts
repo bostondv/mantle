@@ -5,7 +5,7 @@ import { z } from 'zod';
 import type {
   ClockInfo, HouseholdLogEntry, HouseholdLogResponse, HouseholdResponse, Member, MemberResponse, Role,
 } from '@fd/shared';
-import { adultOf, requireAdult, requirePrimary, roleOf } from '../auth/roles.ts';
+import { adultOf, familyWrite, requireAdult, requirePrimary, roleOf, writerOf } from '../auth/roles.ts';
 import { isBirthdayText } from '../calendar/birthdays.ts';
 import type { Db } from '../db/index.ts';
 import { householdLog, householdSettings, importTokens, mcpTokens, oauthGrants, lists, members, pushDevices, sessions } from '../db/schema.ts';
@@ -33,17 +33,23 @@ import { usageOf } from '../entitlements/usage.ts';
  *                                           402 when the plan's member cap is full (entitlements/guard.ts)
  *  PATCH  /api/household/members/:id        edit one member (the id never changes); calendar, calendar_owner, birthday (null clears)
  *  DELETE /api/household/members/:id        archive a member (they can no longer sign in); not the primary
- *  GET    /api/household/log?limit=         the recent changes, newest first
+ *  GET    /api/household/log?limit=         an adult: the recent changes, newest first
  *  GET    /api/household/export             an adult: every table as one JSON file (a download)
  *  POST   /api/household/delete {confirm}   the primary: the whole household goes (its name, typed). The front destroys it (see below)
  *
  * Roles (auth/roles.ts): writes are for an adult (a phone session whose member is an adult with an email); the primary
- * may also change the household's Google bindings and transfer the role. Frames get 403. Every write appends to
- * household_log with `by` = the member id.
+ * may also change the household's Google bindings and transfer the role. A wall frame may change the family-safe settings
+ * and add or edit people's basics while frame_family_settings is on (familyWrite); otherwise frames get 403. Every write
+ * appends to household_log with `by` = the member id, or `frame:<device name>`.
  */
 export const householdRoutes = new Hono<AppEnv>();
 
 type Ctx = Context<AppEnv>;
+
+/** What a wall frame may change, while the household allows it (auth/roles.ts familyWrite). */
+const FRAME_SETTINGS = ['name', 'timezone', 'location', 'nav', 'meal_times', 'meals_to_calendar', 'meals_calendar_slots', 'meals_color', 'grocery_list'] as const;
+const FRAME_NEW_KID = ['name', 'color', 'birthday', 'kid'] as const;
+const FRAME_MEMBER = ['name', 'color', 'birthday'] as const;
 
 /** Settings only the primary may change: the family's Google bindings, the meals on the calendar and the role itself. */
 const PRIMARY_ONLY = ['calendar', 'chores_list', 'meals_to_calendar', 'meals_calendar_slots', 'meals_color', 'primary_member'] as const;
@@ -183,6 +189,7 @@ const settingsPatch = z
     meals_color: z.enum(MEAL_COLOR_IDS),
     nav: z.object({ order: navIds, hidden: navIds }).nullable(),
     primary_member: memberRef,
+    frame_family_settings: z.boolean(),
   })
   .partial()
   .refine((b) => Object.keys(b).length > 0, 'nothing to change');
@@ -240,7 +247,7 @@ householdRoutes.get('/', async (c) => {
 });
 
 /** GET /api/household/log?limit=: newest first. */
-householdRoutes.get('/log', zValidator('query', z.object({ limit: z.coerce.number().int().min(1).max(200).default(30) })), async (c) => {
+householdRoutes.get('/log', requireAdult, zValidator('query', z.object({ limit: z.coerce.number().int().min(1).max(200).default(30) })), async (c) => {
   const rows = await c.var.db.select().from(householdLog).orderBy(desc(householdLog.id)).limit(c.req.valid('query').limit).all();
   const entries: HouseholdLogEntry[] = rows.map((r) => ({ id: r.id, at: r.at, by: r.by, action: r.action, detail: r.detail ?? null }));
   const body: HouseholdLogResponse = { entries };
@@ -249,12 +256,12 @@ householdRoutes.get('/log', zValidator('query', z.object({ limit: z.coerce.numbe
 
 // ---- settings --------------------------------------------------------------------------------------
 
-householdRoutes.patch('/', requireAdult, zValidator('json', settingsPatch), async (c) => {
+householdRoutes.patch('/', familyWrite(FRAME_SETTINGS), zValidator('json', settingsPatch), async (c) => {
   const b = c.req.valid('json');
-  const actor = adultOf(c)!;
   // a demo's weather is for its own fixed city: a new place would be looked up with the weather service
   if (c.var.demo && b.location !== undefined) throw new DemoRefused();
-  if (roleOf(c) !== 'primary' && PRIMARY_ONLY.some((k) => b[k] !== undefined)) {
+  // a frame's fields were already checked (FRAME_SETTINGS, which holds the meals on the calendar)
+  if (adultOf(c) && roleOf(c) !== 'primary' && PRIMARY_ONLY.some((k) => b[k] !== undefined)) {
     return forbidden(c, 'Only the primary member can change the family calendar, the chores list, the meals on the calendar or the primary member.');
   }
   // the grocery list is an app list (lists, not Google Tasks): a live one, or null to clear it
@@ -265,7 +272,7 @@ householdRoutes.patch('/', requireAdult, zValidator('json', settingsPatch), asyn
   // turning a Google feature on needs the plan's feature (turning it off is never refused)
   if (b.chores_list) checkFeature(c, 'google_tasks');
   if (b.meals_to_calendar === true) checkFeature(c, 'google_meals');
-  const by = actor.id;
+  const by = writerOf(c);
   const at = now(c);
   const set: Partial<typeof householdSettings.$inferInsert> = {};
   const changed: Record<string, unknown> = {};
@@ -315,6 +322,10 @@ householdRoutes.patch('/', requireAdult, zValidator('json', settingsPatch), asyn
     set.nav = b.nav;
     changed.nav = b.nav;
   }
+  if (b.frame_family_settings !== undefined) {
+    set.frame_family_settings = b.frame_family_settings;
+    changed.frame_family_settings = b.frame_family_settings;
+  }
   // a transfer of the primary role: the target is an active adult who can sign in. The one legacy Google connection
   // belongs to the current primary, so it moves to their key before the role changes hands.
   let transfer: { from: string; to: string } | null = null;
@@ -348,10 +359,10 @@ householdRoutes.patch('/', requireAdult, zValidator('json', settingsPatch), asyn
 
 // ---- members ---------------------------------------------------------------------------------------
 
-householdRoutes.post('/members', requireAdult, zValidator('json', createMember), async (c) => {
+householdRoutes.post('/members', familyWrite(FRAME_NEW_KID, (b) => b.kid === true), zValidator('json', createMember), async (c) => {
   const db = c.var.db;
   const b = c.req.valid('json');
-  const actor = adultOf(c)!;
+  const actor = adultOf(c);
   const kid = b.kid ?? false;
   const address = b.email ?? null;
   if (c.var.demo && address) throw new DemoRefused();
@@ -364,13 +375,16 @@ householdRoutes.post('/members', requireAdult, zValidator('json', createMember),
     return c.json({ error: 'email_taken', message: 'Another member already has that email (archived members keep theirs).' }, 409);
   }
   const id = slugFor(b.name, new Set(existing.map((m) => m.id)));
-  const owned = await calendarOwnerFor(
-    db,
-    actor,
-    roleOf(c),
-    { id, kid, adult: !kid && !!address, calendar: null, owner: null },
-    b.calendar || b.calendar_owner ? { calendar: b.calendar ?? null, owner: b.calendar_owner } : {},
-  );
+  // a frame sends no calendar fields (FRAME_NEW_KID), so only an adult gets as far as choosing an owner
+  const owned = actor
+    ? await calendarOwnerFor(
+        db,
+        actor,
+        roleOf(c),
+        { id, kid, adult: !kid && !!address, calendar: null, owner: null },
+        b.calendar || b.calendar_owner ? { calendar: b.calendar ?? null, owner: b.calendar_owner } : {},
+      )
+    : { owner: null };
   if ('status' in owned) return c.json({ error: owned.error, message: owned.message }, owned.status);
   const position = Math.max(-1, ...existing.map((m) => m.position)) + 1;
   const at = now(c);
@@ -398,17 +412,17 @@ householdRoutes.post('/members', requireAdult, zValidator('json', createMember),
     position,
     archived_at: null,
   });
-  await writeLog(db, at, actor.id, 'member.add', { id, name: b.name, kid, stars: b.stars ?? false });
+  await writeLog(db, at, writerOf(c), 'member.add', { id, name: b.name, kid, stars: b.stars ?? false });
   const row = await db.select().from(members).where(eq(members.id, id)).get();
   const body: MemberResponse = { member: toMember(row!) };
   return c.json(body, 201);
 });
 
-householdRoutes.patch('/members/:id', requireAdult, zValidator('param', memberParam), zValidator('json', patchMember), async (c) => {
+householdRoutes.patch('/members/:id', familyWrite(FRAME_MEMBER), zValidator('param', memberParam), zValidator('json', patchMember), async (c) => {
   const db = c.var.db;
   const { id } = c.req.valid('param');
   const b = c.req.valid('json');
-  const actor = adultOf(c)!;
+  const actor = adultOf(c);
   const row = await db.select().from(members).where(eq(members.id, id)).get();
   if (!row || row.archived_at !== null) return c.json({ error: 'not_found' }, 404);
 
@@ -423,7 +437,7 @@ householdRoutes.patch('/members/:id', requireAdult, zValidator('param', memberPa
   if (b.birthday && b.birthday > dayOf(now(c), c.var.providers.clock.timezone)) return badRequest(c, 'a birthday cannot be in the future');
   const adultBefore = !row.kid && !!row.email;
   const adultAfter = !nextKid && !!nextEmail;
-  if (actor.id === id && adultBefore && !adultAfter && (await otherSignInAdults(db, id)) === 0) {
+  if (actor?.id === id && adultBefore && !adultAfter && (await otherSignInAdults(db, id)) === 0) {
     return c.json({ error: 'last_adult', message: 'You are the last adult who can sign in, so you cannot remove your own email.' }, 409);
   }
   if (id === c.var.household.primaryMember && !adultAfter) {
@@ -440,7 +454,7 @@ householdRoutes.patch('/members/:id', requireAdult, zValidator('param', memberPa
   if (touchesCalendar) {
     const resolved = await calendarOwnerFor(
       db,
-      actor,
+      actor!, // a frame sends no calendar fields (FRAME_MEMBER)
       roleOf(c),
       { id, kid: nextKid, adult: adultAfter, calendar: row.calendar, owner: row.calendar_owner },
       { calendar: b.calendar, owner: b.calendar_owner },
@@ -491,7 +505,7 @@ householdRoutes.patch('/members/:id', requireAdult, zValidator('param', memberPa
   // a changed or removed address signs the member out everywhere, so an old address can't keep a session;
   // turning a member into a kid does too (kids are not adults: their sessions and import token end)
   if ((row.email && nextEmail !== row.email) || (nextKid && !row.kid)) await revokeSessions(db, id);
-  await writeLog(db, now(c), actor.id, 'member.update', { id, changes });
+  await writeLog(db, now(c), writerOf(c), 'member.update', { id, changes });
   const updated = await db.select().from(members).where(eq(members.id, id)).get();
   const body: MemberResponse = { member: toMember(updated!) };
   return c.json(body);

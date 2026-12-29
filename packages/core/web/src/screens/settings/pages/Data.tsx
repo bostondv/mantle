@@ -93,6 +93,7 @@ const FIELD: Record<string, string> = {
   meal_times: 'meal times',
   meals_color: 'meal colour',
   nav: 'navigation',
+  frame_family_settings: 'frame permissions',
   color: 'colour',
   kid: 'kid or adult',
   email: 'email',
@@ -106,6 +107,8 @@ function describe(e: HouseholdLogEntry, names: Map<string, string>): string {
   switch (e.action) {
     case 'settings.update':
       return `Changed the family ${changed}`;
+    case 'pantry.update':
+      return 'Changed the pantry staples';
     case 'member.add':
       return `Added ${String(d.name)}`;
     case 'member.update':
@@ -143,7 +146,7 @@ function Changes({ names }: { names: Map<string, string> }) {
         entries.length ? (
           <>
             {shown.map((e) => (
-              <Row key={e.id} title={describe(e, names)} sub={`${names.get(e.by) ?? NOBODY[e.by] ?? e.by} · ${ago(e.at)}`} />
+              <Row key={e.id} title={describe(e, names)} sub={`${names.get(e.by) ?? NOBODY[e.by] ?? e.by.replace(/^frame:/, '')} · ${ago(e.at)}`} />
             ))}
             {entries.length > shown.length ? <ActionRow icon="history" label="See all changes" onClick={() => setAll(true)} /> : null}
           </>

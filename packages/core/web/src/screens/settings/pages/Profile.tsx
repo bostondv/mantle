@@ -9,7 +9,8 @@ import { COLOURS } from '../sheets/MemberSheets.tsx';
 
 const SWATCHES = COLOURS.map(([hex, name]) => ({ value: hex, name, hex }));
 
-export default function Profile({ household, me, isPrimary }: PageProps) {
+export default function Profile({ household, me: mine, isPrimary }: PageProps) {
+  const me = mine!; // an adult's page: a frame never gets it
   const [busy, setBusy] = useState(false);
 
   async function leave() {

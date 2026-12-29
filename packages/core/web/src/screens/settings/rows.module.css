@@ -56,6 +56,10 @@
 .picked { outline: 3px solid var(--ink); outline-offset: 2px; }
 .swatch:disabled { opacity: .5; cursor: default; }
 
+.rangeLabel { display: flex; justify-content: space-between; font-size: var(--fs-16); }
+.rangeLabel b { font-weight: 600; }
+.range { width: 100%; min-height: var(--hit-min); accent-color: var(--ink); }
+
 .warning { padding: 12px 14px; border-radius: var(--r-m); background: var(--warn-soft); color: var(--warn-tx); font-size: var(--fs-14); font-weight: 600; line-height: 1.45; }
 .nothing { margin: 0; padding: 16px 14px; font-size: var(--fs-15); color: var(--mute); line-height: 1.4; }
 

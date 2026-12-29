@@ -1,6 +1,6 @@
 // The Settings index: a search field over the groups of pages. Each row says in a line how things stand now. On wide screens it is the
 // column beside the page, with the open page's row marked.
-import type { ComponentType } from 'preact';
+import type { ComponentChildren, ComponentType } from 'preact';
 import { useEffect, useState } from 'preact/hooks';
 import type { DevicesResponse, GoogleStatus, HouseholdResponse, ImportTokenStatus, McpTokensResponse, Member, PantryResponse } from '@fd/shared';
 import { Avatar, SearchField } from '@fd/ui';
@@ -12,7 +12,7 @@ import { ago } from '../../shell/format.ts';
 import { useSignOut } from '../../signout.ts';
 import { DEVICES, IMPORT_TOKEN, INVITES, MCP_TOKENS, PANTRY, type PendingInvites } from './common.ts';
 import { preload } from './loader.ts';
-import { cardPath, findSettings, pageAt, rowOf } from './pages.ts';
+import { cardPath, findSettings, pageAt, rowOf, type Viewer } from './pages.ts';
 import { ActionRow, Group, LinkRow, Nothing } from './rows.tsx';
 import styles from './shell.module.css';
 
@@ -51,7 +51,6 @@ export function Index({
   /** the page shown beside it, or null when the index is the whole screen */
   path: string | null;
 }) {
-  const [text, setText] = useState('');
   const invites = useQuery<PendingInvites>(INVITES, { poll: false });
   const pantry = useQuery<PantryResponse>(PANTRY, { poll: false });
   const devices = useQuery<DevicesResponse>(DEVICES, { poll: false });
@@ -68,32 +67,10 @@ export function Index({
   const connected = apps.data.value ? [...apps.data.value.apps, ...apps.data.value.tokens].map((a) => a.name).join(', ') : failed(apps);
   const recipes = phoneRecipes.data.value ? (phoneRecipes.data.value.exists ? 'iPhone recipes' : '') : failed(phoneRecipes);
 
-  // choosing a result (a link) ends the search
-  useEffect(() => setText(''), [current.value.path]);
-  const hits = findSettings(text, status?.available !== false, isDemo);
-
-  const row = (to: string, lead: string, sub: string) => {
-    const page = pageAt(to)!;
-    return <LinkRow href={to} lead={lead} title={page.title} sub={sub} current={at === to} onPointerDown={() => void preload(page.load).catch(() => undefined)} />;
-  };
+  const row = pageRow(at);
 
   return (
-    <nav class={styles.index} aria-label="Settings">
-      <form
-        role="search"
-        onSubmit={(e) => {
-          e.preventDefault();
-          if (hits[0]) navigate(hits[0].path);
-        }}
-      >
-        <SearchField aria-label="Search settings" placeholder="Search settings" autoComplete="off" enterKeyHint="go" value={text} onValue={setText} />
-      </form>
-      {text.trim() ? (
-        <Group title="Results" level={2}>
-          {hits.length ? hits.map((hit) => <LinkRow key={`${hit.path} ${hit.label}`} href={hit.path} title={hit.label} sub={hit.page} />) : <Nothing>Nothing matches. Try “calendar” or “pantry”.</Nothing>}
-        </Group>
-      ) : (
-        <>
+    <Searchable viewer="adult" hasGoogle={status?.available !== false} isDemo={isDemo}>
           <Group title="You" level={2}>
             <LinkRow
               href="/settings/profile"
@@ -127,7 +104,61 @@ export function Index({
           <Group>
             <ActionRow icon="log-out" label="Sign out" loading={leaving} onClick={() => void signOut()} />
           </Group>
-        </>
+    </Searchable>
+  );
+}
+
+/** A frame's (or a kid phone's) index: its own settings, and the family-safe pages while the family allows them. */
+export function FrameIndex({ household: h, family, path }: { household: HouseholdResponse | undefined; family: boolean; path: string | null }) {
+  const pantry = useQuery<PantryResponse>(PANTRY, { poll: false });
+  const staples = pantry.data.value?.items.length;
+  const row = pageRow(path ? rowOf(path) : null);
+  return (
+    <Searchable viewer={family ? 'frame' : 'own'} hasGoogle={false} isDemo={!!demo.value}>
+      <Group title="Device" level={2}>
+        {row('/settings/frame', 'monitor', 'Screen, sleep, brightness')}
+      </Group>
+      {family ? (
+        <Group title="Family" level={2}>
+          {row('/settings/people', 'users', line([h && many(h.members.length, 'member')], WAIT))}
+          {row('/settings/family', 'house', demo.value ? 'Name, time zone' : 'Name, time zone, weather')}
+          {row('/settings/navigation', 'menu', h?.nav?.hidden.length ? `${h.nav.hidden.length} hidden` : 'Side bar order')}
+          {row('/settings/meals', 'utensils', line(['Meal times', staples ? many(staples, 'pantry staple') : null], WAIT))}
+        </Group>
+      ) : null}
+    </Searchable>
+  );
+}
+
+/** A page's row in the index, marked when it (or a page inside it) is open. */
+const pageRow = (at: string | null) => (to: string, lead: string, sub: string) => {
+  const page = pageAt(to)!;
+  return <LinkRow href={to} lead={lead} title={page.title} sub={sub} current={at === to} onPointerDown={() => void preload(page.load).catch(() => undefined)} />;
+};
+
+/** The index under its search field: the groups, or what the search finds. */
+function Searchable({ viewer, hasGoogle, isDemo, children }: { viewer: Viewer; hasGoogle: boolean; isDemo: boolean; children: ComponentChildren }) {
+  const [text, setText] = useState('');
+  // choosing a result (a link) ends the search
+  useEffect(() => setText(''), [current.value.path]);
+  const hits = findSettings(text, hasGoogle, isDemo, viewer);
+  return (
+    <nav class={styles.index} aria-label="Settings">
+      <form
+        role="search"
+        onSubmit={(e) => {
+          e.preventDefault();
+          if (hits[0]) navigate(hits[0].path);
+        }}
+      >
+        <SearchField aria-label="Search settings" placeholder="Search settings" autoComplete="off" enterKeyHint="go" value={text} onValue={setText} />
+      </form>
+      {text.trim() ? (
+        <Group title="Results" level={2}>
+          {hits.length ? hits.map((hit) => <LinkRow key={`${hit.path} ${hit.label}`} href={hit.path} title={hit.label} sub={hit.page} />) : <Nothing>Nothing matches. Try “{viewer === 'adult' ? 'calendar' : 'screen'}” or “{viewer === 'own' ? 'sleep' : 'pantry'}”.</Nothing>}
+        </Group>
+      ) : (
+        children
       )}
     </nav>
   );
