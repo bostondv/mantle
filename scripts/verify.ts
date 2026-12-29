@@ -19,13 +19,15 @@
  *
  *   npm run verify                       all steps
  *   npm run verify -- --only build-local,e2e,quality  just these steps
+ *   VERIFY_ALL=1 npm run verify          keep e2e and quality even when the changed files cannot reach them (lib/speed.ts)
  *   npm run verify -- --keep-going        run every step even after a failure (full report; exit code still 1)
  * Emergency bypass for the push hook only: SKIP_VERIFY=1 git push
  */
 import { spawn, type ChildProcess } from 'node:child_process';
 import fs from 'node:fs';
 import net from 'node:net';
-import { layout, rootPath } from './lib/layout.ts';
+import { corePath, layout, ROOT, rootPath } from './lib/layout.ts';
+import { appFiles, filesSinceLive, speedFiles } from './lib/speed.ts';
 import { LOCAL_BUILD_COMMAND } from './local-build.ts';
 
 interface Step {
@@ -110,6 +112,17 @@ if (only) {
 }
 const keepGoing = args.includes('--keep-going');
 const selectedSet = new Set(only ?? steps.map((s) => s.name));
+// e2e and quality are left out when nothing changed since the last deploy can reach them. --only runs what it names.
+const forced = only || process.env.VERIFY_ALL === '1';
+const changed = forced ? null : filesSinceLive(ROOT, corePath());
+if (changed) {
+  const skip = (name: string, why: string) => {
+    selectedSet.delete(name);
+    console.log(`verify: ${name} skipped, ${changed.length} changed file(s) and none ${why} (VERIFY_ALL=1 runs it)`);
+  };
+  if (!appFiles(changed).length) skip('e2e', 'is app code');
+  if (!speedFiles(changed).length && env.QUALITY_PERF !== 'always') skip('quality', 'is UI or can affect speed');
+}
 const selected = steps.filter((s) => selectedSet.has(s.name));
 
 const portBusy = (port: string) =>
