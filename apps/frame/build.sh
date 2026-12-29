@@ -36,7 +36,7 @@ else
 fi
 PKG=src/app/mantle/frame
 VERSION_CODE=3
-VERSION_NAME=2.0
+VERSION_NAME=2.0.0
 
 run_tests() {
   mkdir -p build/test

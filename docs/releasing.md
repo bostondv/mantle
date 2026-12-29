@@ -1,6 +1,7 @@
 # Releasing
 
-A release is a `vX.Y.Z` tag on `main` with notes, the signed wall frame app (`mantle-frame.apk`) and its SHA-256
+Versions are [semantic](https://semver.org) (`MAJOR.MINOR.PATCH`): patch for fixes, minor for new features, major for
+breaking changes. A release is a `vX.Y.Z` tag on `main` with notes, the signed wall frame app (`mantle-frame.apk`) and its SHA-256
 checksum. Attach the app to every release, even when it hasn't changed, so that
 `https://github.com/bostondv/mantle/releases/latest/download/mantle-frame.apk` always works.
 
@@ -21,7 +22,8 @@ keytool -genkeypair -keystore "$MANTLE_KEYSTORE" -storepass:env MANTLE_KEYSTORE_
 
 ## Steps
 
-1. If `apps/frame` changed since the last release, raise `VERSION_CODE` and `VERSION_NAME` in `apps/frame/build.sh`.
+1. If `apps/frame` changed since the last release, raise `VERSION_CODE` by one and `VERSION_NAME`
+   (`MAJOR.MINOR.PATCH`, the app's own number) in `apps/frame/build.sh`.
 2. On an up-to-date, clean `main`, run `npm run verify`.
 3. Build the app with `MANTLE_KEYSTORE` and `MANTLE_KEYSTORE_PASSWORD` set. The certificate digest it prints must
    match the one in the previous release's notes.
