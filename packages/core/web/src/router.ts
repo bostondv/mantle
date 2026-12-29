@@ -60,6 +60,7 @@ export const routes: Route[] = [
   { pattern: '/settings/notifications', nav: 'settings', load: settings },
   { pattern: '/settings/people', nav: 'settings', load: settings },
   { pattern: '/settings/family', nav: 'settings', load: settings },
+  { pattern: '/settings/navigation', nav: 'settings', load: settings },
   { pattern: '/settings/meals', nav: 'settings', load: settings },
   { pattern: '/settings/meals/pantry', nav: 'settings', load: settings },
   { pattern: '/settings/devices', nav: 'settings', load: settings },

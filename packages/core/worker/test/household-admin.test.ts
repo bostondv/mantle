@@ -62,6 +62,18 @@ describe('settings', () => {
     expect(h).toMatchObject({ timezone: 'Europe/London', location: { name: 'London', lat: 51.5, lon: -0.12 }, calendar: 'family@group.calendar.google.com', groceryList: '' });
     expect(h.clock.timezone).toBe('Europe/London');
   });
+
+  it('any adult orders and hides the side bar sections, and null puts the default back', async () => {
+    const as = await signedInRequest('jamie');
+    const read = async () => (await as.json<HouseholdResponse>(await as.get('/api/household'))).nav;
+    expect(await read()).toBeUndefined();
+    expect((await as.patch('/api/household', { nav: { order: ['meals', 'calendar', 'meals'], hidden: ['draw'] } })).status).toBe(200);
+    expect(await read()).toEqual({ order: ['meals', 'calendar'], hidden: ['draw'] });
+    // the logo and the bottom items are not sections, so they cannot be moved or hidden
+    expect((await as.patch('/api/household', { nav: { order: [], hidden: ['settings'] } })).status).toBe(400);
+    expect((await as.patch('/api/household', { nav: null })).status).toBe(200);
+    expect(await read()).toBeUndefined();
+  });
 });
 
 describe('chores list', () => {

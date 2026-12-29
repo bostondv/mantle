@@ -25,7 +25,7 @@ import { usageOf } from '../entitlements/usage.ts';
 /**
  * The household (settings and members, all in D1) and its change log.
  *  GET    /api/household                    HouseholdResponse: the family as the app shows it (primaryMember included), plus the clock
- *  PATCH  /api/household                    settings: name, timezone, location {name, lat, lon}, grocery_list (a live app list), meal_times,
+ *  PATCH  /api/household                    settings: name, timezone, location {name, lat, lon}, grocery_list (a live app list), meal_times, nav,
  *                                           and primary only: calendar, chores_list, meals_to_calendar, meals_calendar_slots, meals_color,
  *                                           primary_member (a transfer to another active adult). The plan may refuse chores_list (Google
  *                                           Tasks) or meals_to_calendar (Google meals) when it turns them on; turning them off is never refused
@@ -160,6 +160,8 @@ const memberRef = z.string().min(1).max(40);
 /** A date of birth, 'YYYY-MM-DD' with the year (a real date, from 1900). The handler refuses a future one (the clock's today). */
 const birthday = z.string().refine(isBirthdayText, 'expected a real date of birth, YYYY-MM-DD (from 1900)');
 
+const navIds = z.array(z.enum(['calendar', 'lists', 'meals', 'chores', 'recipes', 'photos', 'notes', 'draw'])).max(8).transform((ids) => [...new Set(ids)]);
+
 const settingsPatch = z
   .object({
     name: z.string().trim().min(1).max(60),
@@ -179,6 +181,7 @@ const settingsPatch = z
       .transform((slots) => MEAL_SLOTS.filter((m) => slots.includes(m))),
     meal_times: z.object({ breakfast: mealTime, lunch: mealTime, dinner: mealTime }),
     meals_color: z.enum(MEAL_COLOR_IDS),
+    nav: z.object({ order: navIds, hidden: navIds }).nullable(),
     primary_member: memberRef,
   })
   .partial()
@@ -307,6 +310,10 @@ householdRoutes.patch('/', requireAdult, zValidator('json', settingsPatch), asyn
   if (b.meals_color !== undefined) {
     set.meals_color = b.meals_color;
     changed.meals_color = b.meals_color;
+  }
+  if (b.nav !== undefined) {
+    set.nav = b.nav;
+    changed.nav = b.nav;
   }
   // a transfer of the primary role: the target is an active adult who can sign in. The one legacy Google connection
   // belongs to the current primary, so it moves to their key before the role changes hands.

@@ -46,6 +46,7 @@ export const PAGES: Page[] = [
   { path: '/settings/notifications', noDemo: true, title: 'Notifications', load: () => import('./NotificationsPage.tsx'), finds: ['Push notifications', 'Leave soon reminders', 'Chore reminders', 'Meal prep alerts', 'List notifications'] },
   { path: '/settings/people', noDemo: ['Invitations'], title: 'People', load: () => import('./pages/People.tsx'), finds: ['Members, birthdays and stars', 'Invitations', 'Primary member'] },
   { path: '/settings/family', noDemo: ['Weather place'], title: 'Family details', load: () => import('./pages/Family.tsx'), finds: ['Family name', 'Time zone', 'Weather place'] },
+  { path: '/settings/navigation', title: 'Navigation', load: () => import('./pages/Navigation.tsx'), finds: ['Side bar order', 'Hide sections'] },
   { path: '/settings/meals', title: 'Meals and groceries', load: () => import('./pages/Meals.tsx'), finds: ['Meal times', 'Meals on the calendar', 'Grocery list'] },
   { path: '/settings/meals/pantry', title: 'Pantry staples', parent: '/settings/meals', load: () => import('./pages/Pantry.tsx'), finds: ['Pantry staples'] },
   { path: '/settings/devices', noDemo: ['Pair a frame or tablet'], title: 'Devices', load: () => import('./pages/Devices.tsx'), finds: ['This device’s name', 'Signed-in devices', 'Pair a frame or tablet'] },

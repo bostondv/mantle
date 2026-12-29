@@ -183,6 +183,13 @@
       "when": 1798474874014,
       "tag": "0025_rich_robin_chapel",
       "breakpoints": true
+    },
+    {
+      "idx": 26,
+      "version": "6",
+      "when": 1798501062245,
+      "tag": "0026_quick_lady_bullseye",
+      "breakpoints": true
     }
   ]
 }

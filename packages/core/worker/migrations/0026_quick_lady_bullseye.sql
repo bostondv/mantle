@@ -1,0 +1,1 @@
+ALTER TABLE `household_settings` ADD `nav` text;

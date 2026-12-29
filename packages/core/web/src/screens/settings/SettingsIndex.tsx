@@ -114,6 +114,7 @@ export function Index({
           <Group title="Family" level={2}>
             {row('/settings/people', 'users', line([h && many(h.members.length, 'member'), pending ? many(pending, 'invitation') : null], WAIT))}
             {row('/settings/family', 'house', isDemo ? 'Name, time zone' : 'Name, time zone, weather')}
+            {row('/settings/navigation', 'menu', h?.nav?.hidden.length ? `${h.nav.hidden.length} hidden` : 'Side bar order')}
             {row('/settings/meals', 'utensils', line(['Meal times', staples ? many(staples, 'pantry staple') : null], WAIT))}
             {row('/settings/devices', 'smartphone', line([devices.data.value ? `${devices.data.value.devices.length} signed in` : failed(devices)], 'Signed-in devices'))}
           </Group>

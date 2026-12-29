@@ -4,6 +4,7 @@ import { Avatar, ButtonSpinner, Card, Icon } from '@fd/ui';
 import { useQuery } from '../../data.ts';
 import { session } from '../../layout.ts';
 import { usePageHeader } from '../../shell/header.ts';
+import { useNav } from '../../shell/nav.ts';
 import { useSignOut } from '../../signout.ts';
 import styles from './Menu.module.css';
 
@@ -15,10 +16,14 @@ const Item = ({ icon, label, href, hint }: { icon: string; label: string; href: 
   </a>
 );
 
+const TABS = ['calendar', 'lists', 'meals'];
+
 export default function Menu() {
   usePageHeader({ title: 'Menu', back: '/' });
   const household = useQuery<HouseholdResponse>('/api/household', { poll: false });
   const devices = useQuery<DevicesResponse>('/api/devices', { poll: false });
+  // the sections that are not tabs, ordered and hidden as on the side bar
+  const sections = useNav().filter((n) => !TABS.includes(n.id));
   const me = session.value;
   const member = household.data.value?.members.find((m) => m.id === me?.member_id);
   const count = devices.data.value?.devices.length;
@@ -35,11 +40,9 @@ export default function Menu() {
         </div>
       </Card>
       <Card class={styles.grp} pad={false}>
-        <Item icon="book-open" label="Recipes" href="/recipes" />
-        <Item icon="square-check-big" label="Chores" href="/chores" />
-        <Item icon="image" label="Photos" href="/photos" />
-        <Item icon="sticky-note" label="Notes" href="/notes" />
-        <Item icon="brush" label="Draw" href="/draw/gallery" />
+        {sections.map((n) => (
+          <Item key={n.id} icon={n.icon} label={n.label} href={n.href} />
+        ))}
         <Item icon="cloud-sun" label="Weather" href="/weather" />
       </Card>
       <Card class={styles.grp} pad={false}>

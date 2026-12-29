@@ -16,6 +16,15 @@ export interface Member {
   birthday?: string;
 }
 
+/** A section of the side bar that the family can move or hide. */
+export type NavId = 'calendar' | 'lists' | 'meals' | 'chores' | 'recipes' | 'photos' | 'notes' | 'draw';
+
+/** The family's side bar (Settings > Navigation): the sections in order, and the ones not shown. */
+export interface NavSettings {
+  order: NavId[];
+  hidden: NavId[];
+}
+
 export interface HouseholdConfig {
   name: string;
   timezone: string;
@@ -30,6 +39,8 @@ export interface HouseholdConfig {
   calendar?: string;
   /** Planned meals on the family calendar (Settings > Meals and groceries). Absent only in the not-set-up stand-in. */
   mealsCalendar?: MealsCalendarSettings;
+  /** Side bar order and hidden sections. Absent: every section, in the app's own order. */
+  nav?: NavSettings;
   members: Member[];
 }
 
@@ -73,7 +84,8 @@ export interface HouseholdResponse extends HouseholdConfig {
 export type ClockResponse = ClockInfo;
 
 /**
- * PATCH /api/household: any of these; location replaces all three of its fields. null clears calendar, grocery_list or chores_list.
+ * PATCH /api/household: any of these; location replaces all three of its fields. null clears calendar, grocery_list or chores_list,
+ * and puts nav back to the app's own order.
  * grocery_list is the id of a live app list (lists), never a Google Tasks id: anything else is 400.
  * meal_times sets all three slots at once. Any meal field re-syncs the planned meals on the family calendar.
  * Primary only: calendar, chores_list, the meal fields and primary_member (a transfer to another active adult, logged).
@@ -90,6 +102,7 @@ export interface PatchHouseholdRequest {
   meals_calendar_slots?: MealType[];
   meal_times?: Record<MealType, string>;
   meals_color?: string;
+  nav?: NavSettings | null;
 }
 
 /**

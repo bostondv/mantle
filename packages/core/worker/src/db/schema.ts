@@ -10,7 +10,7 @@
  *  - booleans are INTEGER 0/1 (drizzle mode 'boolean'); JSON columns are TEXT holding JSON (mode 'json').
  */
 import { sql } from 'drizzle-orm';
-import type { AisleId, Entitlements, HeadsUpItem } from '@fd/shared';
+import type { AisleId, Entitlements, HeadsUpItem, NavId } from '@fd/shared';
 import { sqliteTable, text, integer, real, primaryKey, index, uniqueIndex, check, customType } from 'drizzle-orm/sqlite-core';
 
 const json = <T>(name: string) => text(name, { mode: 'json' }).$type<T>();
@@ -375,6 +375,7 @@ export const householdSettings = sqliteTable(
       .notNull()
       .default({ breakfast: '07:30', lunch: '12:00', dinner: '17:30' }), // 'HH:MM' start per slot
     meals_color: text('meals_color').notNull().default('10'), // Google colorId '1'..'11' (10 = Basil)
+    nav: json<{ order: NavId[]; hidden: NavId[] }>('nav'), // side bar order and hidden sections; null = the app's own
     updated_at: integer('updated_at').notNull(),
     updated_by: text('updated_by'), // member id, or 'import'
   },

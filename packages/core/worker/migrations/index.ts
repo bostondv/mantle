@@ -256,4 +256,10 @@ export const MIGRATIONS: readonly Migration[] = [
       "ALTER TABLE `push_prefs` ADD `notice_channel` text DEFAULT 'both' NOT NULL;",
     ],
   },
+  {
+    name: "0026_quick_lady_bullseye",
+    statements: [
+      "ALTER TABLE `household_settings` ADD `nav` text;",
+    ],
+  },
 ];

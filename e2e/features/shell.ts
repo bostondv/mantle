@@ -171,7 +171,7 @@ export const shell: Feature[] = [
   {
     id: 'shell.rail',
     title: 'Navigation rail',
-    description: 'Wide screens: a fixed left rail with the Mantle monogram linking to Today, every other section (Calendar ... Draw), then Add, Settings and Sleep at the bottom; the open section is highlighted.',
+    description: 'Wide screens: a fixed left rail with the Mantle monogram linking to Today, every other section (Calendar, Lists, Meals, Chores, Recipes, Photos, Notes, Draw, ordered and hidden as in Settings > Navigation), then Add, Settings and Sleep at the bottom; the open section is highlighted.',
     routes: [],
     layouts: ['tablet'],
     owns: ['packages/core/web/src/shell/Rail.tsx', 'packages/core/web/src/shell/nav.ts', 'packages/core/web/src/shell/shell.module.css'],
@@ -184,7 +184,7 @@ export const shell: Feature[] = [
         about: 'the rail is in the order above and fixed; the top bar sticks',
         ops: [
           { goto: '/' },
-          { order: { target: { role: 'link', in: main }, filter: '^(Calendar|Chores|Lists|Meals|Recipes|Photos|Notes|Draw|Settings|Sleep)$', equals: ['Calendar', 'Chores', 'Lists', 'Meals', 'Recipes', 'Photos', 'Notes', 'Draw', 'Settings', 'Sleep'] } },
+          { order: { target: { role: 'link', in: main }, filter: '^(Calendar|Chores|Lists|Meals|Recipes|Photos|Notes|Draw|Settings|Sleep)$', equals: ['Calendar', 'Lists', 'Meals', 'Chores', 'Recipes', 'Photos', 'Notes', 'Draw', 'Settings', 'Sleep'] } },
           { goto: '/recipes' },
           { wait: { role: 'searchbox', name: 'Search recipes' } },
           { style: { target: { css: 'nav[aria-label="Main"]' }, prop: 'position', equals: 'fixed' } },
@@ -252,7 +252,7 @@ export const shell: Feature[] = [
   {
     id: 'shell.menu',
     title: 'Menu screen',
-    description: 'Phone Menu (top-left button, /menu): who this device is, links to the sections that are not tabs (Recipes, Chores, Photos, Notes, Draw, Weather), Settings and Devices, and Sign out. Back returns to Today.',
+    description: 'Phone Menu (top-left button, /menu): who this device is, links to the sections that are not tabs (Chores, Recipes, Photos, Notes, Draw, ordered and hidden as in Settings > Navigation, then Weather), Settings and Devices, and Sign out. Back returns to Today.',
     routes: ['/menu'],
     layouts: ['phone'],
     owns: ['packages/core/web/src/screens/shell/**', 'packages/core/web/src/signout.ts'],

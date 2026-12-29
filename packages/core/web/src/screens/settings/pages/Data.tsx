@@ -92,6 +92,7 @@ const FIELD: Record<string, string> = {
   meals_calendar_slots: 'meal calendar slots',
   meal_times: 'meal times',
   meals_color: 'meal colour',
+  nav: 'navigation',
   color: 'colour',
   kid: 'kid or adult',
   email: 'email',
