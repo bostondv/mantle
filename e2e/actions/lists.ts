@@ -42,12 +42,19 @@ export const actions: Record<string, AdapterAction> = {
     throw new Error(`the first list is ${got[0]}, wanted ${want}`);
   },
 
-  /** Deletes the items titled args.titles from list args.list (undo for flows that add to a shared seeded list). */
+  /**
+   * Deletes the items titled args.titles from list args.list (undo for flows that add to a shared seeded list). Ticked ones
+   * are unticked first: a deleted ticked item stays in the "Buy again" history and would crowd out the seeded suggestions.
+   */
   'lists.deleteItems': async ({ page, ctx, args }) => {
     const list = String(args.list);
     const titles = strings(args.titles);
-    const { items } = (await call(page, ctx, 'GET', `/api/lists/${encodeURIComponent(list)}`)) as { items: Array<{ id: string; title: string }> };
-    for (const item of items.filter((i) => titles.includes(i.title))) await call(page, ctx, 'DELETE', `/api/lists/${encodeURIComponent(list)}/items/${encodeURIComponent(item.id)}`);
+    const { items } = (await call(page, ctx, 'GET', `/api/lists/${encodeURIComponent(list)}`)) as { items: Array<{ id: string; title: string; completed: boolean }> };
+    for (const item of items.filter((i) => titles.includes(i.title))) {
+      const path = `/api/lists/${encodeURIComponent(list)}/items/${encodeURIComponent(item.id)}`;
+      if (item.completed) await call(page, ctx, 'PATCH', path, { completed: false });
+      await call(page, ctx, 'DELETE', path);
+    }
   },
 
   /** Archives the lists titled args.titles (undo for flows that make a list through the UI). */
