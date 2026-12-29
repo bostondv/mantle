@@ -1,6 +1,7 @@
 // Recipe photos from the device: shrunk like the import photos, then uploaded to POST /api/recipes/photo. The answer is a
 // photo_key that the recipe or the draft is saved with.
 import { ApiError } from '../../../api.ts';
+import { writeFetch } from '../../../net.ts';
 import { shrinkPhoto } from './import.ts';
 
 /** Shrinks a device photo and uploads it as multipart field `photo`. Resolves to the photo_key. Throws on any failure. */
@@ -9,7 +10,7 @@ export async function uploadRecipePhoto(file: File): Promise<string> {
   body.append('photo', await shrinkPhoto(file), 'photo.jpg');
   let res: Response;
   try {
-    res = await fetch('/api/recipes/photo', { method: 'POST', body, credentials: 'same-origin', headers: { accept: 'application/json' } });
+    res = await writeFetch('/api/recipes/photo', { method: 'POST', body, credentials: 'same-origin', headers: { accept: 'application/json' } });
   } catch {
     throw new ApiError(0, 'network', 'Network error');
   }

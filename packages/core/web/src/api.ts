@@ -4,7 +4,7 @@ import type { PlanRefusal } from '@fd/shared';
 import { toast } from '@fd/ui';
 import { reportPlanLimit, reportPlanRequired } from './extensions.ts';
 import { getNativeBridge, resolveApiUrl, type NativeBridge } from './native.ts';
-import { forgetBoot, reachable } from './net.ts';
+import { forgetBoot, reachable, trackWrite } from './net.ts';
 
 /** The JSON body of an error answer: `error` is the code, `message` (optional) the sentence to show. */
 export type ErrorBody = { error?: unknown; message?: unknown; [key: string]: unknown };
@@ -61,7 +61,8 @@ async function request<T>(method: string, path: string, body?: unknown, etag?: s
   // only reads are cancelled on the way out: a write already sent should still arrive
   if (method === 'GET') pending.add(ctl);
   try {
-    return await send<T>(ctl, method, path, body, etag);
+    const run = () => send<T>(ctl, method, path, body, etag);
+    return await (method === 'GET' ? run() : trackWrite(run));
   } finally {
     pending.delete(ctl);
   }

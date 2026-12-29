@@ -1,6 +1,7 @@
 // Import helpers for the Add recipe sheet: links, photos (resized before upload) and friendly messages for the Worker's errors.
 import type { Draft } from '@fd/shared';
 import { ApiError, DEMO_UNAVAILABLE } from '../../../api.ts';
+import { writeFetch } from '../../../net.ts';
 
 /** A caption shorter than this is not used (the Worker's rule for social posts). */
 export const CAPTION_MIN = 40;
@@ -80,7 +81,7 @@ async function outcomeOf(res: Response): Promise<LinkOutcome> {
 async function postImport(path: string, body: unknown, signal?: AbortSignal): Promise<LinkOutcome> {
   let res: Response;
   try {
-    res = await fetch(path, {
+    res = await writeFetch(path, {
       method: 'POST',
       credentials: 'same-origin',
       headers: { accept: 'application/json', 'content-type': 'application/json' },
@@ -126,7 +127,7 @@ export async function importFile(file: File, signal?: AbortSignal): Promise<Link
   body.append('file', file, file.name);
   let res: Response;
   try {
-    res = await fetch('/api/import/file', { method: 'POST', body, credentials: 'same-origin', headers: { accept: 'application/json' }, signal });
+    res = await writeFetch('/api/import/file', { method: 'POST', body, credentials: 'same-origin', headers: { accept: 'application/json' }, signal });
   } catch {
     return failedFetch(signal);
   }
@@ -170,7 +171,7 @@ export async function shrinkPhoto(file: File): Promise<Blob> {
 export async function postPhoto(body: FormData): Promise<Draft> {
   let res: Response;
   try {
-    res = await fetch('/api/import/photo', { method: 'POST', body, credentials: 'same-origin', headers: { accept: 'application/json' } });
+    res = await writeFetch('/api/import/photo', { method: 'POST', body, credentials: 'same-origin', headers: { accept: 'application/json' } });
   } catch {
     throw new ApiError(0, 'network', 'Network error');
   }

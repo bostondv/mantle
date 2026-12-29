@@ -2,6 +2,7 @@
 // both go up as PNG in one multipart request. The Worker checks the PNG bytes and the size limits.
 import type { Drawing, UploadDrawingResponse } from '@fd/shared';
 import { ApiError } from '../../api.ts';
+import { writeFetch } from '../../net.ts';
 import { paintAll, type Stroke } from './paint.ts';
 
 const SAVE_PX = 2048;
@@ -45,7 +46,7 @@ export async function uploadDrawing(image: Blob, thumb: Blob, width: number, hei
   form.append('width', String(width));
   form.append('height', String(height));
   // No JSON content type here: the browser sets the multipart boundary itself.
-  const res = await fetch('/api/drawings', { method: 'POST', body: form, credentials: 'same-origin', headers: { accept: 'application/json' } });
+  const res = await writeFetch('/api/drawings', { method: 'POST', body: form, credentials: 'same-origin', headers: { accept: 'application/json' } });
   if (res.status === 401) {
     location.href = '/signin';
     throw new ApiError(401, 'unauthorized');

@@ -1,5 +1,6 @@
 // Requests the shared api.ts wrapper cannot make: api.del sends no body, but the untick route reads {date, profile_id}.
 import { ApiError } from '../../api.ts';
+import { writeFetch } from '../../net.ts';
 
 /** The `error` code the Worker returns for a failed request, or 'error' when there is none. */
 export async function errorCode(res: Response): Promise<string> {
@@ -16,7 +17,7 @@ export const codeOf = (err: unknown): string => (err instanceof ApiError ? err.c
 export async function deleteJson(path: string, body: unknown): Promise<void> {
   let res: Response;
   try {
-    res = await fetch(path, {
+    res = await writeFetch(path, {
       method: 'DELETE',
       credentials: 'same-origin',
       headers: { accept: 'application/json', 'content-type': 'application/json' },

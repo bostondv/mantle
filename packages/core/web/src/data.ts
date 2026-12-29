@@ -4,7 +4,7 @@ import { effect, signal, type Signal } from '@preact/signals';
 import { useEffect } from 'preact/hooks';
 import { api, ApiError } from './api.ts';
 import { asleep } from './device/settings.ts';
-import { online } from './net.ts';
+import { online, trackWrite } from './net.ts';
 
 const POLL_MS = 60_000;
 
@@ -209,7 +209,7 @@ export async function mutate<R, T = unknown>(opts: {
     e.data.value = fn(e.data.value);
   }
   try {
-    const result = await retrying(opts.request);
+    const result = await trackWrite(() => retrying(opts.request));
     // The write is on the server now. A read that started before this was answered without it, so its answer is not
     // trusted: the refresh below sees the bump and fetches again.
     const keys = opts.invalidate ?? [...previous.keys()];

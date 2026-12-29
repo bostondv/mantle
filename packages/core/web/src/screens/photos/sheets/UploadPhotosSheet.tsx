@@ -5,6 +5,7 @@ import { useEffect, useRef, useState } from 'preact/hooks';
 import type { AlbumOnlyResponse, AlbumsResponse, UploadPhotoResponse } from '@fd/shared';
 import { Button, Icon, Sheet, SectionLabel, TextField, toast } from '@fd/ui';
 import { api, ApiError } from '../../../api.ts';
+import { writeFetch } from '../../../net.ts';
 import { now } from '../../../clock.ts';
 import { refresh, useQuery } from '../../../data.ts';
 import { useIsFrame } from '../../../layout.ts';
@@ -105,7 +106,7 @@ async function send(albumId: string, p: Prepared, takenAt: number): Promise<Uplo
   form.append('width', String(p.width));
   form.append('height', String(p.height));
   // No JSON content type here: the browser sets the multipart boundary itself.
-  const res = await fetch(`${ALBUMS}/${encodeURIComponent(albumId)}/upload`, {
+  const res = await writeFetch(`${ALBUMS}/${encodeURIComponent(albumId)}/upload`, {
     method: 'POST',
     body: form,
     credentials: 'same-origin',
