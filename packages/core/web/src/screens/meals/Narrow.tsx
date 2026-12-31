@@ -12,9 +12,8 @@ import { MealDetail } from './MealDetail.tsx';
 import { setReturnDay, takeReturnDay } from './plan.ts';
 import styles from './Meals.module.css';
 import { jumpToToday, Schedule } from './Schedule.tsx';
-import { dayLabel, isDay, MEAL_LABEL, weekKey, weekStart } from './weeks.ts';
+import { dayLabel, isDay, MEAL_LABEL, MEALS, weekKey, weekStart } from './weeks.ts';
 
-const MEALS: MealType[] = ['breakfast', 'lunch', 'dinner'];
 const HINT_ID = 'meal-drag-hint';
 
 export default function Narrow() {
@@ -78,7 +77,6 @@ function PhoneDetail({ day, meal, pos }: { day: string; meal: MealType; pos: num
       ) : (
         <MealDetail
           entry={entry}
-          addLabel={`Add ${MEAL_LABEL[meal].toLowerCase()} for ${dayLabel(day)}`}
           onAdd={() => openSheet('add-meal', { date: day, meal })}
           onRemoved={() => navigate('/meals', { replace: true })}
         />

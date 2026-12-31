@@ -1,4 +1,4 @@
-import type { MealType } from './meals.ts';
+import type { TimedMeal } from './meals.ts';
 import type { Entitlements, Usage } from './plan.ts';
 
 /** A household member. `email` is present only for adults who can sign in. */
@@ -50,9 +50,9 @@ export interface HouseholdConfig {
 export interface MealsCalendarSettings {
   enabled: boolean;
   /** the slots that get events */
-  slots: MealType[];
+  slots: TimedMeal[];
   /** 'HH:MM' start of each slot's event */
-  times: Record<MealType, string>;
+  times: Record<TimedMeal, string>;
   /** Google colorId '1'..'11' (10 = Basil) */
   color: string;
 }
@@ -101,8 +101,8 @@ export interface PatchHouseholdRequest {
   grocery_list?: string | null;
   chores_list?: string | null;
   meals_to_calendar?: boolean;
-  meals_calendar_slots?: MealType[];
-  meal_times?: Record<MealType, string>;
+  meals_calendar_slots?: TimedMeal[];
+  meal_times?: Record<TimedMeal, string>;
   meals_color?: string;
   nav?: NavSettings | null;
   /** An adult only, never a frame. */

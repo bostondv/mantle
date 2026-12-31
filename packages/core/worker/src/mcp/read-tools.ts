@@ -131,6 +131,7 @@ export function registerReadTools({ api, tool, household, timezone, today, membe
         title: e.title,
         recipe_id: e.recipe_id ?? undefined,
         servings: e.servings ?? undefined,
+        note: e.note ?? undefined,
         cooked: e.cooked_at ? true : undefined,
       }));
       return { from: res.from, to: res.to, ...capped('meals', meals, MAX_MEALS) };

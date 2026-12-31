@@ -11,7 +11,7 @@ import { photoUrl } from './photo.ts';
 
 const DAY = 86_400_000;
 const NEW_DAYS = 30;
-const MEAL_ORDER: Record<MealType, number> = { breakfast: 0, lunch: 1, dinner: 2 };
+const MEAL_ORDER: Record<MealType, number> = { breakfast: 0, lunch: 1, dinner: 2, other: 3 };
 
 type RecipeRow = typeof recipesT.$inferSelect;
 type MealRow = typeof mealEntries.$inferSelect;
@@ -274,12 +274,12 @@ export function toMealEntry(
   return {
     id: m.id, date: m.date, meal: m.meal, position: m.position, recipe_id: r ? m.recipe_id : null, free_text: m.free_text,
     title: r?.title ?? m.free_text ?? '', photo_url: r ? photoUrl(r.id, r.photo_key, r.updated_at) : null, emoji: r?.emoji ?? null,
-    servings: m.servings, cooked_at: m.cooked_at, added_by: m.added_by, total_minutes: r ? total(r) : null,
+    servings: m.servings, note: m.note, cooked_at: m.cooked_at, added_by: m.added_by, total_minutes: r ? total(r) : null,
     recipe_servings: r?.servings ?? null, tags: r?.tags ?? [], favourite: r?.favourite ?? false,
   };
 }
 
-/** Entries in the inclusive day range, in day, breakfast-lunch-dinner and position order. */
+/** Entries in the inclusive day range, in day, breakfast-lunch-dinner-other and position order. */
 export async function mealsInRange(db: Db, from: string, to: string): Promise<MealEntry[]> {
   const rows = await db.select().from(mealEntries).where(and(sql`${mealEntries.date} >= ${from}`, sql`${mealEntries.date} <= ${to}`)).all();
   const ids = [...new Set(rows.map((r) => r.recipe_id).filter((x): x is string => !!x))];

@@ -1,6 +1,6 @@
 // The wide Meals list: one long scroll of days like a calendar schedule view. Starts at last week (faded), today is scrolled
 // to the top, weeks are fetched one query each and more are added as you scroll near the end. Each day shows its dinner
-// (or a dashed "Add dinner") and, only when planned, smaller breakfast and lunch rows. Items select a meal via the URL.
+// (or a dashed "Add…") and, only when planned, smaller breakfast, lunch and Other rows. Items select a meal via the URL.
 import { signal } from '@preact/signals';
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'preact/hooks';
 import type { MealEntry, MealsResponse, MealType, MoveMealRequest, MoveMealResponse } from '@fd/shared';
@@ -12,7 +12,7 @@ import { openSheet } from '../../sheets.ts';
 import { scrollPageTo } from '../../shell/header.ts';
 import { drag, SLOT_ATTR, startPress } from './drag.ts';
 import styles from './Meals.module.css';
-import { addDays, dayLabel, dayNum, mealArt, mealHref, MEAL_LABEL, minutesText, moveEntries, weekDays, weekKey, weekRange, weekdayShort, weekStart } from './weeks.ts';
+import { addDays, dayLabel, dayNum, mealArt, mealHref, mealPhrase, MEAL_LABEL, MEALS, minutesText, moveEntries, weekDays, weekKey, weekRange, weekdayShort, weekStart } from './weeks.ts';
 
 /** Bumped by the toolbar's Today button. */
 export const jumpToToday = signal(0);
@@ -265,7 +265,7 @@ function WeekBlock({ monday, index, thisMonday, now, sel, adding, onAdd }: Sched
   const label = monday === thisMonday ? 'This week' : monday === addDays(thisMonday, -7) ? 'Last week' : monday === addDays(thisMonday, 7) ? 'Next week' : null;
   const past = addDays(monday, 6) < now;
 
-  // ---- drag and drop (drag.ts): lift a dish, drop it on an empty "Add dinner" or on a day's first dish to swap
+  // ---- drag and drop (drag.ts): lift a dish, drop it on an empty day's "Add…" or on a day's first dish to swap
   const dv = drag.value;
   const slotProps = (d: string, meal: MealType) => ({ [SLOT_ATTR]: `${d}|${meal}` });
   const slotCls = (d: string, meal: MealType) => (dv ? (dv.over === `${d}|${meal}` ? ` ${styles.over}` : ` ${styles.target}`) : '');
@@ -299,13 +299,14 @@ function WeekBlock({ monday, index, thisMonday, now, sel, adding, onAdd }: Sched
   const day = (d: string) => {
     const isToday = d === now;
     const dinners = byCell.get(`${d}|dinner`) ?? [];
-    const sides = [...(byCell.get(`${d}|breakfast`) ?? []), ...(byCell.get(`${d}|lunch`) ?? [])];
+    // breakfast, lunch and then Other, each row labelled, under the dinner
+    const sides = MEALS.filter((m) => m !== 'dinner').flatMap((m) => byCell.get(`${d}|${m}`) ?? []);
     return (
       <div key={d} data-day={d} class={`${styles.dy}${isToday ? ` ${styles.today}` : ''}${d < now ? ` ${styles.past}` : ''}`} aria-current={isToday ? 'date' : undefined}>
         <div class={styles.dn}>
           <span>{weekdayShort(d)}</span>
           <b>{dayNum(d)}</b>
-          {/* a day with no dinner has "Add dinner" (its menu switches meal); one with dinner needs this to take more */}
+          {/* a day with no dinner has "Add…" (its menu switches meal); one with dinner needs this to take more */}
           {dinners.length && d >= now ? (
             <button type="button" class={`${styles.more}${adding === `${d}|dinner` ? ` ${styles.addOn}` : ''}`} aria-label={`Add more on ${dayLabel(d)}`} onClick={(ev) => onAdd(d, 'dinner', ev.currentTarget)}>
               ＋
@@ -313,7 +314,7 @@ function WeekBlock({ monday, index, thisMonday, now, sel, adding, onAdd }: Sched
           ) : null}
         </div>
         <div class={styles.dishes}>
-          {/* a second dinner is a small row like breakfast and lunch; a past day with nothing planned stays quiet */}
+          {/* a second dinner is a small row like the other slots; a past day with nothing planned stays quiet */}
           {dinners.length ? (
             dinners.map((e, i) => dish(e, i === 0))
           ) : d < now ? (
@@ -323,7 +324,7 @@ function WeekBlock({ monday, index, thisMonday, now, sel, adding, onAdd }: Sched
               <button type="button" class={`${styles.it} ${styles.add}${adding === `${d}|dinner` ? ` ${styles.addOn}` : ''}`} onClick={(ev) => onAdd(d, 'dinner', ev.currentTarget)}>
                 <span class={`${styles.thumb} ${styles.thumbAdd}`}>＋</span>
                 <span class={styles.itx}>
-                  <b>Add dinner</b>
+                  <b>Add…</b>
                 </span>
               </button>
             </div>
@@ -365,7 +366,7 @@ function WeekBlock({ monday, index, thisMonday, now, sel, adding, onAdd }: Sched
           toast("Couldn't undo that. Try again.", { kind: 'error' });
         }
       };
-      const message = res.mode === 'swap' && res.other ? `Swapped ${e.title} with ${res.other.title}` : `Moved ${e.title} to ${weekdayShort(date)} ${meal}`;
+      const message = res.mode === 'swap' && res.other ? `Swapped ${e.title} with ${res.other.title}` : `Moved ${e.title} to ${weekdayShort(date)} ${mealPhrase(meal)}`;
       toast(message, { action: { label: 'Undo', onClick: () => void undo() } });
     } catch {
       toast("Couldn't move that. Try again.", { kind: 'error' });

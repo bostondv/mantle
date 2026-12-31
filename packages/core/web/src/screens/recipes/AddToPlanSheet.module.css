@@ -4,3 +4,4 @@
 .days .on { background: var(--accent); color: rgba(247, 244, 236, .8); box-shadow: none; }
 .days .on b { color: var(--vellum-ink); }
 .seg { margin-bottom: 8px; }
+.seg.seg > * { padding: 0 12px; }

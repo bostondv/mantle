@@ -6,14 +6,8 @@ import { today } from '../../clock.ts';
 import { navigate } from '../../router.ts';
 import { useWhoIsAdding, WhoIsAddingRow } from '../../shell/WhoIsAdding.tsx';
 import { addDish } from '../meals/plan.ts';
-import { addDays, dayLabel, dayNum, mealHref, MEAL_LABEL, weekdayShort } from '../meals/weeks.ts';
+import { addDays, dayLabel, dayNum, MEAL_OPTIONS, mealHref, mealPhrase, weekdayShort } from '../meals/weeks.ts';
 import styles from './AddToPlanSheet.module.css';
-
-const MEAL_OPTIONS: { value: MealType; label: string }[] = [
-  { value: 'breakfast', label: 'Breakfast' },
-  { value: 'lunch', label: 'Lunch' },
-  { value: 'dinner', label: 'Dinner' },
-];
 
 export function AddToPlanSheet({ recipeId, title, onClose }: { recipeId: string; title: string; onClose: () => void }) {
   const now = today();
@@ -22,7 +16,7 @@ export function AddToPlanSheet({ recipeId, title, onClose }: { recipeId: string;
   const [meal, setMeal] = useState<MealType>('dinner');
   const [who, setWho] = useWhoIsAdding();
   const [busy, setBusy] = useState(false);
-  const label = `${dayLabel(date)} ${MEAL_LABEL[meal].toLowerCase()}`;
+  const label = `${dayLabel(date)} ${mealPhrase(meal)}`;
 
   const save = async () => {
     if (busy) return;

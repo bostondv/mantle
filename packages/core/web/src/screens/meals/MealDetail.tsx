@@ -5,6 +5,7 @@ import type { MealEntry } from '@fd/shared';
 import { Button, Card, EmptyState, TextArea, toast } from '@fd/ui';
 import { FavouriteButton, RecipeBody, useRecipeView } from '../recipes/RecipeBody.tsx';
 import view from '../recipes/view/view.module.css';
+import { MealNote } from './MealNote.tsx';
 import { removeDish, saveText } from './plan.ts';
 import { mealArt } from './weeks.ts';
 
@@ -14,10 +15,10 @@ function remove(entry: MealEntry, onRemoved?: () => void) {
   onRemoved?.();
 }
 
-export function MealDetail({ entry, onAdd, addLabel, onRemoved }: { entry: MealEntry | undefined; onAdd: (el: HTMLElement) => void; addLabel: string; onRemoved?: () => void }) {
+export function MealDetail({ entry, onAdd, onRemoved }: { entry: MealEntry | undefined; onAdd: (el: HTMLElement) => void; onRemoved?: () => void }) {
   if (!entry) {
     return (
-      <EmptyState icon="utensils" title="Nothing planned here" action={<Button variant="primary" icon="plus" onClick={(e) => onAdd(e.currentTarget as HTMLElement)}>{addLabel}</Button>}>
+      <EmptyState icon="utensils" title="Nothing planned here" action={<Button variant="primary" icon="plus" onClick={(e) => onAdd(e.currentTarget as HTMLElement)}>Add…</Button>}>
         Plan a recipe, a note, leftovers or eating out for this meal.
       </EmptyState>
     );
@@ -31,6 +32,7 @@ function RecipeDetail({ entry, recipeId, onRemoved }: { entry: MealEntry; recipe
     <RecipeBody
       v={v}
       column
+      note={<MealNote entry={entry} />}
       heroActions={
         <>
           <FavouriteButton v={v} />
@@ -72,6 +74,7 @@ function NoteDetail({ entry, onRemoved }: { entry: MealEntry; onRemoved?: () => 
               Remove
             </Button>
           </div>
+          <MealNote entry={entry} />
         </div>
       </Card>
     </div>

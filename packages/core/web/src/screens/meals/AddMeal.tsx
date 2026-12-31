@@ -9,13 +9,8 @@ import { navigate } from '../../router.ts';
 import { useWhoIsAdding, WhoIsAddingRow } from '../../shell/WhoIsAdding.tsx';
 import { addDish, saveText, type Dish } from './plan.ts';
 import styles from './AddMeal.module.css';
-import { addDays, dayLabel, EAT_OUT, LEFTOVERS, mealArt, mealHref, MEAL_LABEL, weekKey, weekStart } from './weeks.ts';
+import { addDays, dayLabel, EAT_OUT, LEFTOVERS, mealArt, MEAL_OPTIONS, mealHref, mealPhrase, weekKey, weekStart } from './weeks.ts';
 
-const MEAL_OPTIONS: { value: MealType; label: string }[] = [
-  { value: 'breakfast', label: 'Breakfast' },
-  { value: 'lunch', label: 'Lunch' },
-  { value: 'dinner', label: 'Dinner' },
-];
 const MAX_TEXT = 200;
 
 type Step = 'menu' | 'note' | 'leftovers' | 'eatout';
@@ -39,7 +34,7 @@ export function AddMealPanel({ date, meal: meal0, edit, onClose, select, step: s
   const [text, setText] = useState(edit?.free_text ?? '');
   const [where, setWhere] = useState('');
   const [who, setWho] = useWhoIsAdding();
-  const label = MEAL_LABEL[meal].toLowerCase();
+  const label = mealPhrase(meal);
 
   const add = (dish: Dish, what: string) => {
     onClose();

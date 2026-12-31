@@ -99,6 +99,7 @@ export function RecipeBody({
   column = false,
   heroActions,
   phoneRow,
+  note,
 }: {
   v: RecipeView;
   /** one column (photo, title block, ingredients, steps) instead of the page's three */
@@ -107,6 +108,8 @@ export function RecipeBody({
   heroActions?: ComponentChildren;
   /** the recipe page's Edit / favourite / Delete row, shown on phones under Start cooking */
   phoneRow?: ComponentChildren;
+  /** the planned meal's notes, high in the card: under the title and tags */
+  note?: ComponentChildren;
 }) {
   const frame = useIsFrame();
   const { r, id, shown, q } = v;
@@ -166,6 +169,7 @@ export function RecipeBody({
               ))}
             </div>
           ) : null}
+          {note}
           <div class={styles.meta}>
             <div>
               <small>Prep</small>

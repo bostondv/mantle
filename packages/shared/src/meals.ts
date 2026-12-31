@@ -1,4 +1,7 @@
-export type MealType = 'breakfast' | 'lunch' | 'dinner';
+/** A meal with a time of day: the ones that can go on the family calendar. */
+export type TimedMeal = 'breakfast' | 'lunch' | 'dinner';
+/** 'other' is for a day's plans tied to no meal (a baking project). */
+export type MealType = TimedMeal | 'other';
 
 export interface MealEntry {
   id: string;
@@ -13,6 +16,8 @@ export interface MealEntry {
   photo_url: string | null;
   emoji: string | null;
   servings: number | null;
+  /** notes and substitutions for this planned dish only; the saved recipe is untouched */
+  note: string | null;
   cooked_at: number | null;
   added_by: string | null;
   total_minutes: number | null;
@@ -34,6 +39,8 @@ export interface SetMealRequest {
   recipe_id?: string | null;
   free_text?: string | null;
   servings?: number | null;
+  /** left out: the same dish keeps its note, a different one starts without */
+  note?: string | null;
   /** which dish in the slot to replace (default 0) */
   position?: number;
   /** add as a further dish after the last one instead (ignores `position`) */
@@ -44,6 +51,8 @@ export interface SetMealRequest {
 /** PATCH /api/meals/:id */
 export interface PatchMealRequest {
   servings?: number | null;
+  /** null or blank removes it */
+  note?: string | null;
 }
 /** DELETE /api/meals/:date/:meal?position=N clears one dish, or the whole slot without `position` */
 export interface DeleteMealResponse {

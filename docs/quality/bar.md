@@ -95,7 +95,7 @@ Targets: cold start < 3.125 s, warm < 1.25 s, route settle < 375 ms, window clea
 Targets: route settle < 375 ms; add, tick and clear each show their result in < 125 ms (optimistic); window clean (the real row replacing the optimistic row must not jump).
 
 ### J3 Plan a meal and move it
-1. Today > Meals. 2. Add dinner on an empty day (popover on wide, bottom sheet on phone: Recipe, Note, Leftovers, Eat out). 3. Recipe opens Recipes in pick mode; search, pick a recipe; back on Meals with the slot filled. 4. Drag it to Tuesday. 5. Remove it.
+1. Today > Meals. 2. Add… on an empty day, for dinner (popover on wide, bottom sheet on phone: Recipe, Note, Leftovers, Eat out). 3. Recipe opens Recipes in pick mode; search, pick a recipe; back on Meals with the slot filled. 4. Drag it to Tuesday. 5. Remove it.
 Targets: menu settle < 375 ms; picking and removing respond < 125 ms (slot fills, slot empties); the drop's time is recorded; window clean (the menu must not resize when it opens).
 
 ### J4 Import a recipe from a link

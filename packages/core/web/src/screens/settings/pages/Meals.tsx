@@ -1,12 +1,12 @@
 // Meals and groceries: when meals are, whether they show on the family calendar, and where their ingredients go.
-import type { ListsResponse, MealsCalendarSettings, MealType, PantryResponse } from '@fd/shared';
+import type { ListsResponse, MealsCalendarSettings, TimedMeal, PantryResponse } from '@fd/shared';
 import { peek, useQuery } from '../../../data.ts';
 import { EVENT_COLORS } from '../../calendar/colors.ts';
 import { HOUSEHOLD, LISTS, PANTRY, saveHousehold } from '../common.ts';
 import type { PageProps } from '../pages.ts';
 import { ColourRow, FailedRow, FieldRow, Group, LinkRow, LoadingRows, SelectRow, ToggleRow } from '../rows.tsx';
 
-const MEALS: [MealType, string][] = [['breakfast', 'Breakfast'], ['lunch', 'Lunch'], ['dinner', 'Dinner']];
+const MEALS: [TimedMeal, string][] = [['breakfast', 'Breakfast'], ['lunch', 'Lunch'], ['dinner', 'Dinner']];
 const TIME = /^([01]\d|2[0-3]):[0-5]\d$/;
 const DEFAULTS: MealsCalendarSettings = { enabled: false, slots: ['dinner'], times: { breakfast: '08:00', lunch: '12:00', dinner: '18:00' }, color: '10' };
 const COLOURS = EVENT_COLORS.map((c) => ({ value: c.id, name: c.name, hex: c.hex }));
@@ -20,14 +20,14 @@ export default function Meals({ household, isPrimary, primaryName, canSync, fram
   /** The settings as they stand, with a change still on its way to the server. */
   const latest = () => peek<PageProps['household']>(HOUSEHOLD)?.mealsCalendar ?? DEFAULTS;
 
-  const saveTime = async (meal: MealType, time: string) => {
+  const saveTime = async (meal: TimedMeal, time: string) => {
     if (!TIME.test(time)) return false;
     // the Worker takes the three times together
     const times = { ...latest().times, [meal]: time };
     return saveHousehold({ meal_times: times }, { mealsCalendar: { ...latest(), times } }, 'Meal times saved');
   };
   const show = (enabled: boolean) => void saveHousehold({ meals_to_calendar: enabled }, { mealsCalendar: { ...latest(), enabled } }, enabled ? 'Meals show on the calendar' : 'Meals are off the calendar');
-  const toggle = (meal: MealType, on: boolean) => {
+  const toggle = (meal: TimedMeal, on: boolean) => {
     const slots = MEALS.map(([m]) => m).filter((m) => (m === meal ? on : latest().slots.includes(m)));
     // no meal left to show is the same as off
     if (!slots.length) return show(false);

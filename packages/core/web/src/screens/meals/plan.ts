@@ -4,7 +4,7 @@ import type { MealEntry, MealsResponse, MealType, SetMealRequest } from '@fd/sha
 import { toast } from '@fd/ui';
 import { api } from '../../api.ts';
 import { mutate, peek } from '../../data.ts';
-import { dayLabel, MEAL_LABEL, weekKey, weekStart } from './weeks.ts';
+import { dayLabel, mealPhrase, weekKey, weekStart } from './weeks.ts';
 
 /**
  * The day the phone's Meals list scrolls to when it opens next: the meal just viewed (Back) or just planned from the
@@ -30,7 +30,7 @@ export async function addDish(date: string, meal: MealType, dish: Dish, opts: { 
   const text = 'free_text' in dish ? dish.free_text : '';
   const tmp: MealEntry = {
     id: `tmp-${date}-${meal}-${position}`, date, meal, position, recipe_id: null, free_text: text, title: text, photo_url: null, emoji: null,
-    servings: null, cooked_at: null, added_by: null, total_minutes: null, recipe_servings: null, tags: [], favourite: false,
+    servings: null, note: null, cooked_at: null, added_by: null, total_minutes: null, recipe_servings: null, tags: [], favourite: false,
   };
   const body: SetMealRequest = { ...dish, append: true, ...(opts.added_by ? { added_by: opts.added_by } : {}) };
   return mutate<MealEntry, MealsResponse>({
@@ -46,8 +46,18 @@ export function saveText(e: MealEntry, text: string): Promise<MealEntry> {
   const key = weekKey(weekStart(e.date));
   return mutate<MealEntry, MealsResponse>({
     optimistic: { [key]: (c) => (c ? { ...c, entries: c.entries.map((x) => (x.id === e.id ? { ...x, free_text: text, title: text } : x)) } : (c as never)) },
-    request: () => api.put<MealEntry>(`/api/meals/${e.date}/${e.meal}`, { free_text: text, position: e.position }),
+    request: () => api.put<MealEntry>(`/api/meals/${e.date}/${e.meal}`, { free_text: text, position: e.position, note: e.note }),
     invalidate: [key, '/api/today'],
+  });
+}
+
+/** Sets or (with null) removes a planned dish's notes. The recipe link and the saved recipe stay as they are. */
+export function saveNote(e: MealEntry, note: string | null): Promise<MealEntry> {
+  const key = weekKey(weekStart(e.date));
+  return mutate<MealEntry, MealsResponse>({
+    optimistic: { [key]: (c) => (c ? { ...c, entries: c.entries.map((x) => (x.id === e.id ? { ...x, note } : x)) } : (c as never)) },
+    request: () => api.patch<MealEntry>(`/api/meals/${e.id}`, { note }),
+    invalidate: [key],
   });
 }
 
@@ -65,12 +75,13 @@ export async function removeDish(e: MealEntry): Promise<void> {
     return;
   }
   const undo = async () => {
-    const body: SetMealRequest = e.recipe_id ? { recipe_id: e.recipe_id, servings: e.servings, position: e.position } : { free_text: e.free_text ?? e.title, position: e.position };
+    const dish = e.recipe_id ? { recipe_id: e.recipe_id, servings: e.servings } : { free_text: e.free_text ?? e.title };
+    const body: SetMealRequest = { ...dish, position: e.position, note: e.note };
     try {
       await mutate({ request: () => api.put(`/api/meals/${e.date}/${e.meal}`, body), invalidate: [key, '/api/today'] });
     } catch {
       toast("Couldn't put that back. Try again.", { kind: 'error' });
     }
   };
-  toast(`Removed ${e.title} from ${dayLabel(e.date)} ${MEAL_LABEL[e.meal].toLowerCase()}`, { action: { label: 'Undo', onClick: () => void undo() } });
+  toast(`Removed ${e.title} from ${dayLabel(e.date)} ${mealPhrase(e.meal)}`, { action: { label: 'Undo', onClick: () => void undo() } });
 }

@@ -1,18 +1,21 @@
-import type { MealType, MealsCalendarSettings } from '@fd/shared';
+import type { MealsCalendarSettings, MealType, TimedMeal } from '@fd/shared';
 
 /** Planned meals on the family calendar: the settings row in its app form (household_settings, meals_* and meal_times). */
 
-export const MEAL_SLOTS = ['breakfast', 'lunch', 'dinner'] as const satisfies readonly MealType[];
+/** The slots that have a time of day, so can go on the family calendar. */
+export const MEAL_SLOTS = ['breakfast', 'lunch', 'dinner'] as const satisfies readonly TimedMeal[];
+/** Every slot a dish can be planned in. */
+export const PLAN_SLOTS = [...MEAL_SLOTS, 'other'] as const satisfies readonly MealType[];
 
 /** Google's event colours, by colorId. Ids are the strings Google uses. */
 export const MEAL_COLOR_IDS = ['1', '2', '3', '4', '5', '6', '7', '8', '9', '10', '11'] as const;
 
-export const DEFAULT_MEAL_TIMES: Record<MealType, string> = { breakfast: '07:30', lunch: '12:00', dinner: '17:30' };
+export const DEFAULT_MEAL_TIMES: Record<TimedMeal, string> = { breakfast: '07:30', lunch: '12:00', dinner: '17:30' };
 
 interface MealsRow {
   meals_to_calendar: boolean;
-  meals_calendar_slots: MealType[];
-  meal_times: Record<MealType, string>;
+  meals_calendar_slots: TimedMeal[];
+  meal_times: Record<TimedMeal, string>;
   meals_color: string;
 }
 

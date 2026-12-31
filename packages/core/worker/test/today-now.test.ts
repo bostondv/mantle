@@ -26,7 +26,7 @@ function weather(o: Partial<TodayWeather> = {}, hours: WeatherHour[] = []): Toda
 }
 const meal = (o: Partial<MealEntry> = {}): MealEntry => ({
   id: 'm1', date: DAY, meal: 'dinner', position: 0, recipe_id: 'rcp-fajitas', free_text: null, title: 'Sheet-pan chicken fajitas', photo_url: null, emoji: '🌮', servings: 4,
-  cooked_at: null, added_by: 'morgan', total_minutes: 35, recipe_servings: 4, tags: [], favourite: false, ...o,
+  note: null, cooked_at: null, added_by: 'morgan', total_minutes: 35, recipe_servings: 4, tags: [], favourite: false, ...o,
 });
 const prep = (o: Partial<TodayHeadsUp> = {}): TodayHeadsUp => ({
   entry_id: 'p1', recipe_id: 'rcp-glazed', recipe_title: 'Glazed chicken', date: '2026-10-13', meal: 'dinner', text: 'Marinate the chicken for 24 hours', kind: 'marinate', lead_minutes: 1440, start_at: at(17, 30), ...o,

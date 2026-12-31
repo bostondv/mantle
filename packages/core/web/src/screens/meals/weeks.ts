@@ -1,5 +1,7 @@
 // Week helpers shared by the Meals screen and the Plan sheet. Days are 'YYYY-MM-DD' strings in the household zone.
 
+import type { MealType } from '@fd/shared';
+
 const noon = (day: string) => {
   const [y, m, d] = day.split('-').map(Number) as [number, number, number];
   return new Date(Date.UTC(y, m - 1, d, 12));
@@ -43,7 +45,7 @@ export function weekRange(monday: string): string {
     : `${monDay.format(noon(monday))} – ${monDay.format(noon(sun))}`;
 }
 
-export const MEALS = ['dinner', 'breakfast', 'lunch'] as const;
+export const MEALS: MealType[] = ['breakfast', 'lunch', 'dinner', 'other'];
 
 export const PASTELS = ['#FBF0D9', '#E1F3EA', '#FBE7E5', '#E4EEFB', '#F6E5DD', '#EDE9FC', '#FAE5EE'];
 export const pastel = (key: string) => {
@@ -73,7 +75,7 @@ export const minutesText = (m: number | null) => (m ? (m >= 60 ? `${Math.floor(m
 /** Where a dish is: the three keys of a meal entry. */
 export interface MealSpot {
   date: string;
-  meal: 'breakfast' | 'lunch' | 'dinner';
+  meal: MealType;
   position: number;
 }
 
@@ -111,7 +113,10 @@ export function moveEntries<E extends MealSpot & { id: string }>(
   ];
 }
 
-export const MEAL_LABEL = { breakfast: 'Breakfast', lunch: 'Lunch', dinner: 'Dinner' } as const;
+export const MEAL_LABEL = { breakfast: 'Breakfast', lunch: 'Lunch', dinner: 'Dinner', other: 'Other' } as const;
+export const MEAL_OPTIONS = MEALS.map((value) => ({ value, label: MEAL_LABEL[value] }));
+/** A slot after a day, mid-sentence: "Fri Oct 16 dinner", "Fri Oct 16 under Other". */
+export const mealPhrase = (meal: MealType) => (meal === 'other' ? 'under Other' : MEAL_LABEL[meal].toLowerCase());
 /** "Fri Oct 16" */
 export const dayLabel = (day: string) => `${weekdayShort(day)} ${monthDay(day)}`;
 /** The URL that selects a planned meal on the Meals screen (position 0 is left out). */

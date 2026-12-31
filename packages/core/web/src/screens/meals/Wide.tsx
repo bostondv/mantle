@@ -11,10 +11,9 @@ import { AddMealPopover } from './AddMeal.tsx';
 import { MealDetail } from './MealDetail.tsx';
 import styles from './Meals.module.css';
 import { jumpToToday, Schedule } from './Schedule.tsx';
-import { dayLabel, isDay, MEAL_LABEL, weekKey, weekStart } from './weeks.ts';
+import { isDay, MEALS, weekKey, weekStart } from './weeks.ts';
 
-const MEALS: MealType[] = ['breakfast', 'lunch', 'dinner'];
-const PICK_ORDER: MealType[] = ['dinner', 'lunch', 'breakfast'];
+const PICK_ORDER: MealType[] = ['dinner', 'lunch', 'breakfast', 'other'];
 const HINT_ID = 'meal-drag-hint';
 
 export default function Wide() {
@@ -77,7 +76,6 @@ export default function Wide() {
           ) : (
             <MealDetail
               entry={selected}
-              addLabel={`Add ${MEAL_LABEL[selMeal].toLowerCase()} for ${dayLabel(selDay)}`}
               onAdd={(el) => openAdd(selDay, selMeal, el)}
             />
           )}

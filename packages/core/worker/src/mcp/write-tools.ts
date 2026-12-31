@@ -1,4 +1,5 @@
 // The tools a read_write token gets: add and change, never delete or clear.
+import { PLAN_SLOTS } from '../meals/settings.ts';
 import type {
   BulkAddItemsResponse,
   CalendarEventView,
@@ -259,10 +260,10 @@ export function registerWriteTools({ api, tool, timezone, today, member, members
   tool(
     'set_meal',
     {
-      description: "Plan a day's breakfast, lunch or dinner: a recipe (title or id) or free text. Replaces the first dish in that slot; other dishes stay.",
+      description: "Plan a day's breakfast, lunch, dinner or other (tied to no meal, e.g. baking): a recipe (title or id) or free text. Replaces the first dish in that slot; other dishes stay.",
       input: z.object({
         date: dayInput,
-        meal: z.enum(['breakfast', 'lunch', 'dinner']),
+        meal: z.enum(PLAN_SLOTS),
         recipe: nameInput.optional(),
         text: nameInput.optional(),
         servings: z.number().int().min(1).max(100).optional(),

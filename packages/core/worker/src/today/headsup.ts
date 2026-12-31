@@ -11,7 +11,7 @@ import { headsUpOf } from '../meals/store.ts';
  */
 
 /** Used for a slot the household has no time for. */
-export const DEFAULT_SLOT_TIMES: Record<MealType, string> = { breakfast: '08:00', lunch: '12:00', dinner: '18:00' };
+export const DEFAULT_SLOT_TIMES: Record<MealType, string> = { breakfast: '08:00', lunch: '12:00', dinner: '18:00', other: '12:00' };
 /** Shorter waits are not worth a reminder (they are still on the recipe). */
 export const MIN_REMINDER_LEAD = 240;
 /** Prep that must start more than this long before the meal is not reminded. */

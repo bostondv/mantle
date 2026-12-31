@@ -13,7 +13,7 @@ const wide = ['tablet'];
 const day = (n: number) => (n ? `{planWeek+${n}d}` : '{planWeek}');
 const shopDay = (n: number) => (n ? `{shopWeek+${n}d}` : '{shopWeek}');
 const slot = (date: string, meal = 'dinner'): Target => ({ css: `[data-mslot="${date}|${meal}"]` });
-const addDinnerIn = (date: string): Target => ({ role: 'button', name: '/Add dinner$/', in: slot(date) });
+const addDinnerIn = (date: string): Target => ({ role: 'button', name: '/Add…$/', in: slot(date) });
 const clearDinner = (date: string): Step => ({ api: { method: 'DELETE', path: `/api/meals/${date}/dinner?position=0` } });
 /** Registers "empty this dinner slot at the end" without changing anything now (a harmless read carries the undo). */
 const guard = (date: string): Step => ({ api: { path: `/api/meals?from=${date}&to=${date}` }, undo: [clearDinner(date)] });
@@ -37,7 +37,7 @@ export const meals: Feature[] = [
     id: 'meals',
     title: 'Meal plan',
     description:
-      'The plan as a schedule list of weeks (a dinner per day, smaller breakfast and lunch rows when planned, a dashed Add dinner when empty, and a + under the date to add more once dinner is planned). Wide screens (tablet, frame) show the selected meal beside it; the phone shows the list and opens a meal as its own screen.',
+      'The plan as a schedule list of weeks (a dinner per day, smaller breakfast, lunch and Other rows when planned, a dashed Add… when empty, and a + under the date to add more once dinner is planned). Wide screens (tablet, frame) show the selected meal beside it; the phone shows the list and opens a meal as its own screen.',
     routes: ['/meals'],
     owns: SRC,
     reach: [{ goto: '/meals' }],
@@ -62,8 +62,8 @@ export const meals: Feature[] = [
           { visible: { role: 'link', name: '/Rigatoni alla vodka/' } },
           { visible: { role: 'link', name: '/Glazed chicken/i' } },
           { visible: { text: 'Nothing planned', in: { css: '[data-week="2026-10-05"]' } } },
-          // an empty day in the future offers Add dinner
-          { visible: { role: 'button', name: '/Add dinner$/' } },
+          // an empty day in the future offers Add…
+          { visible: { role: 'button', name: '/Add…$/' } },
           { visible: shopChip('2026-10-12') },
           { visible: shopChip('2026-10-19') },
           { count: { ...shopChip('2026-10-05'), n: 0 } },
@@ -153,11 +153,11 @@ export const meals: Feature[] = [
     id: 'meals.add-menu',
     title: 'Add a meal menu',
     description:
-      'Add dinner opens the add-meal choices for that day: a meal switch (Breakfast, Lunch, Dinner) and a recipe, a note, leftovers or eat out (restaurant name). A sheet on the phone, a popover beside the tapped item on wide screens.',
+      'Add… opens the add-meal choices for that day: a meal switch (Breakfast, Lunch, Dinner by default, Other for things tied to no meal) and a recipe, a note, leftovers or eat out (restaurant name). A sheet on the phone, a popover beside the tapped item on wide screens.',
     routes: [],
     sheets: ['add-meal'],
     owns: SRC,
-    reach: [{ goto: '/meals?week=2026-11-02' }, { tap: { role: 'button', name: '/Add dinner$/' } }],
+    reach: [{ goto: '/meals?week=2026-11-02' }, { tap: { role: 'button', name: '/Add…$/' } }],
     states: {
       default: { about: 'an empty future week', checks: [{ visible: { role: 'button', name: '/^Recipe/' } }, { visible: { role: 'button', name: '/^Note/' } }, { visible: { role: 'button', name: '/^Leftovers/' } }, { visible: { role: 'button', name: '/^Eat out/' } }, { visible: { role: 'group', name: 'Meal' } }] },
       // the two text steps are scanned on the phone (their text box is the phone input-size rule); the flows below run them
@@ -224,6 +224,23 @@ export const meals: Feature[] = [
         ],
       },
       {
+        name: 'other',
+        about: 'Add… opens on Dinner; switched to Other, the dish is planned on that day in its own row labelled Other, and the dinner stays open',
+        ops: [
+          { api: { path: '/api/meals?from={planWeek+3d}&to={planWeek+3d}' }, undo: [{ api: { method: 'DELETE', path: '/api/meals/{planWeek+3d}/other' } }] },
+          { goto: '/meals?week={planWeek}' },
+          { tap: addDinnerIn(day(3)) },
+          { attr: { target: { role: 'button', name: 'Dinner', exact: true, in: addDialog }, name: 'aria-pressed', equals: 'true' } },
+          { tap: { role: 'button', name: 'Other', exact: true, in: addDialog } },
+          { tap: { role: 'button', name: '/^Note/' } },
+          { fill: { role: 'textbox', name: 'Note', exact: true, value: 'Bake banana bread' } },
+          { tap: { role: 'button', name: '/^Add to .* under Other$/' } },
+          { visible: { role: 'link', name: '/Other ?Bake banana bread/' } },
+          { visible: addDinnerIn(day(3)) },
+          { api: { path: '/api/meals?from={planWeek+3d}&to={planWeek+3d}', pick: 'entries', where: { meal: 'other' }, count: 1 } },
+        ],
+      },
+      {
         name: 'leftovers',
         about: 'Leftovers offers "Just leftovers" and the earlier dinners; picking one plans "Leftovers: <dish>"',
         layouts: phone,
@@ -270,7 +287,7 @@ export const meals: Feature[] = [
       },
       {
         name: 'popover-position',
-        about: 'wide: the popover opens next to the tapped Add dinner item, inside the viewport (not parked at 0,0); Escape closes it and nothing is added',
+        about: 'wide: the popover opens next to the tapped Add… item, inside the viewport (not parked at 0,0); Escape closes it and nothing is added',
         layouts: wide,
         ops: [
           { goto: '/meals?week={planWeek}' },
@@ -309,7 +326,7 @@ export const meals: Feature[] = [
     description: 'Add > Recipe opens Recipes in pick mode (/recipes?pick=DAY&meal=MEAL): search, tap a recipe and it is planned and you are back on Meals, at that day (selected beside the list on wide screens, scrolled to on the phone).',
     routes: [],
     owns: SRC,
-    reach: [{ goto: '/meals?week=2026-11-02' }, { tap: { role: 'button', name: '/Add dinner$/' } }, { tap: { role: 'button', name: '/^Recipe/' } }],
+    reach: [{ goto: '/meals?week=2026-11-02' }, { tap: { role: 'button', name: '/Add…$/' } }, { tap: { role: 'button', name: '/^Recipe/' } }],
     states: { default: {} },
     checks: [{ url: '/\\/recipes\\?pick=/' }, { visible: { role: 'searchbox', name: 'Search recipes' } }],
     flows: [
@@ -439,12 +456,37 @@ export const meals: Feature[] = [
         ],
       },
       {
+        name: 'meal-notes',
+        about: 'a planned recipe shows only Add notes; a saved note shows high on the page and survives a reload, can be edited and removed (with Undo), and the dish keeps its recipe',
+        ops: [
+          plant(day(3), { recipe_id: 'rcp-greek-bowls', position: 0 }),
+          { goto: '/meals?day={planWeek+3d}&meal=dinner' },
+          { tap: { role: 'button', name: 'Add notes' } },
+          { fill: { role: 'textbox', name: 'Notes and substitutions', value: 'potatoes and green beans' } },
+          { tap: { role: 'button', name: 'Save note' } },
+          { visible: { text: 'potatoes and green beans', exact: true } },
+          { api: { path: '/api/meals?from={planWeek+3d}&to={planWeek+3d}', pick: 'entries', where: { note: 'potatoes and green beans', recipe_id: 'rcp-greek-bowls' }, count: 1 } },
+          { reload: true },
+          { inViewport: { text: 'potatoes and green beans', exact: true } },
+          { tap: { role: 'button', name: 'Edit note' } },
+          { fill: { role: 'textbox', name: 'Notes and substitutions', value: 'rice instead' } },
+          { tap: { role: 'button', name: 'Save note' } },
+          { visible: { text: 'rice instead', exact: true } },
+          { tap: { role: 'button', name: 'Edit note' } },
+          { tap: { role: 'button', name: 'Remove note' } },
+          { visible: { role: 'button', name: 'Add notes' } },
+          undoIn('Note removed'),
+          { visible: { text: 'rice instead', exact: true } },
+          { visible: { role: 'heading', name: 'Greek chicken bowls' } },
+        ],
+      },
+      {
         name: 'empty-slot-add',
         about: 'an empty slot says so and offers the add choices for that meal',
         ops: [
           { goto: '/meals?day=2026-12-21&meal=dinner' },
           { visible: { text: 'Nothing planned here' } },
-          { tap: { role: 'button', name: '/^Add dinner for/' } },
+          { tap: { role: 'button', name: '/^Add…$/' } },
           { visible: addDialog },
           { visible: { role: 'button', name: '/^Recipe/' } },
         ],
@@ -675,7 +717,7 @@ export const meals: Feature[] = [
           { press: 'Escape' },
           { pointer: { action: 'up' } },
           { visible: { text: 'Pancakes', in: slot(day(0)) } },
-          { visible: { role: 'button', name: '/Add( dinner)?$/', in: slot(day(1)) } },
+          { visible: { role: 'button', name: '/Add…$/', in: slot(day(1)) } },
           noToast('/Moved|Swapped/'),
           { count: { css: liftedSlots, n: 0 } },
           // dropped on its own slot

@@ -132,6 +132,52 @@ describe('cooked and servings', () => {
   });
 });
 
+const read = async <T = unknown>(me: SignedIn, url: string) => (await (await me.get(url)).json()) as T;
+
+describe('the "other" slot and notes on a planned meal', () => {
+  it('plans an "other" dish on a day, listed after the meals', async () => {
+    const me = await signedInRequest();
+    const date = '2026-12-07';
+    expect((await me.put(`/api/meals/${date}/other`, { free_text: 'Bake banana bread' })).status).toBe(201);
+    expect((await me.put(`/api/meals/${date}/dinner`, { free_text: 'Tacos' })).status).toBe(201);
+    const res = await read<MealsResponse>(me, `/api/meals?from=${date}&to=${date}`);
+    expect(res.entries.map((e) => [e.meal, e.title])).toEqual([['dinner', 'Tacos'], ['other', 'Bake banana bread']]);
+  });
+
+  it('adds, edits and removes a note, keeping the recipe link and the saved recipe', async () => {
+    const me = await signedInRequest();
+    const date = '2026-12-08';
+    const recipe = (await read<RecipesResponse>(me, '/api/recipes?limit=1')).recipes[0]!;
+    const before = await read(me, `/api/recipes/${recipe.id}`);
+    const added = (await (await me.put(`/api/meals/${date}/dinner`, { recipe_id: recipe.id })).json()) as MealEntry;
+    expect(added.note).toBeNull();
+    const patch = async (note: string | null) => (await (await me.patch(`/api/meals/${added.id}`, { note })).json()) as MealEntry;
+    expect(await patch('  potatoes and green beans ')).toMatchObject({ note: 'potatoes and green beans', recipe_id: recipe.id });
+    expect(await patch('mash instead')).toMatchObject({ note: 'mash instead', recipe_id: recipe.id });
+    const day = await read<MealsResponse>(me, `/api/meals?from=${date}&to=${date}`);
+    expect(day.entries).toEqual([expect.objectContaining({ id: added.id, note: 'mash instead' })]);
+    expect(await patch('   ')).toMatchObject({ note: null, recipe_id: recipe.id });
+    expect(await read(me, `/api/recipes/${recipe.id}`)).toEqual(before);
+  });
+
+  it('keeps the note when the same dish is set again or sent along, drops it for a different dish', async () => {
+    const me = await signedInRequest();
+    const url = '/api/meals/2026-12-09/dinner';
+    const put = async (body: unknown) => (await (await me.put(url, body)).json()) as MealEntry;
+    expect(await put({ free_text: 'Roast beef', note: 'potatoes' })).toMatchObject({ note: 'potatoes' });
+    expect(await put({ free_text: 'Roast beef' })).toMatchObject({ note: 'potatoes' });
+    expect(await put({ free_text: 'Roast beef and gravy', note: 'potatoes' })).toMatchObject({ note: 'potatoes' });
+    expect(await put({ free_text: 'Pizza' })).toMatchObject({ note: null });
+  });
+
+  it('rejects an empty patch and an over-long note', async () => {
+    const me = await signedInRequest();
+    const added = (await (await me.put('/api/meals/2026-12-10/dinner', { free_text: 'Soup' })).json()) as MealEntry;
+    expect((await me.patch(`/api/meals/${added.id}`, {})).status).toBe(400);
+    expect((await me.patch(`/api/meals/${added.id}`, { note: 'x'.repeat(501) })).status).toBe(400);
+  });
+});
+
 describe('"Who\'s adding?" on a meal', () => {
   it('a frame records the member named at its screen, else the frame itself', async () => {
     const kiosk = await frameSignedIn('Kitchen frame');

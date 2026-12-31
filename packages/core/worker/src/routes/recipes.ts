@@ -9,6 +9,7 @@ import { dayOf, isDay } from '../lib/time.ts';
 import { releaseRoom, reserveRoom } from '../entitlements/guard.ts';
 import { checkPhotoKey, MAX_PHOTO_BYTES, sniffImage } from '../meals/photo.ts';
 import { patchRecipeSchema, recipeInputSchema } from '../meals/draft.ts';
+import { PLAN_SLOTS } from '../meals/settings.ts';
 import {
   actorOf, creatorOf, createRecipe, deleteRecipe, getRecipe, listRecipes, mealEntryById, newId, updateRecipe,
 } from '../meals/store.ts';
@@ -123,7 +124,7 @@ recipesRoutes.delete('/:id', zValidator('param', idParam), async (c) => {
 recipesRoutes.post(
   '/:id/cooked',
   zValidator('param', idParam),
-  zValidator('json', z.object({ date: z.string().refine(isDay).optional(), meal: z.enum(['breakfast', 'lunch', 'dinner']).optional() }).default({})),
+  zValidator('json', z.object({ date: z.string().refine(isDay).optional(), meal: z.enum(PLAN_SLOTS).optional() }).default({})),
   async (c) => {
     const db = c.var.db;
     const now = c.var.providers.clock.now();

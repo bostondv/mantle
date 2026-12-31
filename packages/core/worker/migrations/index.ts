@@ -268,4 +268,10 @@ export const MIGRATIONS: readonly Migration[] = [
       "ALTER TABLE `household_settings` ADD `frame_family_settings` integer DEFAULT true NOT NULL;",
     ],
   },
+  {
+    name: "0028_famous_tiger_shark",
+    statements: [
+      "ALTER TABLE `meal_entries` ADD `note` text;",
+    ],
+  },
 ];

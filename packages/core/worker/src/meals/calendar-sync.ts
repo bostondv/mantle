@@ -1,5 +1,5 @@
 import { and, eq, gte, isNull, lte } from 'drizzle-orm';
-import type { CalendarEvent, HouseholdConfig, MealEntry, MealType, MealsCalendarSettings } from '@fd/shared';
+import type { CalendarEvent, HouseholdConfig, MealEntry, MealType, MealsCalendarSettings, TimedMeal } from '@fd/shared';
 import { calendarSet } from '../calendar/calendars.ts';
 import { decodeEventId, encodeEventId } from '../calendar/ids.ts';
 import type { Db } from '../db/index.ts';
@@ -43,7 +43,7 @@ export interface MealSyncContext {
 /** One meal slot: a day and a meal. Each has at most one family calendar event. */
 export interface SlotKey {
   date: string;
-  meal: MealType;
+  meal: TimedMeal;
 }
 
 type Link = typeof mealEventLinks.$inferSelect;
@@ -72,8 +72,9 @@ async function loadSettings(db: Db): Promise<MealsCalendarSettings> {
 const todayOf = (ctx: MealSyncContext) => dayOf(ctx.providers.clock.now(), ctx.providers.clock.timezone);
 
 /** Syncs the slots a meal change touched. Never throws. */
-export function syncMealSlots(ctx: MealSyncContext, slots: SlotKey[]): Promise<void> {
-  return applySlots(ctx, slots);
+export function syncMealSlots(ctx: MealSyncContext, slots: { date: string; meal: MealType }[]): Promise<void> {
+  // 'other' has no time of day, so it never has an event
+  return applySlots(ctx, slots.filter((k): k is SlotKey => k.meal !== 'other'));
 }
 
 /** The cron pass: retries every pending link. Never throws. */

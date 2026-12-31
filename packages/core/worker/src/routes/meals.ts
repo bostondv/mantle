@@ -9,15 +9,17 @@ import type { AppEnv } from '../env.ts';
 import { memberById } from '../household.ts';
 import { addDays, isDay } from '../lib/time.ts';
 import { syncMealSlots, type MealSyncContext } from '../meals/calendar-sync.ts';
+import { PLAN_SLOTS } from '../meals/settings.ts';
 import { actorOf, mealEntryById, mealsInRange, newId } from '../meals/store.ts';
 
 /**
  * Meal plan (plan section 5).
  *  - GET /api/meals?from=YYYY-MM-DD&to=YYYY-MM-DD  (MealsResponse; at most 62 days; `to` defaults to from + 6)
- *  - PUT /api/meals/:date/:meal  set a dish: { recipe_id | free_text, servings?, position?, append?, added_by? }  (MealEntry)
+ *  - `meal` is breakfast, lunch, dinner or other (tied to no meal, never on the calendar)
+ *  - PUT /api/meals/:date/:meal  set a dish: { recipe_id | free_text, servings?, note?, position?, append?, added_by? }  (MealEntry)
  *  - DELETE /api/meals/:date/:meal[?position=N]  clear one dish, or the whole slot
  *  - POST /api/meals/move  { from: {date, meal, position}, to: {date, meal, position?}, mode: 'move' | 'swap' }  drag and drop, atomic (D1 batch)
- *  - PATCH /api/meals/:id  { servings }
+ *  - PATCH /api/meals/:id  { servings?, note? }
  *  - POST /api/meals/:id/cooked  { cooked?: boolean } cook mode's last step; false un-marks it
  * A set, clear or PATCH re-syncs that slot's event on the family calendar when planned meals are on (meals/calendar-sync.ts).
  */
@@ -31,9 +33,11 @@ const calendarSync = (c: Context<AppEnv>): MealSyncContext => ({
 });
 
 const day = z.string().refine((s) => isDay(s) && !Number.isNaN(Date.parse(`${s}T00:00:00Z`)), 'bad_date');
-const meal = z.enum(['breakfast', 'lunch', 'dinner']);
+const meal = z.enum(PLAN_SLOTS);
 const servings = z.number().int().min(1).max(100).nullable();
 const memberId = z.string().min(1).max(40);
+/** blank is no note */
+const note = z.string().trim().max(500).nullable().transform((s) => s || null);
 const MAX_RANGE_DAYS = 62;
 
 mealsRoutes.get('/', zValidator('query', z.object({ from: day, to: day.optional() })), async (c) => {
@@ -49,6 +53,7 @@ const setBody = z
     recipe_id: z.string().min(1).max(60).nullish(),
     free_text: z.string().trim().min(1).max(200).nullish(),
     servings: servings.optional(),
+    note: note.optional(),
     position: z.number().int().min(0).max(20).optional(),
     append: z.boolean().optional(),
     added_by: memberId.nullish(),
@@ -70,12 +75,12 @@ mealsRoutes.put('/:date/:meal', zValidator('param', z.object({ date: day, meal }
   if (hit) {
     // same dish again keeps its cooked mark; a different dish starts fresh
     const same = hit.recipe_id === values.recipe_id && hit.free_text === values.free_text;
-    await db.update(mealEntries).set({ ...values, cooked_at: same ? hit.cooked_at : null, added_by: actorOf(c.var.session, b.added_by) }).where(eq(mealEntries.id, hit.id));
+    await db.update(mealEntries).set({ ...values, note: b.note !== undefined ? b.note : same ? hit.note : null, cooked_at: same ? hit.cooked_at : null, added_by: actorOf(c.var.session, b.added_by) }).where(eq(mealEntries.id, hit.id));
     await syncMealSlots(calendarSync(c), [{ date, meal: slot }]);
     return c.json(await mealEntryById(db, hit.id));
   }
   const id = newId('me');
-  await db.insert(mealEntries).values({ id, date, meal: slot, position, ...values, cooked_at: null, added_by: actorOf(c.var.session, b.added_by) });
+  await db.insert(mealEntries).values({ id, date, meal: slot, position, ...values, note: b.note ?? null, cooked_at: null, added_by: actorOf(c.var.session, b.added_by) });
   await syncMealSlots(calendarSync(c), [{ date, meal: slot }]);
   return c.json(await mealEntryById(db, id), 201);
 });
@@ -150,15 +155,17 @@ mealsRoutes.post('/move', zValidator('json', moveBody), async (c) => {
 
 const idParam = z.object({ id: z.string().min(1).max(60) });
 
-mealsRoutes.patch('/:id', zValidator('param', idParam), zValidator('json', z.object({ servings: servings })), async (c) => {
+const patchBody = z
+  .object({ servings: servings.optional(), note: note.optional() })
+  .refine((b) => b.servings !== undefined || b.note !== undefined, { message: 'servings or note' });
+
+mealsRoutes.patch('/:id', zValidator('param', idParam), zValidator('json', patchBody), async (c) => {
   const { id } = c.req.valid('param');
-  const r = await c.var.db
-    .update(mealEntries)
-    .set({ servings: c.req.valid('json').servings })
-    .where(eq(mealEntries.id, id))
-    .returning({ date: mealEntries.date, meal: mealEntries.meal });
+  const patch = c.req.valid('json');
+  const r = await c.var.db.update(mealEntries).set(patch).where(eq(mealEntries.id, id)).returning({ date: mealEntries.date, meal: mealEntries.meal });
   if (!r.length) return c.json({ error: 'not_found' }, 404);
-  await syncMealSlots(calendarSync(c), r);
+  // the calendar event shows no notes
+  if (patch.servings !== undefined) await syncMealSlots(calendarSync(c), r);
   return c.json(await mealEntryById(c.var.db, id));
 });
 

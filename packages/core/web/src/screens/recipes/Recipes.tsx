@@ -12,7 +12,7 @@ import { openSheet } from '../../sheets.ts';
 import { FilterGroup, FilterSheet, ControlRow, SummaryChip } from '../../shell/ControlRow.tsx';
 import { usePageHeader } from '../../shell/header.ts';
 import { addDish, setReturnDay } from '../meals/plan.ts';
-import { dayLabel, isDay, mealHref, MEAL_LABEL, minutesText, monthDay, recipeArt, weekdayLong } from '../meals/weeks.ts';
+import { dayLabel, isDay, mealHref, mealPhrase, MEALS, minutesText, monthDay, recipeArt, weekdayLong } from '../meals/weeks.ts';
 import styles from './Recipes.module.css';
 
 const SORTS: { value: RecipeSort; label: string }[] = [
@@ -120,7 +120,7 @@ export default function Recipes() {
 
   const query = current.value.query;
   const pickDay = query.get('pick');
-  const pickMeal = (['breakfast', 'lunch', 'dinner'] as const).find((m) => m === query.get('meal')) ?? 'dinner';
+  const pickMeal = MEALS.find((m) => m === query.get('meal')) ?? 'dinner';
   const [busy, setBusy] = useState<string | null>(null);
   // wide: the day's selection beside the list; phone: the list (the detail of a day with nothing planned is empty)
   const back = isDay(pickDay) && layout !== 'phone' ? mealHref(pickDay, pickMeal) : '/meals';
@@ -138,7 +138,7 @@ export default function Recipes() {
                 setReturnDay(pickDay);
                 navigate('/meals', { replace: true });
               } else navigate(mealHref(pickDay, pickMeal, saved.position), { replace: true });
-              toast(`${r.title} added to ${dayLabel(pickDay)} ${MEAL_LABEL[pickMeal].toLowerCase()}`, { kind: 'success' });
+              toast(`${r.title} added to ${dayLabel(pickDay)} ${mealPhrase(pickMeal)}`, { kind: 'success' });
             },
             () => {
               setBusy(null);
@@ -216,7 +216,7 @@ export default function Recipes() {
         <div class={styles.banner}>
           <div>
             <b>
-              Pick {MEAL_LABEL[pick.meal].toLowerCase()} for {weekdayLong(pick.date)}, {monthDay(pick.date)}
+              {pick.meal === 'other' ? 'Pick for Other on' : `Pick ${mealPhrase(pick.meal)} for`} {weekdayLong(pick.date)}, {monthDay(pick.date)}
             </b>
             <small>Tap a recipe to add it to the plan</small>
           </div>

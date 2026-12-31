@@ -4,7 +4,8 @@
 .hd { padding: 8px 12px 6px; font-size: var(--fs-12); font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--mute); }
 .menu, .picks { display: flex; flex-direction: column; gap: 2px; }
 .seg { margin: 4px 4px 8px; align-self: stretch; }
-.seg > * { flex: 1; }
+/* four meals: equal to their words, not the 20px padding, so they fit a phone sheet and the 320px popover */
+.seg.seg > * { flex: 1 1 auto; justify-content: center; padding: 0 8px; }
 .opt { display: flex; align-items: center; gap: 12px; padding: 8px 12px; border-radius: 12px; min-height: 56px; width: 100%; font: inherit; color: inherit; text-align: left; cursor: pointer; }
 .opt:hover { background: var(--surface-2); }
 .ic { width: 38px; height: 38px; border-radius: 12px; display: grid; place-items: center; font-size: var(--fs-20); background: var(--bg); flex: none; overflow: hidden; }

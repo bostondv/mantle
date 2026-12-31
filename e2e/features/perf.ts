@@ -104,9 +104,9 @@ const J3: Flow = {
     { sleep: 0, undo: [{ api: { method: 'DELETE', path: '/api/meals/2026-10-19/dinner?position=0' } }, { api: { method: 'DELETE', path: '/api/meals/2026-10-20/dinner?position=0' } }] },
     ...goTab('Meals', { kind: 'settle', step: 'Today → Meals', expect: 'main button', budget: 'settleMs', note: 'route chunk + week data' }),
     { goto: '/meals?week=2026-10-19' },
-    { visible: { role: 'button', name: '/Add dinner$/', in: { css: '[data-week="2026-10-19"]' } } },
+    { visible: { role: 'button', name: '/Add…$/', in: { css: '[data-week="2026-10-19"]' } } },
     { sleep: 0, perf: { kind: 'window-begin' } },
-    { tap: { role: 'button', name: '/Add dinner$/', in: { css: '[data-week="2026-10-19"]' } }, perf: { kind: 'settle', step: 'open add menu', expect: '[role=group][aria-label="Meal"]', budget: 'sheetSettleMs', tolerance: 0, note: 'menu / sheet chunk' } },
+    { tap: { role: 'button', name: '/Add…$/', in: { css: '[data-week="2026-10-19"]' } }, perf: { kind: 'settle', step: 'open add menu', expect: '[role=group][aria-label="Meal"]', budget: 'sheetSettleMs', tolerance: 0, note: 'menu / sheet chunk' } },
     { tap: { role: 'button', name: '/^Recipe/' } },
     { fill: { role: 'searchbox', name: 'Search recipes', value: 'Greek' } },
     { tap: { role: 'button', name: '/Greek chicken bowls/' }, perf: { kind: 'tap', step: 'pick recipe', until: { path: '/meals', text: 'Greek chicken bowls' }, note: 'back on Meals, slot filled' } },
@@ -363,7 +363,7 @@ const R3b: Flow = {
     { visible: { role: 'heading', name: 'Today' } },
     { network: { match: '/\\/assets\\/Meals-[^/]+\\.js$/', fulfill: { status: 200, contentType: 'text/html', body: '<!doctype html><html><body>app</body></html>' }, untilNavigation: true } },
     ...goTab('Meals'),
-    { visible: { text: '/Shop for the week|Add dinner|dinner/i', in: { role: 'main' } }, timeout: 5000, perf: { kind: 'bool', step: 'screen chunk answered with HTML', metric: 'recovers without a tap', hard: 'chromium', note: 'WebKit limitation: Playwright WebKit keeps the failed module fetch across a same-URL retry' } },
+    { visible: { text: '/Shop for the week|Add…|dinner/i', in: { role: 'main' } }, timeout: 5000, perf: { kind: 'bool', step: 'screen chunk answered with HTML', metric: 'recovers without a tap', hard: 'chromium', note: 'WebKit limitation: Playwright WebKit keeps the failed module fetch across a same-URL retry' } },
   ],
 };
 

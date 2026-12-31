@@ -282,13 +282,14 @@ export const mealEntries = sqliteTable(
   {
     id: text('id').primaryKey(),
     date: text('date').notNull(),
-    meal: text('meal', { enum: ['breakfast', 'lunch', 'dinner'] }).notNull(),
+    meal: text('meal', { enum: ['breakfast', 'lunch', 'dinner', 'other'] }).notNull(),
     position: integer('position').notNull().default(0),
     recipe_id: text('recipe_id'),
     free_text: text('free_text'), // "Leftovers", "Eat out"
     servings: integer('servings'),
     cooked_at: integer('cooked_at'),
     added_by: text('added_by'),
+    note: text('note'),
   },
   (t) => [index('meal_entries_date').on(t.date, t.meal)],
 );

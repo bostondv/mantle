@@ -5,11 +5,11 @@ import { today } from '../../../clock.ts';
 import { useQuery } from '../../../data.ts';
 import type { SheetProps } from '../../../sheets.ts';
 import { AddMealPanel } from '../AddMeal.tsx';
-import { dayLabel, isDay, weekKey, weekStart } from '../weeks.ts';
+import { dayLabel, isDay, MEALS, weekKey, weekStart } from '../weeks.ts';
 
 export default function AddMealSheet({ close, ...props }: SheetProps) {
   const date = isDay(props.date as string) ? (props.date as string) : today();
-  const meal = (['breakfast', 'lunch', 'dinner'] as const).includes(props.meal as MealType) ? (props.meal as MealType) : 'dinner';
+  const meal = MEALS.includes(props.meal as MealType) ? (props.meal as MealType) : 'dinner';
   const entryId = props.entryId as string | undefined;
   const step = (['note', 'leftovers', 'eatout'] as const).find((x) => x === props.step);
   const week = useQuery<MealsResponse>(weekKey(weekStart(date)), { poll: false });
