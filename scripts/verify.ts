@@ -5,8 +5,8 @@
  * `npm run dev` (5173).
  *
  * Phases:
- *   1 (parallel): typecheck -> typecheck:self, lint, features, check:pii, boundary, test:scripts, build-local -> build:self
- *   2 (parallel): e2e (uses build-local in the entry's dist, apps/cloud/dist), test:cloud -> test
+ *   1 (parallel): typecheck -> typecheck:self, lint, features, check:pii, boundary, test:scripts, test, test:cloud, build-local -> build:self
+ *   2:            e2e (uses build-local in the entry's dist, apps/cloud/dist)
  *   3:            quality (runs after e2e for a quiet CPU, reusing build-local)
  *   4:            build, then size + check:dist + audit in parallel
  *
@@ -89,9 +89,8 @@ const ALIASES: Record<string, string> = { 'check:boundary': 'boundary' };
 // Each phase runs its lanes in parallel; steps within a lane run sequentially.
 // `test:cloud` -> `test` avoids running two 7-isolate workerd pools simultaneously on 16 GB RAM, keeping `test` fast and flake-free.
 const phases: string[][][] = [
-  [['typecheck', 'typecheck:self'], ['lint'], ['features'], ['check:pii'], ['boundary'], ['test:scripts'], ['build-local', 'build:self']],
-  // unit tests run beside e2e: they are the slowest of the quick steps and share nothing with it
-  [['e2e'], ['test:cloud', 'test']],
+  [['typecheck', 'typecheck:self'], ['lint'], ['features'], ['check:pii'], ['boundary'], ['test:scripts'], ['test:cloud', 'test'], ['build-local', 'build:self']],
+  [['e2e']],
   [['quality']],
   [['build']],
   [['size'], ['check:dist'], ['audit']],
