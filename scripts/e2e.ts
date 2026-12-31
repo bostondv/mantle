@@ -4,14 +4,14 @@
  *   npm run e2e                           everything (generated feature tests + all hand-written specs)
  *   npm run e2e -- --feature meals        generated tests of feature `meals` and its sub-features, plus hand-written tests tagged @feat:meals...
  *   npm run e2e -- --feature 'meals.add-*,lists'
- *   npm run e2e -- --changed              features owning the files changed since origin/main (and the working tree); shared code = all
+ *   npm run e2e -- --changed              features affected by the files changed since what is live (lib/select.ts), plus untagged tests
  *   anything else is passed to Playwright (--project phone, --headed, a file path ...)
  *
  * E2E_TARGET=prod (the final gate, npm run verify): the local production build in the entry's dist, apps/cloud/dist (built once by verify), not
  * the dev server. Without --project, phone and tablet shard in parallel (default E2E_SHARDS=2 per device = 4 shards), each with
  * its own server, port, state folder (restored from the warmed seed cache), and E2E_OUT (test-results/phone-1, etc.).
  * Selection flags narrow all shards. With --project, one run.
- * Selection rules: packages/featuremap/README.md. With a selection, hand-written tests that carry no @feat tag are not run.
+ * Selection rules: packages/featuremap/README.md. With --feature, hand-written tests that carry no @feat tag are not run.
  */
 import { type ChildProcess, spawn, spawnSync } from 'node:child_process';
 import { rmSync } from 'node:fs';
@@ -19,10 +19,11 @@ import net from 'node:net';
 import os from 'node:os';
 import path from 'node:path';
 import type { Readable } from 'node:stream';
-import { adapter } from '../e2e/featuremap.adapter.ts';
 import { features } from '../e2e/features/index.ts';
-import { corePath } from './lib/layout.ts';
-import { changedFiles, select, selectChanged, splitPatterns, unmatchedPatterns } from 'featuremap';
+import { corePath, ROOT } from './lib/layout.ts';
+import { featuresFor } from './lib/select.ts';
+import { appFiles, filesSinceLive } from './lib/speed.ts';
+import { select, splitPatterns, unmatchedPatterns } from 'featuremap';
 
 const args = process.argv.slice(2);
 const pass: string[] = [];
@@ -42,20 +43,22 @@ const run = (cmd: string, argv: string[]) => spawnSync(cmd, argv, { stdio: 'inhe
 if (patterns.length || changed) {
   const bad = unmatchedPatterns(features, patterns);
   if (bad.length) (console.error(`e2e: no feature matches ${bad.join(', ')} (npm run features -- list)`), process.exit(2));
-  let files: string[] | undefined;
+  let chosen = select(features, patterns);
   if (changed) {
-    files = changedFiles(adapter.rootDir, adapter.extraRootDirs);
-    const sel = selectChanged(features, files, adapter.sharedGlobs);
-    console.log(sel.all ? `e2e --changed: shared code changed (${sel.shared.slice(0, 3).join(', ')}${sel.shared.length > 3 ? ', ...' : ''}), selecting every feature` : `e2e --changed: ${files.length} changed file(s)`);
+    const files = filesSinceLive(ROOT, corePath());
+    const affected = await featuresFor('e2e', files && appFiles(files));
+    chosen = chosen.filter((f) => affected.includes(f));
   }
-  const chosen = select(features, patterns, { changedFiles: files, sharedGlobs: adapter.sharedGlobs });
-  if (!chosen.length) (console.log('e2e: no feature is affected, nothing to run.'), process.exit(0));
+  // an explicit --feature that matches nothing affected has nothing to run; --changed alone still runs the untagged tests
+  if (!chosen.length && patterns.length) (console.log('e2e: no feature is affected, nothing to run.'), process.exit(0));
   console.log(`e2e: ${chosen.length} feature(s): ${chosen.map((f) => f.id).join(', ')}`);
   env.FEATURE_IDS = chosen.map((f) => f.id).join(',');
   // hand-written tests are tagged @feat:<id>; the generated ones carry the same tag, so one --grep selects both
   if (chosen.length < features.length) {
     const alt = chosen.map((f) => f.id.replace(/[.*+?^${}()|[\]\\-]/g, '\\$&')).join('|');
-    pass.push('--grep', `@feat:(${alt})(?![\\w.-])`);
+    const tagged = alt ? `@feat:(${alt})(?![\\w.-])|` : '';
+    // tests with no @feat tag belong to no feature, so --changed always runs them
+    pass.push('--grep', changed ? `${tagged}^(?![\\s\\S]*@feat:)` : tagged.slice(0, -1), '--pass-with-no-tests');
   }
 }
 

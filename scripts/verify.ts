@@ -19,7 +19,8 @@
  *
  *   npm run verify                       all steps
  *   npm run verify -- --only build-local,e2e,quality  just these steps
- *   VERIFY_ALL=1 npm run verify          keep e2e and quality even when the changed files cannot reach them (lib/speed.ts)
+ *   VERIFY_ALL=1 npm run verify          run all of e2e and quality. Without it they are left out when the changed files cannot reach
+ *                                        them (lib/speed.ts) and narrowed to the features those files affect (lib/select.ts)
  *   npm run verify -- --keep-going        run every step even after a failure (full report; exit code still 1)
  * Emergency bypass for the push hook only: SKIP_VERIFY=1 git push
  */
@@ -123,6 +124,8 @@ if (changed) {
   if (!appFiles(changed).length) skip('e2e', 'is app code');
   if (!speedFiles(changed).length && env.QUALITY_PERF !== 'always') skip('quality', 'is UI or can affect speed');
 }
+// and each runs only the features the change affects (lib/select.ts)
+if (!forced) for (const name of ['e2e', 'quality']) byName.get(name)!.cmd += ' -- --changed';
 const selected = steps.filter((s) => selectedSet.has(s.name));
 
 const portBusy = (port: string) =>

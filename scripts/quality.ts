@@ -4,7 +4,7 @@
  *   npm run quality                         every feature's scans and every quality flow, on all profiles
  *   npm run quality -- --feature lists      only features `lists` and `lists.*` (scans of their surfaces + their journeys/resilience flows)
  *   npm run quality -- --feature 'meals.add-*,recipes'
- *   npm run quality -- --changed            features owning the files changed since origin/main (and the working tree); shared code = all
+ *   npm run quality -- --changed            features affected by the files changed since what is live (lib/select.ts)
  *   anything else goes to Playwright (--project phone, --grep J2, ...). QUALITY_PROJECTS=phone,frame also narrows the profiles.
  *   QUALITY_MODE=all|scans|perf|nontimed|timed narrows which suites run (default: all).
  *   QUALITY_PERF=auto (what verify sets) leaves the timed journeys out when nothing changed since the last deploy can affect speed.
@@ -19,10 +19,10 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import type { Readable } from 'node:stream';
-import { changedFiles, select, selectChanged, splitPatterns, unmatchedPatterns, type Feature } from 'featuremap';
-import { adapter } from '../e2e/featuremap.adapter.ts';
+import { select, splitPatterns, unmatchedPatterns, type Feature } from 'featuremap';
 import { features, journeys } from '../e2e/features/index.ts';
 import { corePath, layout, ROOT } from './lib/layout.ts';
+import { featuresFor } from './lib/select.ts';
 import { filesSinceLive, speedFiles } from './lib/speed.ts';
 import { LOCAL_BUILD_DIR } from './local-build.ts';
 import type { Profile } from '../e2e/quality/budgets.ts';
@@ -48,13 +48,14 @@ let chosen: Feature[] = features;
 if (patterns.length || changed) {
   const bad = unmatchedPatterns(features, patterns);
   if (bad.length) (console.error(`quality: no feature matches ${bad.join(', ')} (npm run features -- list)`), process.exit(2));
-  let files: string[] | undefined;
+  chosen = select(features, patterns);
   if (changed) {
-    files = changedFiles(adapter.rootDir, adapter.extraRootDirs);
-    const sel = selectChanged(features, files, adapter.sharedGlobs);
-    console.log(sel.all ? `quality --changed: shared code changed (${sel.shared.slice(0, 3).join(', ')}${sel.shared.length > 3 ? ', ...' : ''}), selecting every feature` : `quality --changed: ${files.length} changed file(s)`);
+    const files = filesSinceLive(ROOT, corePath());
+    // QUALITY_PERF=always with only speed-neutral changes still measures everything
+    const speed = files && speedFiles(files);
+    const affected = await featuresFor('quality', speed?.length ? speed : null);
+    chosen = chosen.filter((f) => affected.includes(f));
   }
-  chosen = select(features, patterns, { changedFiles: files, sharedGlobs: adapter.sharedGlobs });
   if (!chosen.length) (console.log('quality: no feature is affected, nothing to run.'), process.exit(0));
   console.log(`quality: ${chosen.length} feature(s): ${chosen.map((f) => f.id).join(', ')}`);
   env.FEATURE_IDS = chosen.map((f) => f.id).join(',');
