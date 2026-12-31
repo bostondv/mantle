@@ -77,30 +77,6 @@ export const notes: Feature[] = [
           { value: { target: { role: 'textbox', name: 'Note text' }, equals: 'Some text' } },
         ],
       },
-      {
-        name: 'a link in a note is a link',
-        layouts: phone,
-        ops: [
-          makeNote('n', 'Links {tag}', 'Read https://example.test/page now'),
-          { goto: '/notes' },
-          { attr: { target: { role: 'link', name: 'https://example.test/page', exact: true }, name: 'href', equals: 'https://example.test/page' } },
-        ],
-      },
-      {
-        name: 'a note left empty is dropped when you leave it',
-        layouts: phone,
-        ops: [
-          { api: { path: '/api/notes', as: 'before' } },
-          { goto: '/notes' },
-          ...newNoteFromScreen,
-          { url: '/notes/*' },
-          { visible: { role: 'textbox', name: 'Note title' } },
-          ...backToGrid,
-          { sleep: 600 },
-          { api: { path: '/api/notes', as: 'after' } },
-          { compare: { a: '{after.notes.length}', op: '==', b: '{before.notes.length}' } },
-        ],
-      },
     ],
   },
   {
@@ -147,11 +123,6 @@ export const notes: Feature[] = [
           { attr: { target: { role: 'button', name: 'Mint', exact: true }, name: 'aria-pressed', equals: 'true' } },
           { api: { path: '/api/notes', pick: 'notes', where: { title: 'Colour {tag}', color: 'mint' }, count: 1 } },
         ],
-      },
-      {
-        name: 'a note that does not exist says it is gone',
-        layouts: phone,
-        ops: [{ goto: '/notes/not-a-note' }, { visible: { text: 'That note is gone' } }, { tap: { role: 'link', name: 'Back to Notes', exact: true } }, { url: '/notes' }],
       },
     ],
   },

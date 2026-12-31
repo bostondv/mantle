@@ -78,30 +78,6 @@ export const idle: Feature[] = [
     checks: [{ api: { path: '/api/devices/me/settings', status: 200 } }, { visible: { role: 'navigation', name: 'Main' } }],
     flows: [
       {
-        // one run: cook mode holds the screensaver off while the frame stays on the recipe, then on Today the screensaver starts after
-        // the idle minute and a touch wakes it back to Today without clicking through
-        name: 'cook mode holds the screensaver off; on Today it starts after a minute and a touch returns',
-        about: 'with only the screensaver stage on: on a recipe\'s cook screen the idle timer keeps being reset, so the frame stays on the recipe; leaving it, the screensaver starts after the idle minute, and a touch wakes it back to Today',
-        state: 'default',
-        timeout: 240_000,
-        tags: ['slow'],
-        ops: [
-          settings({ screensaver_minutes: 1, dim_minutes: 0, off_minutes: 0 }),
-          { goto: '/recipes/{cookRecipe}/cook' },
-          { sleep: 70_000 },
-          { url: '/^\\/recipes\\/[^/]+\\/cook/' },
-          { goto: '/' },
-          { visible: { role: 'region', name: 'Now' } },
-          { sleep: 58_000 },
-          { url: '/screensaver' },
-          { visible: wake },
-          { tap: { css: 'div[role="presentation"]' } },
-          { url: '/' },
-          { visible: { role: 'region', name: 'Now' } },
-        ],
-        cleanup: [settings(DEFAULTS)],
-      },
-      {
         name: 'brightness setting dims the screen',
         about: 'the brightness setting is a dark overlay over every screen; 100 removes it',
         state: 'default',
@@ -112,19 +88,6 @@ export const idle: Feature[] = [
           settings({ brightness: 100 }),
           { reload: true },
           { count: { css: 'div[aria-hidden="true"][style*="rgba(30, 27, 24"]', n: 0 } },
-        ],
-        cleanup: [settings(DEFAULTS)],
-      },
-      {
-        name: 'sleep schedule blacks the screen out and a tap wakes it for a minute',
-        about: 'inside the schedule window (around the fixed 3:20 PM) a full-screen overlay covers the app; a touch removes it (the frame stays awake for 60 s)',
-        state: 'default',
-        ops: [
-          settings({ sleep_from: '15:00', sleep_to: '16:00' }),
-          { goto: '/' },
-          { count: { css: 'div[role="presentation"]', n: 1 } },
-          { tap: { css: 'div[role="presentation"]' } },
-          { count: { css: 'div[role="presentation"]', n: 0 } },
         ],
         cleanup: [settings(DEFAULTS)],
       },

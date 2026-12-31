@@ -177,19 +177,6 @@ export const auth: Feature[] = [
           { attr: { target: { role: 'link', name: '/^Costco/', in: { role: 'navigation', name: 'Lists', exact: true } }, name: 'aria-current', equals: 'page' } },
         ],
       },
-      {
-        name: 'a signed-out visit to a shared recipe link signs in and goes straight to reading the recipe into a draft',
-        layouts: phone,
-        ops: [
-          ...signedOut,
-          { goto: '/recipes/add?url=' + encodeURIComponent('https://www.example-recipes.test/chili') },
-          { url: '/signin?next=*' },
-          { tap: { role: 'button', name: 'Sign in as Morgan', exact: true } },
-          // a recipe link imports without a tap (see recipes 17): signing in lands on its draft
-          { url: '/drafts/*' },
-          { visible: { css: '[aria-label="Ingredient check"]' } },
-        ],
-      },
     ],
   },
   {

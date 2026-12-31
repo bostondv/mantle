@@ -8,7 +8,7 @@
  *   anything else is passed to Playwright (--project phone, --headed, a file path ...)
  *
  * E2E_TARGET=prod (the final gate, npm run verify): the local production build in the entry's dist, apps/cloud/dist (built once by verify), not
- * the dev server. Without --project, phone and tablet shard in parallel (default E2E_SHARDS=2 per device = 4 shards), each with
+ * the dev server. Without --project, phone and tablet shard in parallel (default 3 phone shards and 1 tablet; E2E_SHARDS=n sets both), each with
  * its own server, port, state folder (restored from the warmed seed cache), and E2E_OUT (test-results/phone-1, etc.).
  * Selection flags narrow all shards. With --project, one run.
  * Selection rules: packages/featuremap/README.md. With --feature, hand-written tests that carry no @feat tag are not run.
@@ -118,7 +118,9 @@ function formatCounts(c: Counts): string {
 async function runGate(extra: string[]): Promise<number> {
   const started = Date.now();
   const rawShards = env.E2E_SHARDS;
-  const shardsPerDevice = rawShards === undefined ? 2 : Number(rawShards);
+  // phone runs every test, tablet only a subset, so phone gets more shards
+  const shardsOf = (project: string) => (rawShards === undefined ? (project === 'phone' ? 3 : 1) : Number(rawShards));
+  const shardsPerDevice = shardsOf('phone');
   if (!Number.isInteger(shardsPerDevice) || shardsPerDevice < 1) {
     console.error(`e2e: E2E_SHARDS must be a positive integer, got "${rawShards}"`);
     return 2;
@@ -126,21 +128,19 @@ async function runGate(extra: string[]): Promise<number> {
 
   const gateStateRoot = path.join(os.tmpdir(), `mantle-e2e-gate-${process.pid}`);
   const devices = ['phone', 'tablet'] as const;
-  const ports = shardsPerDevice === 1 ? [env.E2E_PORT ?? '5197', env.E2E_TABLET_PORT ?? '5196'] : await allocatePorts(devices.length * shardsPerDevice);
-  const shards = devices.flatMap((project, di) =>
-    Array.from({ length: shardsPerDevice }, (_, si) => {
-      const index = si + 1;
-      const label = shardsPerDevice === 1 ? project : `${project}-${index}`;
-      return {
-        label,
-        project,
-        port: ports[di * shardsPerDevice + si]!,
-        state: path.join(gateStateRoot, label),
-        out: `test-results/${label}`,
-        shard: shardsPerDevice === 1 ? undefined : `--shard=${index}/${shardsPerDevice}`,
-      };
-    }),
-  );
+  const planned = devices.flatMap((project) => Array.from({ length: shardsOf(project) }, (_, si) => ({ project, index: si + 1, of: shardsOf(project) })));
+  const ports = rawShards === '1' ? [env.E2E_PORT ?? '5197', env.E2E_TABLET_PORT ?? '5196'] : await allocatePorts(planned.length);
+  const shards = planned.map(({ project, index, of }, i) => {
+    const label = of === 1 ? project : `${project}-${index}`;
+    return {
+      label,
+      project,
+      port: ports[i]!,
+      state: path.join(gateStateRoot, label),
+      out: `test-results/${label}`,
+      shard: of === 1 ? undefined : `--shard=${index}/${of}`,
+    };
+  });
 
   try {
     // Warm the APFS seed cache once before spawning shards so all parallel webServers restore in <0.1s without racing.

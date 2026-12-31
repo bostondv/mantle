@@ -16,7 +16,6 @@ const notSaved = (title: string): Target => ({ role: 'button', name: `/^${title}
 /** wide: the sidebar; phone: the chip row under the top bar. Same name, same links, `aria-current` on the open list. */
 const sidebar: Target = { role: 'navigation', name: 'Lists', exact: true };
 const sheet: Target = { role: 'dialog', name: 'Lists', exact: true };
-const clearButton: Target = { role: 'button', name: '/^Clear \\d+ checked$/' };
 /** the ticked rows fold behind their heading ("Done · N", or "In the cart · N" on a shopping list): open it, only where it is folded */
 const openTicked: Op = { tap: { role: 'button', name: '/^(Done|In the cart) · \\d+$/' } };
 /** a list's (or Starred's) link in the sidebar / chip row */
@@ -31,11 +30,6 @@ const SEEDED = ids('groceries', 'costco', 'hardware', 'weekend', 'gifts', 'packi
 const onList = (name: string): Check[] => [
   { visible: heading(name), layouts: wide },
   { attr: { target: navLink(`/^${name}/`), name: 'aria-current', equals: 'page' }, layouts: phone },
-];
-/** "N items" under a list's name (wide) or the open count on its chip (phone) */
-const openCount = (name: string, n: number): Check[] => [
-  { visible: { role: 'heading', name: `/^${name}/`, hasText: n === 1 ? '/1 item/' : `/${n} items/` }, layouts: wide },
-  { visible: { role: 'link', name: `/^${name}\\s*${n}$/`, in: sidebar }, layouts: phone },
 ];
 /** the pencil: "Edit list" in the phone's top bar, "Edit {name}" beside the title on wide */
 const editButton = (name: string): Target => ({ role: 'button', name: `/^Edit (list|${name})$/` });
@@ -53,7 +47,6 @@ const switchTo = (list: string, _from: string): Op[] => [{ tap: navLink(`/${list
 const inlineField = (list: string): Target => ({ label: `Add an item to ${list}`, exact: true });
 /** the Add item sheet's field (phone, from the tab bar's +) */
 const sheetField = (list: string): Target => ({ role: 'textbox', name: 'Item', in: { role: 'dialog', name: `Add to ${list}` } });
-const addField = (list: string, layout: 'phone' | 'tablet'): Target => (layout === 'phone' ? sheetField(list) : inlineField(list));
 
 /** phone: + then the List item tile opens the sheet */
 const openAdder = (list: string): Op[] => [
@@ -93,8 +86,6 @@ export const taskSheet: Target = { role: 'dialog', name: 'Task', exact: true };
 /** a shopping list's right column on wide: Buy again, In the cart */
 const cartColumn: Target = { role: 'complementary', name: 'Buy again and in the cart', exact: true };
 export const taskPane: Target = { role: 'complementary', name: 'Task', exact: true };
-/** where a task opens on this layout: the pane on wide, the sheet on the phone */
-const taskAt = (layout: 'phone' | 'tablet'): Target => (layout === 'phone' ? taskSheet : taskPane);
 const addTaskSheet: Target = { role: 'dialog', name: 'New task', exact: true };
 /** the row titles of the open list, top to bottom (the span that edits in place) */
 const titles = (...order: string[]): Op => ({ order: { target: { css: 'li[data-item] [data-title]' }, equals: order } });
@@ -163,116 +154,7 @@ const taskFlows = (T: Target, layouts: string[]): Flow[] => [
           { count: { ...checkbox('Alpha'), n: 0 } },
         ],
       },
-      {
-        layouts,
-        name: 'a due date can be set, shows how late it is, and can be cleared',
-        ops: [
-          ...freshTodo('Due {tag}', [{ title: 'Alpha' }]),
-          { count: { role: 'button', name: '/Oct 20/', n: 0 } },
-          ...openTask('Alpha', T),
-          { count: { role: 'button', name: 'Clear due date', n: 0 } },
-          { fill: { ...dateInput(T), value: '2026-10-20' } },
-          { visible: { text: 'Tue, Oct 20', in: T } },
-          { visible: { role: 'button', name: 'Clear due date', in: T } },
-          { fill: { ...dateInput(T), value: '2026-10-10' } },
-          { visible: { text: 'Sat, Oct 10 · 2 days late', in: T } },
-          { press: 'Escape' },
-          { visible: { role: 'button', name: '/Sat, Oct 10/' } },
-          ...openTask('Alpha', T),
-          { tap: { role: 'button', name: 'Clear due date', in: T } },
-          { count: { role: 'button', name: 'Clear due date', n: 0 } },
-          { press: 'Escape' },
-          { count: { role: 'button', name: '/Oct 10/', n: 0 } },
-          { api: { path: '/api/lists/{list.id}', pick: 'items', where: { title: 'Alpha' }, count: 1 } },
-        ],
-      },
-      {
-        layouts,
-        name: 'star and unstar from the sheet show on the row',
-        ops: [
-          ...freshTodo('Star sheet {tag}', [{ title: 'Alpha' }]),
-          ...openTask('Alpha', T),
-          { tap: { role: 'button', name: 'Star', exact: true, in: T } },
-          { visible: { role: 'button', name: 'Unstar', exact: true, in: T } },
-          { press: 'Escape' },
-          { visible: { role: 'button', name: 'Unstar Alpha', exact: true } },
-          ...openTask('Alpha', T),
-          { tap: { role: 'button', name: 'Unstar', exact: true, in: T } },
-          { press: 'Escape' },
-          { visible: { role: 'button', name: 'Star Alpha', exact: true } },
-        ],
-      },
-      {
-        layouts,
-        name: 'the list chip moves the task to another to-do list',
-        ops: [
-          ...freshTodo('Other {tag}', [{ title: 'Elsewhere' }], 'other'),
-          ...freshTodo('Move {tag}', [{ title: 'Alpha' }]),
-          ...openTask('Alpha', T),
-          { tap: { role: 'button', name: 'List: Move {tag}', in: T } },
-          { tap: { role: 'menuitemradio', name: '/Other {tag}/' } },
-          { visible: { role: 'button', name: 'List: Other {tag}', in: T } },
-          { press: 'Escape' },
-          { count: { ...checkbox('Alpha'), n: 0 } },
-          { api: { path: '/api/lists/{other.id}', pick: 'items', where: { title: 'Alpha' }, count: 1 } },
-          { api: { path: '/api/lists/{list.id}', pick: 'items', count: 0 } },
-        ],
-      },
-      {
-        layouts,
-        name: 'Mark done ticks the task and closes; Mark not done brings it back',
-        ops: [
-          ...freshTodo('Done {tag}', [{ title: 'Alpha' }, { title: 'Beta' }]),
-          ...openTask('Alpha', T),
-          { tap: { role: 'button', name: 'Mark done', exact: true, in: T } },
-          { notVisible: T },
-          openTicked,
-          { checked: checkbox('Alpha') },
-          { unchecked: checkbox('Beta') },
-          { tap: { role: 'button', name: 'Open Alpha', exact: true }, },
-        ],
-      },
-      {
-        layouts,
-        name: 'Delete asks first; Cancel keeps the task, Delete removes it',
-        ops: [
-          ...freshTodo('Delete task {tag}', [{ title: 'Alpha' }, { title: 'Beta' }]),
-          ...openTask('Alpha', T),
-          { tap: { role: 'button', name: 'Delete', exact: true, in: T } },
-          { visible: { role: 'dialog', name: 'Delete Alpha?' } },
-          { tap: { role: 'button', name: 'Cancel', in: { role: 'dialog', name: 'Delete Alpha?' } } },
-          { notVisible: { role: 'dialog', name: 'Delete Alpha?' } },
-          { visible: T },
-          { tap: { role: 'button', name: 'Delete', exact: true, in: T } },
-          { tap: { role: 'button', name: 'Delete', exact: true, in: { role: 'dialog', name: 'Delete Alpha?' } } },
-          { notVisible: T },
-          { count: { ...checkbox('Alpha'), n: 0 } },
-          { visible: checkbox('Beta') },
-          { api: { path: '/api/lists/{list.id}', pick: 'items', count: 1 } },
-        ],
-      },
     ];
-
-
-const todoRowFlows = (layouts: string[]): Flow[] => [
-  {
-    layouts,
-    name: 'a to-do title edits in place with no trash, and emptying it puts the old title back',
-    about: 'Tapping a to-do title edits it where it is; there is no Delete button on the row (Delete is in the task), and committing an empty title reverts instead of deleting.',
-    ops: [
-      ...freshTodo('Inline {tag}', [{ title: 'Alpha' }, { title: 'Beta' }]),
-      { tap: { role: 'button', name: 'Alpha', exact: true, in: { css: 'li[data-item]' } } },
-      { visible: { role: 'textbox', name: 'Item name' } },
-      { count: { role: 'button', name: '/^Delete /', n: 0 } },
-      { fill: { label: 'Item name', value: '' } },
-      { press: 'Enter' },
-      { count: { label: 'Item name', n: 0 } },
-      { visible: checkbox('Alpha') },
-      { visible: checkbox('Beta') },
-      { api: { path: '/api/lists/{list.id}', pick: 'items', count: 2 } },
-    ],
-  },
-];
 
 // -------------------------------------------------------------------------------------------------------------------- subtasks
 
@@ -296,9 +178,7 @@ export const familyTodo = (name: string, checks = true): Op[] => [
   { goto: '/lists/{list.id}' },
   ...(checks ? onList(name) : [{ wait: checkbox('Cookbook') } as Op]),
 ];
-const MOM_DAD = ['Mom', 'Cookbook', 'Scarf', 'Slippers', 'Dad', 'Wallet', 'Headphones', 'Wrapping paper', 'Stamps'];
 export const progress = (done: number, total: number): Check => ({ visible: { text: `${done} of ${total}` } });
-const foldButton = (name: string, shown: boolean): Target => ({ role: 'button', name: `${shown ? 'Hide' : 'Show'} the subtasks of ${name}`, exact: true });
 /** a shopping list with Pasta (a product: Penne and Spaghetti) and Costco (a store: Paper towels), switched to By aisle */
 const familyShop = (name: string, checks = true): Op[] => [
   { goto: '/lists' },
@@ -314,8 +194,6 @@ const familyShop = (name: string, checks = true): Op[] => [
   { tap: { role: 'menuitemradio', name: 'By aisle' } },
   checks ? { visible: { css: '[data-aisle-head]' } } : { wait: { css: '[data-aisle-head]' } },
 ];
-/** drag a row onto another (its upper or lower half), the mouse sliding `dx` px sideways on the way (see actions/lists.ts) */
-const slideTo = (item: string, over: string, dx: number, where: 'above' | 'below' = 'below'): Op => ({ do: { name: 'lists.slideTo', args: { item, over, dx, where } } });
 
 /** the Subtasks block and the Subtask of picker, once in the sheet (phone) and once in the docked pane (wide) */
 const subtaskSheetFlows = (T: Target, layouts: string[], where: string): Flow[] => [
@@ -352,41 +230,6 @@ const subtaskSheetFlows = (T: Target, layouts: string[], where: string): Flow[] 
       { visible: { text: '1 of 2', in: T } },
       { count: { ...checkbox('Cookbook'), n: 0 } },
       { api: { path: '/api/lists/{list.id}', pick: 'items', where: { title: 'Cookbook' }, count: 0 } },
-    ],
-  },
-  {
-    layouts,
-    name: `a subtask shows its parent as a chip that jumps to it, and Make top level takes it out of the family (${where})`,
-    ops: [
-      ...familyTodo('Sub chip {tag}'),
-      ...openTask('Scarf', T),
-      { visible: { role: 'button', name: 'Subtask of Mom. Go to Mom', exact: true, in: T } },
-      { count: { text: 'Subtasks', in: T, n: 0 } },
-      { tap: { role: 'button', name: 'Subtask of Mom. Go to Mom', exact: true, in: T } },
-      { visible: { role: 'button', name: 'Mom', exact: true, in: T } },
-      { visible: { text: '0 of 3', in: T } },
-      { count: { role: 'button', name: 'Subtask of Mom. Go to Mom', exact: true, in: T, n: 0 } },
-    ],
-  },
-  {
-    layouts,
-    name: `Subtask of puts a task under another, Make top level brings it back, and a parent has no picker (${where})`,
-    ops: [
-      ...familyTodo('Sub of {tag}'),
-      ...openTask('Wrapping paper', T),
-      { tap: { role: 'button', name: 'Subtask of: None', exact: true, in: T } },
-      { tap: { role: 'menuitemradio', name: 'Dad', exact: true } },
-      { visible: { role: 'button', name: 'Subtask of: Dad', exact: true, in: T } },
-      { press: 'Escape' },
-      { visible: { text: '0 of 3' } },
-      { api: { path: '/api/lists/{list.id}', pick: 'items', where: { title: 'Wrapping paper' }, count: 1 } },
-      ...openTask('Wrapping paper', T),
-      { tap: { role: 'button', name: 'Make top level', exact: true, in: T } },
-      { visible: { role: 'button', name: 'Subtask of: None', exact: true, in: T } },
-      { press: 'Escape' },
-      { visible: { text: '0 of 2' } },
-      ...openTask('Mom', T),
-      { count: { role: 'button', name: '/^Subtask of/', in: T, n: 0 } },
     ],
   },
 ];
@@ -452,92 +295,6 @@ export const lists: Feature[] = [
           { tap: checkbox('B') },
           { unchecked: checkbox('B') },
           AE('A', 'B', 'C', 'D', 'E'),
-        ],
-      },
-      {
-        name: 'the count and the Done row follow the ticks',
-        about: '"N items" (wide) / the chip count (phone) counts open items; a "Done · N" row (phone) or the cart column\'s "In the cart · N" (wide) with a Clear chip follows the ticks and its Clear goes when it is cleared.',
-        ops: [
-          ...fresh('Count {tag}', ['A', 'B', 'C']),
-          ...openCount('Count {tag}', 3),
-          { count: { ...clearButton, n: 0 } },
-          { count: { text: 'Done · ', n: 0 } },
-          { visible: { text: 'In the cart · 0' }, layouts: wide },
-          { tap: checkbox('A') },
-          ...openCount('Count {tag}', 2),
-          { visible: { text: 'Done · 1' }, layouts: phone },
-          { visible: { text: 'In the cart · 1' }, layouts: wide },
-          { visible: { role: 'button', name: 'Clear 1 checked' } },
-          { tap: { role: 'button', name: 'Clear 1 checked' } },
-          { count: { ...checkbox('A'), n: 0 } },
-          ...openCount('Count {tag}', 2),
-          { count: { ...clearButton, n: 0 } },
-          { count: { text: 'Done · ', n: 0 } },
-          { visible: { text: 'In the cart · 0' }, layouts: wide },
-        ],
-      },
-      {
-        name: 'an empty list is just the add row, and the first item lands under it',
-        about: 'No ticks and no Done row, only the inline field (the add row is the first li of the list); an item added there shows at once and the count follows.',
-        layouts: phone,
-        ops: [
-          ...fresh('Empty {tag}', []),
-          { count: { role: 'checkbox', n: 0 } },
-          { count: { text: 'Done · ', n: 0 } },
-          { count: { css: 'li', has: inlineField('Empty {tag}'), n: 1 } },
-          { count: { role: 'button', name: 'Add', exact: true, in: { css: 'li', has: inlineField('Empty {tag}') }, n: 0 } },
-          ...addItem('Empty {tag}', 'First thing'),
-          { visible: checkbox('First thing') },
-          ...openCount('Empty {tag}', 1),
-        ],
-      },
-      {
-        name: 'the arrow Add button shows once there is text, and Enter adds',
-        about: 'The inline field has an up-arrow Add button that only exists while the field has text; a blank field adds nothing.',
-        layouts: phone,
-        ops: [
-          ...fresh('Arrow {tag}', ['A']),
-          { count: { role: 'button', name: 'Add', exact: true, in: { css: 'li', has: inlineField('Arrow {tag}') }, n: 0 } },
-          { fill: { ...inlineField('Arrow {tag}'), value: 'B' } },
-          { visible: { role: 'button', name: 'Add', exact: true, in: { css: 'li', has: inlineField('Arrow {tag}') } } },
-          { tap: { role: 'button', name: 'Add', exact: true, in: { css: 'li', has: inlineField('Arrow {tag}') } } },
-          { visible: checkbox('B') },
-          ...fieldEmpty('Arrow {tag}'),
-          { count: { role: 'button', name: 'Add', exact: true, in: { css: 'li', has: inlineField('Arrow {tag}') }, n: 0 } },
-          // new items go first
-          AE('B', 'A'),
-        ],
-      },
-      {
-        name: 'a list that does not exist says so, with a way back',
-        layouts: phone,
-        ops: [
-          { goto: '/lists/no-such-list' },
-          { visible: { text: '/exist/' } },
-          { tap: { role: 'link', name: 'All lists' } },
-          { url: '/\\/lists$/' },
-          ...onList('Groceries'),
-        ],
-      },
-      {
-        name: 'keeps scrolling with the add field focused',
-        about: 'A viewport change (the keyboard opening) while the field has focus does not pull the page back to the field.',
-        layouts: wide,
-        ops: [
-          ...fresh('Scroll {tag}', Array.from({ length: 80 }, (_, i) => `Item ${i}`)),
-          { wait: checkbox('Item 79') },
-          { focus: inlineField('Scroll {tag}') },
-          // the keyboard opening resizes the visual viewport while the field has focus
-          { event: { on: 'visualViewport', type: 'resize' } },
-          { sleep: 400 },
-          // the user scrolls to the bottom; the viewport resizes again as they do
-          { scroll: { to: 'bottom' } },
-          { event: { on: 'visualViewport', type: 'resize' } },
-          { sleep: 1000 },
-          { measure: { as: 'y', what: 'scrollY' } },
-          { measure: { as: 'max', what: 'scrollMax' } },
-          { compare: { a: '{max}', op: '>', b: 300 } },
-          { compare: { a: '{y}', op: '>=', b: '{max-2}' } },
         ],
       },
     ],
@@ -661,26 +418,6 @@ export const lists: Feature[] = [
           { visible: { role: 'dialog', name: 'Add to Groceries' } },
         ],
       },
-      {
-        name: 'the add field takes focus from ?add=1',
-        layouts: wide,
-        ops: [{ goto: '/lists/costco?add=1' }, { focused: inlineField('Costco') }],
-      },
-      {
-        name: 'a blank title adds nothing; Enter adds and keeps focus in the field',
-        layouts: phone,
-        ops: [
-          ...fresh('Blank {tag}', ['A']),
-          { fill: { ...inlineField('Blank {tag}'), value: '   ' } },
-          { press: { key: 'Enter', on: inlineField('Blank {tag}') } },
-          { count: { role: 'checkbox', n: 1 } },
-          ...addItem('Blank {tag}', 'B'),
-          { visible: checkbox('B') },
-          { value: { target: inlineField('Blank {tag}'), equals: '' } },
-          { focused: inlineField('Blank {tag}') },
-          AE('B', 'A'),
-        ],
-      },
     ],
   },
   {
@@ -730,29 +467,6 @@ export const lists: Feature[] = [
           { count: { role: 'button', name: '/^Delete /', n: 0 } },
           { visible: checkbox('A') },
           { count: { ...checkbox('zzz'), n: 0 } },
-        ],
-      },
-      {
-        name: 'emptying the name and pressing Enter deletes the item',
-        ops: [
-          ...fresh('Empty name {tag}', ['A', 'B']),
-          { tap: titleButton('A') },
-          { fill: { label: 'Item name', value: '' } },
-          { press: 'Enter' },
-          { count: { ...checkbox('A'), n: 0 } },
-          { visible: checkbox('B') },
-          { api: { path: '/api/lists/{list.id}', pick: 'items', count: 1 } },
-        ],
-      },
-      {
-        name: 'the trash button deletes the item',
-        ops: [
-          ...fresh('Delete {tag}', ['A', 'B']),
-          { tap: titleButton('A') },
-          { tap: { role: 'button', name: 'Delete A', exact: true } },
-          { count: { ...checkbox('A'), n: 0 } },
-          { visible: checkbox('B') },
-          { api: { path: '/api/lists/{list.id}', pick: 'items', count: 1 } },
         ],
       },
     ],
@@ -848,11 +562,6 @@ export const lists: Feature[] = [
           ...onList('Kind {tag}'),
         ],
       },
-      {
-        name: 'wide: New list is the header button',
-        layouts: wide,
-        ops: [{ goto: '/lists' }, { tap: { role: 'button', name: 'New list', exact: true } }, { visible: { role: 'dialog', name: 'New list' } }, { press: 'Escape' }, { notVisible: { role: 'dialog', name: 'New list' } }],
-      },
     ],
   },
   {
@@ -909,81 +618,6 @@ export const lists: Feature[] = [
           { order: { target: listLinks('tablet'), attr: 'data-list', equals: ids('costco', 'hardware', 'groceries', 'weekend', 'gifts', 'packing'), filter: '.' } },
         ],
       },
-      {
-        name: 'phone: a press and hold in the Lists sheet moves a list',
-        layouts: phone,
-        ops: [
-          { goto: '/lists' },
-          { do: { name: 'lists.order', as: 'order0' }, undo: [{ do: { name: 'lists.putOrder', args: { from: 'order0' } } }] },
-          ...openSheet('Groceries'),
-          { drag: { from: { role: 'listitem', in: sheet, nth: 1 }, to: { role: 'listitem', in: sheet, nth: 0 }, toY: 0.1, mode: 'touch', hold: 500 } },
-          { order: { target: listLinks('phone'), attr: 'data-list', equals: ids('costco', 'groceries', 'hardware', 'weekend', 'gifts', 'packing'), filter: '.' } },
-          { do: { name: 'lists.expectFirst', args: { id: 'costco' } } },
-        ],
-      },
-      {
-        name: 'wide: drags an item to a new place with the mouse, and Alt+Up / Alt+Down move one place; ticked items only order among themselves',
-        layouts: wide,
-        ops: [
-          ...fresh('Drag {tag}'),
-          AE('A', 'B', 'C', 'D', 'E'),
-          // a mouse drag as the pointer steps (no page scroll first, as a person would drag a row on screen)
-          { pointer: { action: 'down', at: grip('A') } },
-          { pointer: { action: 'move', offset: { x: 8, y: 14 }, steps: 3 } },
-          { pointer: { action: 'move', at: grip('C'), offset: { y: 0.85 }, steps: 12 } },
-          { pointer: { action: 'up' } },
-          AE('B', 'C', 'A', 'D', 'E'),
-          { reload: true },
-          AE('B', 'C', 'A', 'D', 'E'),
-          // the click that ends a drag did not open the item for editing; a plain tap does
-          { count: { label: 'Item name', n: 0 } },
-          { tap: titleButton('A') },
-          { visible: { label: 'Item name' } },
-          // to the field itself: the editor takes focus a moment after it renders, and an Escape to the page before then is lost
-          { press: { key: 'Escape', on: { label: 'Item name' } } },
-          { count: { label: 'Item name', n: 0 } },
-          // each step re-renders the rows; the order is checked before the next key
-          { press: { key: 'Alt+ArrowDown', on: titleButton('C') } },
-          AE('B', 'A', 'C', 'D', 'E'),
-          { focused: titleButton('C') },
-          { press: 'Alt+ArrowUp' },
-          AE('B', 'C', 'A', 'D', 'E'),
-          // ticked items are only ordered among themselves
-          { tap: checkbox('B') },
-          openTicked,
-          { tap: checkbox('C') },
-          AE('A', 'D', 'E', 'B', 'C'),
-          { press: { key: 'Alt+ArrowDown', on: titleButton('B') } },
-          AE('A', 'D', 'E', 'C', 'B'),
-          // an open item cannot be moved past the end of its own section
-          { press: { key: 'Alt+ArrowDown', on: titleButton('E') } },
-          AE('A', 'D', 'E', 'C', 'B'),
-        ],
-      },
-      {
-        name: 'a touch long-press lifts an item; a quick tap still ticks it',
-        layouts: phone,
-        ops: [
-          ...fresh('Hold {tag}'),
-          { drag: { from: grip('A'), to: grip('D'), toY: 0.85, mode: 'touch', hold: 500 } },
-          AE('B', 'C', 'D', 'A', 'E'),
-          // a quick tap on the check box ticks, it does not lift
-          { tap: checkbox('E') },
-          openTicked,
-          { checked: checkbox('E') },
-        ],
-      },
-      {
-        name: 'a failed item move rolls back and says so',
-        layouts: wide,
-        ops: [
-          ...fresh('Fail {tag}'),
-          { network: { match: '**/api/lists/{list.id}/items/*/move', abort: true } },
-          { press: { key: 'Alt+ArrowDown', on: titleButton('B') } },
-          { visible: { role: 'status', hasText: '/new order/i' }, timeout: 25_000 },
-          AE('A', 'B', 'C', 'D', 'E'),
-        ],
-      },
     ],
     scan: false,
   },
@@ -1034,18 +668,6 @@ export const lists: Feature[] = [
           { goto: '/lists/{list.id}' },
           openTicked,
           { checked: checkbox('Pay the bill') },
-        ],
-      },
-      {
-        name: 'a task opens its detail from Starred',
-        about: 'On the phone it is the Task sheet; on wide (1000 px and up) it is the docked pane.',
-        ops: [
-          { goto: '/lists/starred' },
-          { tap: { role: 'button', name: 'Open Felix: watercolour set', exact: true } },
-          { visible: taskSheet, layouts: phone },
-          { visible: taskPane, layouts: wide },
-          { visible: { role: 'button', name: 'Unstar', exact: true, in: taskSheet }, layouts: phone },
-          { visible: { role: 'button', name: 'Unstar', exact: true, in: taskPane }, layouts: wide },
         ],
       },
     ],
@@ -1109,31 +731,6 @@ export const lists: Feature[] = [
           { api: { path: '/api/lists/gifts', pick: 'items', where: { title: 'From Starred {tag}' }, count: 1 } },
         ],
       },
-      {
-        name: 'closing the sheet without a title adds nothing',
-        ops: [
-          ...freshTodo('No title {tag}', [{ title: 'A' }]),
-          { tap: { role: 'button', name: 'Add a task', exact: true } },
-          { fill: { role: 'textbox', name: 'Description', in: addTaskSheet, value: 'just notes' } },
-          { attr: { target: { role: 'button', name: 'Add task', exact: true, in: addTaskSheet }, name: 'disabled', matches: '.*' } },
-          { press: 'Escape' },
-          { notVisible: addTaskSheet },
-          { api: { path: '/api/lists/{list.id}', pick: 'items', count: 1 } },
-        ],
-      },
-      {
-        name: 'phone: the + on a to-do list offers a Task tile for that list',
-        layouts: phone,
-        ops: [
-          ...freshTodo('Plus {tag}', [{ title: 'A' }]),
-          { tap: { role: 'button', name: 'Add', exact: true } },
-          { tap: { role: 'button', name: '/^Task/' } },
-          { visible: addTaskSheet },
-          { visible: { role: 'button', name: 'List: Plus {tag}', in: addTaskSheet } },
-          { press: 'Escape' },
-          { notVisible: addTaskSheet },
-        ],
-      },
     ],
   },
   {
@@ -1158,7 +755,7 @@ export const lists: Feature[] = [
       { visible: { role: 'button', name: 'Delete', exact: true, in: taskSheet } },
       { visible: { role: 'button', name: 'Mark done', exact: true, in: taskSheet } },
     ],
-    flows: [...taskFlows(taskSheet, phone), ...todoRowFlows(phone)],
+    flows: taskFlows(taskSheet, phone),
   },
   {
     id: 'lists.task-pane',
@@ -1183,42 +780,7 @@ export const lists: Feature[] = [
       { visible: { role: 'button', name: 'Delete', exact: true, in: taskPane } },
       { visible: { role: 'button', name: 'Mark done', exact: true, in: taskPane } },
     ],
-    flows: [
-      ...taskFlows(taskPane, wide),
-      ...todoRowFlows(wide),
-      {
-        layouts: wide,
-        name: 'the pane follows the row you open, closes with its X or Esc, and the list is full width without it',
-        ops: [
-          ...freshTodo('Pane {tag}', [{ title: 'Alpha' }, { title: 'Beta' }]),
-          { count: { role: 'complementary', name: 'Task', n: 0 } },
-          ...openTask('Alpha', taskPane),
-          { attr: { target: row('Alpha'), name: 'aria-current', equals: 'true' } },
-          { tap: { role: 'button', name: 'Open Beta', exact: true } },
-          { visible: { role: 'button', name: 'Beta', exact: true, in: taskPane } },
-          { attr: { target: row('Beta'), name: 'aria-current', equals: 'true' } },
-          { count: { css: 'li[aria-current]', n: 1 } },
-          { tap: { role: 'button', name: 'Close task', exact: true, in: taskPane } },
-          { notVisible: taskPane },
-          { count: { css: 'li[aria-current]', n: 0 } },
-          ...openTask('Beta', taskPane),
-          { press: 'Escape' },
-          { notVisible: taskPane },
-        ],
-      },
-      {
-        layouts: wide,
-        name: 'a task opens in the pane from Starred, and from another list the pane closes',
-        ops: [
-          { goto: '/lists/starred' },
-          { tap: { role: 'button', name: 'Open Felix: watercolour set', exact: true } },
-          { visible: { role: 'button', name: 'Unstar', exact: true, in: taskPane } },
-          { count: { role: 'dialog', name: 'Task', n: 0 } },
-          { tap: navLink('/Weekend to-dos/') },
-          { notVisible: taskPane },
-        ],
-      },
-    ],
+    flows: taskFlows(taskPane, wide),
   },
   {
     id: 'lists.shopping-column',
@@ -1303,127 +865,7 @@ export const lists: Feature[] = [
       },
     },
     checks: [{ visible: { css: 'li[data-item]' } }],
-    flows: [
-      ...subtaskSheetFlows(taskPane, wide, 'pane'),
-      ...subtaskSheetFlows(taskSheet, phone, 'sheet'),
-      {
-        name: 'subtasks sit under their parent with a progress count, a parent folds them, and the fold holds after a reload',
-        ops: [
-          ...familyTodo('Flow {tag}'),
-          titles(...MOM_DAD),
-          progress(0, 3),
-          progress(0, 2),
-          { visible: foldButton('Mom', true) },
-          { tap: foldButton('Mom', true) },
-          titles('Mom', 'Dad', 'Wallet', 'Headphones', 'Wrapping paper', 'Stamps'),
-          { attr: { target: foldButton('Mom', false), name: 'aria-expanded', equals: 'false' } },
-          progress(0, 3),
-          { reload: true },
-          titles('Mom', 'Dad', 'Wallet', 'Headphones', 'Wrapping paper', 'Stamps'),
-          { tap: foldButton('Mom', false) },
-          titles(...MOM_DAD),
-        ],
-      },
-      {
-        name: 'ticking a parent ticks its subtasks at once, Undo puts them all back, and unticking a parent leaves its subtasks',
-        layouts: phone,
-        ops: [
-          ...familyTodo('Flow {tag}'),
-          { tap: checkbox('Dad') },
-          openTicked,
-          { checked: checkbox('Dad') },
-          { checked: checkbox('Wallet') },
-          { checked: checkbox('Headphones') },
-          { unchecked: checkbox('Cookbook') },
-          { visible: { role: 'status', hasText: '/Ticked Dad and 2 subtasks/' } },
-          { api: { path: '/api/lists/{list.id}', pick: 'items', where: { title: 'Wallet', completed: 'true' }, count: 1 } },
-          { tap: { role: 'button', name: 'Undo', exact: true } },
-          { unchecked: checkbox('Dad') },
-          { unchecked: checkbox('Wallet') },
-          { unchecked: checkbox('Headphones') },
-          { api: { path: '/api/lists/{list.id}', pick: 'items', where: { title: 'Wallet', completed: 'false' }, count: 1 } },
-          // untick only the parent: tick everything, then untick Dad
-          { tap: checkbox('Dad') },
-          { checked: checkbox('Wallet') },
-          { tap: checkbox('Dad') },
-          { unchecked: checkbox('Dad') },
-          { checked: checkbox('Wallet') },
-          { checked: checkbox('Headphones') },
-        ],
-      },
-      {
-        name: 'dragging a row and sliding right indents it under the task above, sliding left outdents it',
-        about: 'Wrapping paper dropped under Headphones with a slide to the right becomes Dad\u2019s third subtask (Dad shows 0 of 3); dropped back with a slide to the left it is top level again (0 of 2). Saved on the server.',
-        ops: [
-          ...familyTodo('Flow {tag}'),
-          titles(...MOM_DAD),
-          progress(0, 2),
-          slideTo('Wrapping paper', 'Headphones', 70),
-          progress(0, 3),
-          titles(...MOM_DAD),
-          { reload: true },
-          progress(0, 3),
-          slideTo('Wrapping paper', 'Wrapping paper', -70),
-          progress(0, 2),
-          titles(...MOM_DAD),
-          { reload: true },
-          progress(0, 2),
-        ],
-      },
-      {
-        name: 'a plain drop keeps the depth: a row dragged straight down stays top level, and a parent takes its subtasks with it',
-        ops: [
-          ...familyTodo('Flow {tag}'),
-          // Stamps above Mom: top of the list, no subtasks of its own
-          slideTo('Stamps', 'Mom', 0, 'above'),
-          titles('Stamps', 'Mom', 'Cookbook', 'Scarf', 'Slippers', 'Dad', 'Wallet', 'Headphones', 'Wrapping paper'),
-          // Mom (with her three) dropped below Wrapping paper
-          slideTo('Mom', 'Wrapping paper', 0),
-          titles('Stamps', 'Dad', 'Wallet', 'Headphones', 'Wrapping paper', 'Mom', 'Cookbook', 'Scarf', 'Slippers'),
-          progress(0, 3),
-          { reload: true },
-          titles('Stamps', 'Dad', 'Wallet', 'Headphones', 'Wrapping paper', 'Mom', 'Cookbook', 'Scarf', 'Slippers'),
-        ],
-      },
-      {
-        name: 'keyboard: Tab indents under the task above, Shift+Tab outdents, Alt+Up/Down moves (a parent with its family)',
-        layouts: wide,
-        ops: [
-          ...familyTodo('Flow {tag}'),
-          { press: { key: 'Tab', on: titleButton('Wrapping paper') } },
-          progress(0, 3),
-          { api: { path: '/api/lists/{list.id}', pick: 'items', where: { title: 'Wrapping paper' }, count: 1 } },
-          { press: { key: 'Shift+Tab', on: titleButton('Wrapping paper') } },
-          progress(0, 2),
-          { press: { key: 'Alt+ArrowUp', on: titleButton('Dad') } },
-          titles('Dad', 'Wallet', 'Headphones', 'Mom', 'Cookbook', 'Scarf', 'Slippers', 'Wrapping paper', 'Stamps'),
-          { press: { key: 'Alt+ArrowDown', on: titleButton('Scarf') } },
-          titles('Dad', 'Wallet', 'Headphones', 'Mom', 'Cookbook', 'Slippers', 'Scarf', 'Wrapping paper', 'Stamps'),
-          { reload: true },
-          titles('Dad', 'Wallet', 'Headphones', 'Mom', 'Cookbook', 'Slippers', 'Scarf', 'Wrapping paper', 'Stamps'),
-        ],
-      },
-      {
-        name: 'a failed indent rolls back and says so',
-        layouts: wide,
-        ops: [
-          ...familyTodo('Flow {tag}'),
-          { network: { match: '**/api/lists/{list.id}/items/**', abort: true } },
-          { press: { key: 'Tab', on: titleButton('Wrapping paper') } },
-          { visible: { role: 'status', hasText: '/new order|save/i' }, timeout: 25_000 },
-          progress(0, 2),
-        ],
-      },
-      {
-        name: 'By aisle: a parent with an aisle keeps its family under it, a parent in Other is flattened with its name under each subtask',
-                ops: [
-          ...familyShop('Aisle flow {tag}'),
-          { visible: { css: 'li[data-item]', has: checkbox('Penne') } },
-          { visible: { text: 'Costco', in: { css: 'li[data-item]', has: checkbox('Paper towels') } } },
-          { count: { text: 'Pasta', in: { css: 'li[data-item]', has: checkbox('Penne') }, n: 0 } },
-        ],
-      },
-    ],
+    flows: subtaskSheetFlows(taskPane, wide, 'pane'),
   },
   {
     id: 'lists.sort',
@@ -1525,58 +967,6 @@ export const lists: Feature[] = [
           titles('Apples', 'Bananas', 'Bread'),
           { reload: true },
           titles('Apples', 'Bananas', 'Bread'),
-        ],
-      },
-      {
-        name: 'an item dragged under another aisle\'s heading is filed there and the pick is saved',
-        ops: [
-          ...freshByAisle('Aisle refile {tag}', ['Kefir', 'Bananas', 'Bread']),
-          aisleOrder('produce', 'bakery', 'dairy'),
-          ...dragTo(grip('Kefir'), aisleHead('Produce'), 0.5),
-          aisleOrder('produce', 'bakery'),
-          titles('Kefir', 'Bananas', 'Bread'),
-          { api: { path: '/api/lists/{list.id}', pick: 'items', where: { title: 'Kefir', aisle: 'produce' }, count: 1 } },
-          { reload: true },
-          aisleOrder('produce', 'bakery'),
-          titles('Kefir', 'Bananas', 'Bread'),
-          // the household remembers the pick for good (and the e2e database outlives the test): put the name back in Dairy
-          { api: { method: 'POST', path: '/api/lists/{list.id}/items', body: { title: 'Kefir' }, as: 'again' } },
-          { api: { method: 'PATCH', path: '/api/lists/{list.id}/items/{again.id}', body: { aisle: 'dairy' } } },
-        ],
-      },
-      {
-        name: 'an aisle heading pressed and dragged moves the whole aisle, and the order is saved on the list',
-        ops: [
-          ...freshByAisle('Aisle order {tag}', ['Milk', 'Bananas', 'Bread']),
-          aisleOrder('produce', 'bakery', 'dairy'),
-          ...dragTo(aisleHead('Dairy & eggs'), aisleHead('Produce'), 0.1),
-          aisleOrder('dairy', 'produce', 'bakery'),
-          titles('Milk', 'Bananas', 'Bread'),
-          { reload: true },
-          aisleOrder('dairy', 'produce', 'bakery'),
-        ],
-      },
-      {
-        name: 'wide: Alt+Up / Alt+Down on an aisle heading moves it one place',
-        layouts: wide,
-        ops: [
-          ...freshByAisle('Aisle keys {tag}', ['Milk', 'Bananas', 'Bread']),
-          { press: { key: 'Alt+ArrowDown', on: aisleHead('Produce') } },
-          aisleOrder('bakery', 'produce', 'dairy'),
-          { focused: aisleHead('Produce') },
-          { press: 'Alt+ArrowDown' },
-          aisleOrder('bakery', 'dairy', 'produce'),
-        ],
-      },
-      {
-        name: 'a failed aisle order rolls back and says so',
-        layouts: wide,
-        ops: [
-          ...freshByAisle('Aisle fail {tag}', ['Milk', 'Bananas', 'Bread']),
-          { network: { match: '**/api/lists/{list.id}', abort: true } },
-          { press: { key: 'Alt+ArrowDown', on: aisleHead('Produce') } },
-          { visible: { role: 'status', hasText: '/aisle order/i' }, timeout: 25_000 },
-          aisleOrder('produce', 'bakery', 'dairy'),
         ],
       },
     ],

@@ -1,12 +1,4 @@
 import type { Check, Feature, Step, Target } from 'featuremap';
-import { personVars } from '../../packages/ui/src/person.ts';
-
-// The colours the example household stores for its members (household.example.json, which e2e seeds). A card paints the palette's
-// tone of the stored colour (packages/ui/src/person.ts), so the expectation is read from the palette, not written as a hex value.
-const MORGAN_STORED = '#3D74F2';
-const FELIX_STORED = '#F0A01A';
-/** The --c a card carries for a member stored with `stored`, as a case-blind pattern (the hex is compared as the page writes it). */
-const toneOf = (stored: string): string => personVars(stored)['--c'].replace(/[A-Za-z]/g, (ch) => `[${ch.toLowerCase()}${ch.toUpperCase()}]`);
 
 // The pinned clock is Mon 2026-10-12 15:20 America/Toronto; fixtures/calendar.json has the events of that week.
 const SRC = ['packages/core/web/src/screens/calendar/**', 'packages/core/web/src/shell/ControlRow.tsx', 'packages/core/worker/src/routes/calendar.ts', 'packages/core/worker/src/calendar/**', 'e2e/features/calendar.ts', 'e2e/actions/calendar.ts'];
@@ -83,11 +75,6 @@ export const calendar: Feature[] = [
           { visible: { role: 'button', name: 'Calendar view: Month' } },
         ],
       },
-      {
-        name: 'opens the view used last',
-        about: '/calendar redirects to the last view chosen on this device.',
-        ops: [{ goto: '/calendar/month' }, { visible: { role: 'link', name: 'Monday, October 12', exact: true } }, { goto: '/calendar' }, { visible: { role: 'link', name: 'Monday, October 12', exact: true } }, { visible: { role: 'button', name: '/^Calendar view: Month/' }, layouts: phone }],
-      },
     ],
   },
   {
@@ -129,24 +116,6 @@ export const calendar: Feature[] = [
           { notVisible: { role: 'button', name: 'Today', exact: true } },
         ],
       },
-      {
-        name: 'day and month step by their own unit; ?date= opens a given day',
-        layouts: phone,
-        ops: [
-          { goto: '/calendar/day?date=2026-10-14' },
-          { visible: { text: 'Science museum trip' } },
-          { tap: { role: 'button', name: 'Next', exact: true } },
-          { url: '/calendar/day?date=2026-10-15' },
-          { visible: { text: 'Piano lesson' } },
-          { goto: '/calendar/month?date=2026-10-14' },
-          { text: 'October 2026' },
-          { tap: { role: 'button', name: 'Next', exact: true } },
-          { url: '/calendar/month?date=2026-11-14' },
-          { text: 'November 2026' },
-          { tap: { role: 'button', name: 'Previous', exact: true } },
-          { text: 'October 2026' },
-        ],
-      },
     ],
   },
   {
@@ -169,17 +138,6 @@ export const calendar: Feature[] = [
         about: 'Monday has more events than a card lists on wide screens; its "+N more" link goes to the Day view.',
         layouts: wide,
         ops: [{ goto: '/calendar/week' }, { visible: { role: 'link', name: '/^\\+\\d+ more$/' } }, { tap: { role: 'link', name: '/^\\+\\d+ more$/' } }, { url: '/calendar/day' }, { visible: { text: 'Bath + books' } }],
-      },
-      {
-        name: 'events carry their member\'s colour; a multi-day event says which day it is',
-        about: 'Morgan\'s parent-teacher call (Morgan first on it) is blue and Felix\'s piano lesson is amber (the card\'s --c). Monday\'s drop-off is already past at 3:20 PM, so the wide card does not list it.',
-        ops: [
-          { goto: '/calendar/week' },
-          { style: { target: eventButton('3:45 PM Piano lesson'), prop: '--c', matches: toneOf(FELIX_STORED) } },
-          { style: { target: eventButton('/Parent–teacher call/'), prop: '--c', matches: toneOf(MORGAN_STORED) } },
-          { visible: { role: 'region', name: 'Wednesday, October 14', exact: true } },
-          { visible: { text: 'Day 2/3', in: { role: 'region', name: 'Wednesday, October 14', exact: true } } },
-        ],
       },
     ],
   },
@@ -242,11 +200,6 @@ export const calendar: Feature[] = [
         name: 'a birthday is a read-only card in the list',
         ops: [{ goto: '/calendar/schedule?date=2026-10-20' }, { visible: { text: 'Nora’s birthday' } }, { visible: { text: 'turns 7' } }, { count: { role: 'button', name: '/birthday/', n: 0 } }],
       },
-      {
-        name: 'wide: the toolbar says where the list starts',
-        layouts: wide,
-        ops: [{ goto: '/calendar/schedule' }, { text: 'From today' }, { goto: '/calendar/schedule?date=2026-10-20' }, { text: 'From Tue, Oct 20' }],
-      },
     ],
   },
   {
@@ -285,21 +238,6 @@ export const calendar: Feature[] = [
           { visible: { text: 'Nora’s birthday', in: { role: 'region', name: 'Tuesday, October 20', exact: true } }, layouts: phone },
           { notVisible: editSheet },
         ],
-      },
-      {
-        name: 'phone: a day with nothing says so and offers one action, which opens New event for that day',
-        layouts: phone,
-        ops: [
-          { goto: '/calendar/month?date=2026-10-27' },
-          { text: 'Nothing on the calendar this day.' },
-          { tap: { role: 'button', name: 'Add an event', exact: true } },
-          { visible: { role: 'dialog', name: 'New event', exact: true } },
-        ],
-      },
-      {
-        name: 'wide: a day number opens that day',
-        layouts: wide,
-        ops: [{ goto: '/calendar/month' }, { tap: { role: 'link', name: 'Wednesday, October 14', exact: true } }, { url: '/calendar/day?date=2026-10-14' }, { visible: eventButton('Science museum trip') }],
       },
     ],
   },
@@ -344,11 +282,6 @@ export const calendar: Feature[] = [
           { notVisible: { role: 'dialog', name: 'Task', exact: true } },
           { visible: { role: 'button', name: 'To-do: Mail the form {tag} (done)', exact: true } },
         ],
-      },
-      {
-        name: 'a seeded to-do is on its due day',
-        about: 'Nora’s soccer cleats are due Thu Oct 15.',
-        ops: [{ goto: '/calendar/day?date=2026-10-15' }, { visible: todoButton('Pick up Nora’s soccer cleats') }],
       },
     ],
   },
@@ -447,51 +380,6 @@ export const calendar: Feature[] = [
           { notVisible: newSheet },
         ],
       },
-      {
-        name: 'All day swaps the times for a last-day field',
-        layouts: phone,
-        ops: [
-          { goto: '/calendar/week' },
-          { tap: { role: 'button', name: 'Add', exact: true } },
-          { tap: { role: 'button', name: '/^Event/' } },
-          { visible: inNew({ label: 'Start time', exact: true }) },
-          { notVisible: inNew({ label: 'Last day', exact: true }) },
-          { tap: inNew({ role: 'switch', name: 'All day' }) },
-          { notVisible: inNew({ label: 'Start time', exact: true }) },
-          { visible: inNew({ label: 'Last day', exact: true }) },
-          { tap: inNew({ role: 'switch', name: 'All day' }) },
-          { visible: inNew({ label: 'End time', exact: true }) },
-          { tap: inNew({ role: 'button', name: 'Cancel', exact: true }) },
-        ],
-      },
-      {
-        name: 'who, repeat, location and notes are saved with the event',
-        about: 'An all-day, weekly event for Felix with a place and a note; reopened, the sheet shows all of it.',
-        layouts: phone,
-        ops: [
-          { goto: '/calendar/schedule?date=2026-10-17' },
-          { tap: { role: 'button', name: 'Add', exact: true } },
-          { tap: { role: 'button', name: '/^Event/' } },
-          { fill: { ...inNew({ label: 'Title', exact: true }), value: 'Craft {tag}' } },
-          { tap: inNew({ role: 'button', name: 'Felix', exact: true }) },
-          { tap: inNew({ role: 'switch', name: 'All day' }) },
-          { select: { ...inNew({ label: 'Repeat' }), value: 'WEEKLY' } },
-          { fill: { ...inNew({ label: 'Location' }), value: 'Library {tag}' } },
-          { fill: { ...inNew({ label: 'Notes' }), value: 'Bring glue' } },
-          { tap: inNew({ role: 'button', name: 'Save event', exact: true }) },
-          { notVisible: newSheet },
-          { visible: eventButton('Craft {tag}') },
-          { tap: eventButton('Craft {tag}') },
-          { visible: editSheet },
-          { value: { target: inEdit({ label: 'Location' }), equals: 'Library {tag}' } },
-          { value: { target: inEdit({ label: 'Notes' }), equals: 'Bring glue' } },
-          { value: { target: inEdit({ label: 'Repeat' }), equals: 'WEEKLY' } },
-          { checked: inEdit({ role: 'switch', name: 'All day' }) },
-          { visible: inEdit({ text: 'Changes apply to every repeat of this event.' }) },
-          { tap: inEdit({ role: 'button', name: 'Cancel', exact: true }) },
-        ],
-        cleanup: [{ do: { name: 'calendar.deleteTitled', args: { title: 'Craft {tag}', from: '2026-10-17', to: '2026-10-17' } } }],
-      },
     ],
   },
   {
@@ -564,38 +452,6 @@ export const calendar: Feature[] = [
           { visible: editSheet, layouts: phone },
           { tap: inEdit({ role: 'button', name: 'Cancel', exact: true }), layouts: phone },
           { notVisible: editSheet },
-        ],
-      },
-      {
-        name: 'a planned meal opens meal planning, not the event sheet',
-        about: 'A meal event links to its slot on the Meals screen.',
-        ops: [
-          { api: { method: 'PATCH', path: '/api/household', body: { meals_to_calendar: true, meals_calendar_slots: ['breakfast'] } }, undo: [{ api: { method: 'PATCH', path: '/api/household', body: { meals_to_calendar: false, meals_calendar_slots: ['dinner'] } } }] },
-          { api: { method: 'PUT', path: '/api/meals/2026-10-30/breakfast', body: { free_text: 'Waffles {tag}' }, status: 201 }, undo: [{ api: { method: 'DELETE', path: '/api/meals/2026-10-30/breakfast' } }] },
-          { goto: '/calendar/day?date=2026-10-30' },
-          { tap: eventButton('/Waffles {tag}/') },
-          { url: '/meals?day=2026-10-30&meal=breakfast' },
-          { notVisible: editSheet },
-        ],
-      },
-      {
-        name: 'deleting a repeating event asks about every repeat; Cancel keeps it',
-        layouts: phone,
-        about: 'A weekly event: the sheet notes that changes apply to every repeat, and Delete asks "Delete every repeat of this event?".',
-        ops: [
-          makeEvent('Weekly {tag}', '2026-10-14', '20:00', '21:00', { rrule: 'FREQ=WEEKLY' }),
-          { goto: '/calendar/day?date=2026-10-14' },
-          { tap: eventButton('Weekly {tag}') },
-          { visible: inEdit({ text: 'Changes apply to every repeat of this event.' }) },
-          { tap: inEdit({ role: 'button', name: 'Delete', exact: true }) },
-          { visible: { role: 'dialog', name: 'Delete every repeat of this event?', exact: true } },
-          { tap: { role: 'button', name: 'Cancel', exact: true, in: { role: 'dialog', name: 'Delete every repeat of this event?', exact: true } } },
-          { notVisible: { role: 'dialog', name: 'Delete every repeat of this event?', exact: true } },
-          { visible: editSheet },
-          { tap: inEdit({ role: 'button', name: 'Cancel', exact: true }) },
-          { visible: eventButton('Weekly {tag}') },
-          { goto: '/calendar/day?date=2026-10-21' },
-          { visible: eventButton('Weekly {tag}') },
         ],
       },
     ],

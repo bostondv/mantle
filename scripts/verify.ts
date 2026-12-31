@@ -5,8 +5,8 @@
  * `npm run dev` (5173).
  *
  * Phases:
- *   1 (parallel): typecheck -> typecheck:self, lint, features, check:pii, boundary, test:scripts, test, test:cloud, build-local -> build:self
- *   2:            e2e (uses build-local in the entry's dist, apps/cloud/dist)
+ *   1 (parallel): typecheck -> typecheck:self, lint, features, check:pii, boundary, test:scripts, build-local -> build:self
+ *   2 (parallel): e2e (uses build-local in the entry's dist, apps/cloud/dist), test:cloud -> test
  *   3:            quality (runs after e2e for a quiet CPU, reusing build-local)
  *   4:            build, then size + check:dist + audit in parallel
  *
@@ -57,7 +57,8 @@ const env = {
 const steps: Step[] = [
   { name: 'typecheck', cmd: 'npm run typecheck' },
   // chained after typecheck when both run so concurrent `tsc -b` processes do not race on node_modules/.cache/tsc
-  { name: 'typecheck:self', cmd: 'npm run typecheck:self' },
+  // the same command as typecheck unless the hosted entry is here
+  ...(layout.isCloud ? [{ name: 'typecheck:self', cmd: 'npm run typecheck:self' }] : []),
   { name: 'lint', cmd: 'npm run lint' },
   { name: 'features', cmd: 'npm run features -- check' },
   // no personal data in tracked files (the names and coordinates come from PII_TERMS or the gitignored .pii.local)
@@ -88,8 +89,9 @@ const ALIASES: Record<string, string> = { 'check:boundary': 'boundary' };
 // Each phase runs its lanes in parallel; steps within a lane run sequentially.
 // `test:cloud` -> `test` avoids running two 7-isolate workerd pools simultaneously on 16 GB RAM, keeping `test` fast and flake-free.
 const phases: string[][][] = [
-  [['typecheck', 'typecheck:self'], ['lint'], ['features'], ['check:pii'], ['boundary'], ['test:scripts'], ['test:cloud', 'test'], ['build-local', 'build:self']],
-  [['e2e']],
+  [['typecheck', 'typecheck:self'], ['lint'], ['features'], ['check:pii'], ['boundary'], ['test:scripts'], ['build-local', 'build:self']],
+  // unit tests run beside e2e: they are the slowest of the quick steps and share nothing with it
+  [['e2e'], ['test:cloud', 'test']],
   [['quality']],
   [['build']],
   [['size'], ['check:dist'], ['audit']],

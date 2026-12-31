@@ -84,5 +84,7 @@ export function flowRunsOnProfile(flow: Flow, profile: Profile): boolean {
   if (flow.layouts && !flow.layouts.includes(device)) return false;
   const profiles = flow.perf?.profiles;
   if (profiles && !profiles.includes(profile)) return false;
+  // a timed journey is measured once: on the frame, or on the phone profiles only when it cannot run there
+  if (profile !== 'frame' && isTimedPerfFlow(flow) && (!flow.layouts || flow.layouts.includes('tablet')) && (!profiles || profiles.includes('frame'))) return false;
   return true;
 }

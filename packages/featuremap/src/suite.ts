@@ -44,6 +44,9 @@ export function journeysFor(journeys: Journey[], chosen: Feature[], all: Feature
 
 type AnyTest = TestType<any, any>;
 
+/** `@only:<device>` for a test limited to one device, so a project can run just what no other project covers. */
+const onlyTags = (...layouts: Array<string[] | undefined>): string[] => layouts.filter((l) => l?.length === 1).map((l) => `@only:${l![0]}`);
+
 /**
  * Declares, in the calling spec file: one test per selected feature x state (reach + checks), one per flow (`<id> › <flow>`), and one per
  * journey. Tagged @feat:<id> (journeys: @journey:<id> and the @feat of every feature they compose) plus the feature's tags.
@@ -62,6 +65,15 @@ export function featureSuite(opts: { test: AnyTest; features: Feature[]; journey
   };
   const ctxOf = (testInfo: TestInfo, d: string) => ({ baseURL: (testInfo.project.use.baseURL as string | undefined) ?? adapter.defaultURL(), device: d });
 
+  // `@smoke`: the first test of each top-level area that every device can run
+  const smoked = new Set<string>();
+  const smoke = (id: string, only: string[]): string[] => {
+    const area = id.split('.')[0]!;
+    if (only.length || smoked.has(area)) return [];
+    smoked.add(area);
+    return ['@smoke'];
+  };
+
   test.describe(opts.title ?? 'Feature map', () => {
     const allStates = process.env.FEATUREMAP_ALL_STATES === '1';
     for (const f of chosen) {
@@ -71,7 +83,8 @@ export function featureSuite(opts: { test: AnyTest; features: Feature[]; journey
         if (state.functional === false) continue;
         // default state is redundant when the feature already has functional flows (unless FEATUREMAP_ALL_STATES=1)
         if (stateName === 'default' && functionalFlows.length >= 1 && !allStates) continue;
-        const tags = [`@feat:${f.id}`, ...(f.tags ?? []).map((t) => `@${t}`)];
+        const only = onlyTags(f.layouts, state.layouts);
+        const tags = [`@feat:${f.id}`, ...(f.tags ?? []).map((t) => `@${t}`), ...only, ...smoke(f.id, only)];
         test(`${f.id} · ${stateName}`, { tag: tags }, async ({ page }: { page: Page }, testInfo: TestInfo) => {
           const d = device(testInfo);
           test.skip(!!f.layouts && !f.layouts.includes(d), `${f.id} is not on ${d}`);
@@ -85,7 +98,10 @@ export function featureSuite(opts: { test: AnyTest; features: Feature[]; journey
         });
       }
       // quality flows (`perf`) belong to the quality harness
-      for (const flow of functionalFlows) declareFlow(test, adapter, all, f, flow, [`@feat:${f.id}`, ...(f.tags ?? []).map((t) => `@${t}`), ...(flow.tags ?? []).map((t) => `@${t}`)], `${f.id} › ${flow.name}`, device, ctxOf);
+      for (const flow of functionalFlows) {
+        const only = onlyTags(f.layouts, flow.layouts);
+        declareFlow(test, adapter, all, f, flow, [`@feat:${f.id}`, ...(f.tags ?? []).map((t) => `@${t}`), ...(flow.tags ?? []).map((t) => `@${t}`), ...only, ...smoke(f.id, only)], `${f.id} › ${flow.name}`, device, ctxOf);
+      }
     }
     for (const j of journeysFor(journeys, chosen, opts.features)) {
       const tags = [`@journey:${j.id}`, ...referencedFeatures(j.ops).map((id) => `@feat:${id}`), ...(j.tags ?? []).map((t) => `@${t}`)];

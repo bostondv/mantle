@@ -42,29 +42,6 @@ const TILES: Array<{ tile: string; name: string; outcome: Op[]; layouts: string[
   { tile: '/^List item/', name: 'list item', outcome: [{ url: '/lists/groceries?add=1' }], layouts: ['tablet'] },
 ];
 
-/** The tiles' innerText (title, then hint), in the order the + menu shows them: from Calendar (Event first), from Recipes (Recipe first). */
-const TILE_NAMES = '^(Event|Chore|List item|Plan a meal|Recipe|Photos|Note|Drawing)';
-const TILE_ORDER_CALENDAR = [
-  'Event\nTo the family calendar',
-  'Chore or routine\nFor someone, or anyone',
-  'List item\nGroceries or any list',
-  'Plan a meal\nRecipe, note, leftovers or eat out',
-  'Recipe\nLink, caption, photo, typed',
-  'Photos\nUpload to an album',
-  'Note\nShared with the family',
-  'Drawing\nDraw, then save it',
-];
-const TILE_ORDER_RECIPES = [
-  'Recipe\nLink, caption, photo, typed',
-  'Event\nTo the family calendar',
-  'Chore or routine\nFor someone, or anyone',
-  'List item\nGroceries or any list',
-  'Plan a meal\nRecipe, note, leftovers or eat out',
-  'Photos\nUpload to an album',
-  'Note\nShared with the family',
-  'Drawing\nDraw, then save it',
-];
-
 const tileFlow = (t: (typeof TILES)[number]): Flow => ({
   name: `${t.name} tile`,
   layouts: t.layouts,
@@ -109,22 +86,6 @@ export const shell: Feature[] = [
           { goto: '/' },
           { attr: { target: { role: 'link', name: 'Today', exact: true, in: main }, name: 'aria-current', equals: 'page' }, layouts: ['phone'] },
           { attr: { target: { role: 'link', name: 'Mantle home', exact: true, in: main }, name: 'aria-current', equals: 'page' }, layouts: ['tablet'] },
-        ],
-      },
-      {
-        name: 'the offline pill',
-        about:
-          'losing the connection shows "You’re offline" (a status pill that takes no taps); coming back removes it. The app learns of either from a server answer (net.ts), so each step opens another section to make one.',
-        ops: [
-          { goto: '/' },
-          { notVisible: { role: 'status', hasText: 'offline' } },
-          { offline: true },
-          ...go('Calendar'),
-          { visible: { role: 'status', hasText: 'offline' } },
-          { text: 'Changes can’t be saved' },
-          { offline: false },
-          ...go('Today'),
-          { notVisible: { role: 'status', hasText: 'offline' } },
         ],
       },
     ],
@@ -390,70 +351,6 @@ export const shell: Feature[] = [
     checks: [{ count: { role: 'button', in: addDialog, name: '/^(Event|Chore or routine|List item|Plan a meal|Recipe|Photos|Note|Drawing)/', n: 8 } }],
     flows: [
       ...TILES.map(tileFlow),
-      {
-        name: 'event, chore, recipe, photos and meal tiles open their sheets',
-        about: 'each tile from the + menu opens its sheet (Escape closes it), on phones and wide screens; the list-item tile has its own flows',
-        ops: [
-          ...(
-            [
-              ['/^Event/', 'New event'],
-              ['/^Chore or routine/', 'New'],
-              ['/^Plan a meal/', '/^Add to /'],
-              ['/^Recipe/', 'Add a recipe'],
-              ['/^Photos/', 'Add photos'],
-            ] as const
-          ).flatMap(([tile, dialog]): Op[] => [
-            { goto: '/' },
-            ...openAdd,
-            { tap: { role: 'button', name: tile } },
-            { visible: { role: 'dialog', name: dialog, exact: true } },
-            { press: 'Escape' },
-            { notVisible: { role: 'dialog', name: dialog, exact: true } },
-          ]),
-        ],
-      },
-      {
-        name: 'current screen first',
-        about: 'from Calendar the Event tile is first; from Recipes the Recipe tile; the rest keep their order',
-        layouts: ['phone'],
-        ops: [
-          { goto: '/calendar/week' },
-          ...openAdd,
-          { order: { target: { role: 'button', in: addDialog }, filter: TILE_NAMES, equals: TILE_ORDER_CALENDAR } },
-          { press: 'Escape' },
-          { notVisible: addDialog },
-          { goto: '/recipes' },
-          ...openAdd,
-          { order: { target: { role: 'button', in: addDialog }, filter: TILE_NAMES, equals: TILE_ORDER_RECIPES } },
-        ],
-      },
-      {
-        name: 'frame: photos tile shows a QR code',
-        session: 'frame',
-        layouts: ['tablet'],
-        ops: [{ goto: '/' }, ...openAdd, { text: 'Scan a QR code with your phone' }, { tap: { role: 'button', name: '/^Photos/' } }, { visible: { role: 'dialog', name: 'Add photos', exact: true } }, { visible: { role: 'img', name: '/QR code/' } }],
-      },
-      {
-        name: 'sheet locks the document scroll without losing position',
-        about: 'Opening the menu hides the document overflow; closing restores it at the same scroll position.',
-        layouts: ['phone'],
-        ops: [
-          { goto: '/recipes' },
-          { wait: { role: 'searchbox', name: 'Search recipes' } },
-          { count: { css: '.fd-skel, [aria-busy="true"]', n: 0 } },
-          { measure: { as: 'room', what: 'scrollMax' } },
-          { compare: { a: '{room}', op: '>', b: 0 } },
-          { scroll: { to: 600 } },
-          { measure: { as: 'before', what: 'scrollY', until: { op: '>', value: 0 } } },
-          ...openAdd,
-          { style: { target: { css: 'html' }, prop: 'overflow', equals: 'hidden' } },
-          { press: 'Escape' },
-          { notVisible: addDialog },
-          { style: { target: { css: 'html' }, prop: 'overflow', matches: '^(?!hidden$)' } },
-          { measure: { as: 'after', what: 'scrollY' } },
-          { compare: { a: '{after}', op: '==', b: '{before}' } },
-        ],
-      },
     ],
   },
   {

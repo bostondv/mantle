@@ -38,7 +38,8 @@ export default defineConfig({
   projects: [
     // the devices are shared with the feature map (devices.ts); tablet runs Chrome 113 (see above)
     { name: 'phone', use: DEVICES.phone },
-    { name: 'tablet', use: DEVICES.tablet },
+    // only what phone cannot cover: wide-only tests and one smoke test per area (on the frame's engine)
+    { name: 'tablet', use: DEVICES.tablet, grep: /@only:tablet|@smoke/ },
   ],
   webServer: {
     // fresh local DB and the example household (db:reset seeds household.example.json: no real emails), then the dev server
