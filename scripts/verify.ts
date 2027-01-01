@@ -19,16 +19,23 @@
  *
  *   npm run verify                       all steps
  *   npm run verify -- --only build-local,e2e,quality  just these steps
+ *   npm run verify -- --force            run every step even when this code already passed (or VERIFY_FORCE=1)
  *   VERIFY_ALL=1 npm run verify          run all of e2e and quality. Without it they are left out when the changed files cannot reach
  *                                        them (lib/speed.ts) and narrowed to the features those files affect (lib/select.ts)
  *   npm run verify -- --keep-going        run every step even after a failure (full report; exit code still 1)
  * Emergency bypass for the push hook only: SKIP_VERIFY=1 git push
+ *
+ * A full run that passes records its tree (lib/verified.ts). Running it again on the same code, here or in the deploy job, only
+ * redoes the production build, size, check:dist and audit (advisories change with time, and the deploy needs the build).
+ * The whole run holds the machine's `heavy` lock where there is one (lib/heavy.ts).
  */
 import { spawn, type ChildProcess } from 'node:child_process';
 import fs from 'node:fs';
 import net from 'node:net';
+import { underHeavy } from './lib/heavy.ts';
 import { corePath, layout, ROOT, rootPath } from './lib/layout.ts';
-import { appFiles, filesSinceLive, speedFiles } from './lib/speed.ts';
+import { appFiles, filesSinceLive, liveBase, speedFiles } from './lib/speed.ts';
+import { covering, record, treeKey } from './lib/verified.ts';
 import { LOCAL_BUILD_COMMAND } from './local-build.ts';
 
 interface Step {
@@ -43,7 +50,9 @@ interface StepResult {
   s: number;
 }
 
-const env = {
+await underHeavy();
+
+const env: NodeJS.ProcessEnv & { E2E_PORT: string; E2E_TABLET_PORT: string; QUALITY_PORT: string } = {
   ...process.env,
   CHROME113: 'required',
   E2E_PORT: process.env.E2E_PORT ?? '5197',
@@ -127,6 +136,26 @@ if (changed) {
 }
 // and each runs only the features the change affects (lib/select.ts)
 if (!forced) for (const name of ['e2e', 'quality']) byName.get(name)!.cmd += ' -- --changed';
+
+// A run narrowed by hand neither counts as a pass nor is skipped by one.
+const wholeRun = !only && !env.FEATURE_IDS && !env.QUALITY_PROJECTS && !env.QUALITY_MODE && env.QUALITY_ENFORCE !== '0';
+const force = args.includes('--force') || env.VERIFY_FORCE === '1';
+const currentKey = (): string | null => {
+  try {
+    return treeKey(ROOT, corePath());
+  } catch {
+    return null;
+  }
+};
+const key = wholeRun ? currentKey() : null;
+const base = liveBase(ROOT);
+const passed = key && !force ? covering(ROOT, key, { all: process.env.VERIFY_ALL === '1' || env.QUALITY_PERF === 'always', base }) : undefined;
+if (passed) {
+  // what the deploy still needs from this checkout, and what can change without the code changing
+  const still = ['build', 'size', 'check:dist', 'audit'];
+  for (const name of selectedSet) if (!still.includes(name)) selectedSet.delete(name);
+  console.log(`verify: this code already passed at ${passed.at}, running only ${still.join(', ')} (--force runs everything)`);
+}
 const selected = steps.filter((s) => selectedSet.has(s.name));
 
 const portBusy = (port: string) =>
@@ -262,5 +291,7 @@ if (notRun.length) console.log(`  not run: ${notRun.join(', ')}`);
 const bad = results.filter((r) => !r.ok).map((r) => r.name);
 const totalS = (Date.now() - started) / 1000;
 const totalLabel = totalS >= 60 ? `${(totalS / 60).toFixed(1)} min (${totalS.toFixed(1)}s)` : `${totalS.toFixed(1)}s`;
+// only if the code is still what it was when the run started
+if (!failed && !passed && key && currentKey() === key) record({ key, all: !changed, base: changed ? base : null, at: new Date().toISOString() });
 console.log(failed ? `\nverify FAILED at: ${bad.join(', ')}  (${totalLabel})` : `\nverify OK  (${totalLabel})`);
 process.exit(failed ? 1 : 0);

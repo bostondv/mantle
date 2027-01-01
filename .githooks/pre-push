@@ -25,6 +25,8 @@ while read -r local_ref local_sha remote_ref remote_sha; do
     echo "pre-push: only docs, mocks, the frame app or hooks changed, skipping the checks." >&2
     continue
   fi
+  # verify ran these checks (and more) on exactly this commit's code
+  npx tsx scripts/verified.ts "$local_sha" >&2 && continue
   gate=1
 done
 
@@ -37,4 +39,6 @@ fi
 
 echo "pre-push: pushing to main, running typecheck, lint, the feature map check, the boundary grep and the PII scan (the full npm run verify is manual)..." >&2
 cd "$(git rev-parse --show-toplevel)" || exit 1
-npm run typecheck && npm run lint && npm run features -- check && npm run check:boundary && npm run check:pii
+checks="npm run typecheck && npm run lint && npm run features -- check && npm run check:boundary && npm run check:pii"
+[ -x "$HOME/.local/bin/heavy" ] && exec "$HOME/.local/bin/heavy" sh -c "$checks"
+exec sh -c "$checks"

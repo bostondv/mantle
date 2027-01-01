@@ -5,22 +5,29 @@
  *   npm run e2e -- --feature meals        generated tests of feature `meals` and its sub-features, plus hand-written tests tagged @feat:meals...
  *   npm run e2e -- --feature 'meals.add-*,lists'
  *   npm run e2e -- --changed              features affected by the files changed since what is live (lib/select.ts), plus untagged tests
+ *   npm run e2e -- --serve                start one dev server for the task (its own seeded state, port E2E_PORT or 5199) and stay;
+ *                                         later runs from this checkout use it, reseeded, instead of starting their own (E2E_REUSE=0: not)
  *   anything else is passed to Playwright (--project phone, --headed, a file path ...)
  *
+ * A run holds the machine's `heavy` lock where there is one (lib/heavy.ts); the --serve server does not.
+ *
  * E2E_TARGET=prod (the final gate, npm run verify): the local production build in the entry's dist, apps/cloud/dist (built once by verify), not
- * the dev server. Without --project, phone and tablet shard in parallel (default 3 phone shards and 1 tablet; E2E_SHARDS=n sets both), each with
+ * the dev server. Without --project, phone and tablet run as shards (default 3 phone and 1 tablet, all at once; under 24 GB of memory 2 phone
+ * and 1 tablet, two at a time. E2E_SHARDS=n sets both counts, E2E_JOBS=n how many run at once), each with
  * its own server, port, state folder (restored from the warmed seed cache), and E2E_OUT (test-results/phone-1, etc.).
  * Selection flags narrow all shards. With --project, one run.
  * Selection rules: packages/featuremap/README.md. With --feature, hand-written tests that carry no @feat tag are not run.
  */
 import { type ChildProcess, spawn, spawnSync } from 'node:child_process';
-import { rmSync } from 'node:fs';
+import { rmSync, writeFileSync } from 'node:fs';
 import net from 'node:net';
 import os from 'node:os';
 import path from 'node:path';
 import type { Readable } from 'node:stream';
 import { features } from '../e2e/features/index.ts';
-import { corePath, ROOT } from './lib/layout.ts';
+import { listening, markerFile, reusable } from './lib/dev-server.ts';
+import { underHeavy } from './lib/heavy.ts';
+import { corePath, layout, ROOT } from './lib/layout.ts';
 import { featuresFor } from './lib/select.ts';
 import { appFiles, filesSinceLive } from './lib/speed.ts';
 import { select, splitPatterns, unmatchedPatterns } from 'featuremap';
@@ -29,16 +36,21 @@ const args = process.argv.slice(2);
 const pass: string[] = [];
 const patterns: string[] = [];
 let changed = false;
+let serve = false;
 for (let i = 0; i < args.length; i++) {
   const a = args[i]!;
   if (a === '--feature' || a === '--features') patterns.push(...splitPatterns(args[++i]));
   else if (a.startsWith('--feature=')) patterns.push(...splitPatterns(a.slice('--feature='.length)));
   else if (a === '--changed') changed = true;
+  else if (a === '--serve') serve = true;
   else pass.push(a);
 }
 
 const env: NodeJS.ProcessEnv = { ...process.env, CLOUDFLARE_ENV: 'local' };
 const run = (cmd: string, argv: string[]) => spawnSync(cmd, argv, { stdio: 'inherit', env, shell: false }).status ?? 1;
+
+if (serve) await serveDevServer();
+await underHeavy();
 
 if (patterns.length || changed) {
   const bad = unmatchedPatterns(features, patterns);
@@ -78,6 +90,14 @@ if (gate) {
   process.exit(await runGate(pass));
 }
 
+const dayPort = env.E2E_PORT ?? '5199';
+if (env.E2E_TARGET !== 'prod' && env.E2E_REUSE === undefined && (await reusable(dayPort, ROOT))) {
+  console.log(`e2e: using the dev server on port ${dayPort} (--serve), seeding it again`);
+  env.E2E_REUSE = '1';
+  const seeded = run('npx', ['tsx', corePath('scripts/seed.ts'), '--url', `http://localhost:${dayPort}`]);
+  if (seeded) process.exit(seeded);
+}
+
 // Day to day runs keep their own state in /tmp (db:reset wipes it), so they never bloat the worktree or reset .wrangler/state.
 const ownsDayState = !env.FD_STATE_DIR;
 const dayStateDir = env.FD_STATE_DIR ?? path.join(os.tmpdir(), `mantle-e2e-${process.pid}`);
@@ -87,6 +107,26 @@ try {
   process.exit(status);
 } finally {
   if (ownsDayState) rmSync(dayStateDir, { recursive: true, force: true });
+}
+
+/** --serve: a fresh seeded state and the dev server on it, until stopped. */
+async function serveDevServer(): Promise<never> {
+  const port = env.E2E_PORT ?? '5199';
+  if (await listening(port)) {
+    console.error(`e2e: port ${port} is in use (a server for this checkout may already be running); set E2E_PORT for another`);
+    process.exit(2);
+  }
+  const state = path.join(os.tmpdir(), `mantle-e2e-server-state-${port}`);
+  const serverEnv = { ...env, FD_STATE_DIR: state, PORT: port };
+  const reset = spawnSync('npm', ['run', layout.script('db:reset')], { stdio: 'inherit', env: serverEnv, cwd: ROOT }).status ?? 1;
+  if (reset) process.exit(reset);
+  writeFileSync(markerFile(port), JSON.stringify({ pid: process.pid, root: ROOT }));
+  const child = spawn('npm', ['run', layout.script('dev')], { stdio: 'inherit', env: serverEnv, cwd: ROOT });
+  for (const sig of ['SIGINT', 'SIGTERM', 'SIGHUP'] as const) process.on(sig, () => child.kill(sig));
+  const code = await new Promise<number>((resolve) => child.once('close', (status) => resolve(status ?? 0)));
+  rmSync(markerFile(port), { force: true });
+  rmSync(state, { recursive: true, force: true });
+  process.exit(code);
 }
 
 /** Reserves `count` distinct free TCP ports on localhost simultaneously so parallel shards never collide. */
@@ -118,8 +158,10 @@ function formatCounts(c: Counts): string {
 async function runGate(extra: string[]): Promise<number> {
   const started = Date.now();
   const rawShards = env.E2E_SHARDS;
+  // Each server with its browser is about half a GB and most of a core: a 16 GB machine runs two at once, not four.
+  const small = os.totalmem() < 24 * 2 ** 30;
   // phone runs every test, tablet only a subset, so phone gets more shards
-  const shardsOf = (project: string) => (rawShards === undefined ? (project === 'phone' ? 3 : 1) : Number(rawShards));
+  const shardsOf = (project: string) => (rawShards === undefined ? (project === 'phone' ? (small ? 2 : 3) : 1) : Number(rawShards));
   const shardsPerDevice = shardsOf('phone');
   if (!Number.isInteger(shardsPerDevice) || shardsPerDevice < 1) {
     console.error(`e2e: E2E_SHARDS must be a positive integer, got "${rawShards}"`);
@@ -153,15 +195,21 @@ async function runGate(extra: string[]): Promise<number> {
       if (warmSeed.status !== 0) return warmSeed.status ?? 1;
     }
 
-    const results = await Promise.all(
-      shards.map((s) =>
-        playwright(s.label, [...extra, '--project', s.project, ...(s.shard ? [s.shard, '--pass-with-no-tests'] : [])], {
-          ...env,
-          E2E_PORT: s.port,
-          FD_STATE_DIR: s.state,
-          E2E_OUT: s.out,
-        }),
-      ),
+    // at most E2E_JOBS of them at once, each a server and a browser
+    const jobs = Math.max(1, Number(env.E2E_JOBS) || (small ? 2 : shards.length));
+    const results: Awaited<ReturnType<typeof playwright>>[] = [];
+    const queue = shards.entries();
+    await Promise.all(
+      Array.from({ length: Math.min(jobs, shards.length) }, async () => {
+        for (const [i, s] of queue) {
+          results[i] = await playwright(s.label, [...extra, '--project', s.project, ...(s.shard ? [s.shard, '--pass-with-no-tests'] : [])], {
+            ...env,
+            E2E_PORT: s.port,
+            FD_STATE_DIR: s.state,
+            E2E_OUT: s.out,
+          });
+        }
+      }),
     );
 
     const totals: Counts = {};

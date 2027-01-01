@@ -21,6 +21,13 @@ pnpm run typecheck && pnpm run lint && pnpm run features check && pnpm run check
 ```
 For app code changes also `pnpm run e2e --changed`, for UI or speed-affecting changes `pnpm run quality --changed`, and `pnpm run verify` before a release. Markdown-only changes need no checks, except under `docs/quality/` (run `pnpm run features check`).
 
+## Keeping runs cheap
+- While iterating run only what your change touches: a test file (`pnpm test <path>`), `pnpm run e2e --feature <id>`, `pnpm run quality --feature <id>`.
+- The full run happens once, at the end, on the final code. `pnpm run verify` runs the whole list above, so for an app change run it instead of that list, not after it. It records the tree it passed; verifying or pushing the same code again skips the repeat (`--force` runs everything).
+- For repeated e2e runs start one dev server (`pnpm run e2e --serve`, in the background) and leave it up: later runs from this checkout reuse it, reseeded.
+- Start long commands as background tasks and wait for the completion notification. No `sleep` or polling loops.
+- Where a `heavy` wrapper exists (`heavy CMD...`, one heavy job per machine), e2e, quality and verify take it themselves; put it in front of other heavy commands (tests, builds, Gradle). Never start a long-lived server under it.
+
 ## Conventions
 - File ownership per area: `packages/core/worker/src/routes/<area>.ts`, `packages/shared/src/<area>.ts`, `packages/core/web/src/screens/<area>/` (sheets in `screens/<area>/sheets/`, registered in `sheets.ts`), tests in `packages/core/worker/test/<area>.test.ts`.
 - Timestamps: instants are INTEGER epoch ms (UTC). Calendar days are `'YYYY-MM-DD'` in the household zone. Calendar event `start`/`end` are ISO with offset (timed) or a date (all-day, exclusive end). Booleans 0/1. JSON columns hold JSON.

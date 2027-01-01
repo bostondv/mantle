@@ -21,6 +21,7 @@ import path from 'node:path';
 import type { Readable } from 'node:stream';
 import { select, splitPatterns, unmatchedPatterns, type Feature } from 'featuremap';
 import { features, journeys } from '../e2e/features/index.ts';
+import { underHeavy } from './lib/heavy.ts';
 import { corePath, layout, ROOT } from './lib/layout.ts';
 import { featuresFor } from './lib/select.ts';
 import { filesSinceLive, speedFiles } from './lib/speed.ts';
@@ -28,6 +29,8 @@ import { LOCAL_BUILD_DIR } from './local-build.ts';
 import type { Profile } from '../e2e/quality/budgets.ts';
 import { dedupedScansByArea, flowRunsOnProfile, includeFlowForMode, parseQualityMode, perfFlowsFor, type QualityMode } from '../e2e/quality/lib/plan.ts';
 import { writeMarkdown, type ResultsDoc } from '../e2e/quality/report.ts';
+
+await underHeavy();
 
 const args = process.argv.slice(2);
 const pass: string[] = [];
